@@ -69,7 +69,7 @@ try {
     await net.locator('[data-sim-control="source"]').selectOption("admin");
     assert.equal(await net.locator(".sim-summary").getAttribute("data-outcome"),"allowed");
     await net.locator('[data-sim-action="next"]').click();
-    assert.match(await net.locator("[data-sim-step-count]").innerText(),/Step 2 of/);
+    assert.match(await net.locator("[data-sim-step-count]").textContent(),/Step 2 of/);
     await net.locator('[data-sim-action="play"]').click();
     assert.equal(await net.locator('[data-sim-action="play"]').innerText(),"Pause");
     await net.locator('[data-sim-action="play"]').click();
