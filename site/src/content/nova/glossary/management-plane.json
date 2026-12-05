@@ -1,0 +1,16 @@
+{
+  "id": "management-plane",
+  "term": "Management plane",
+  "aliases": [
+    "Management network",
+    "Management-plane"
+  ],
+  "short": "The interfaces and pathways administrators use to configure and control infrastructure, separate from ordinary business traffic.",
+  "inNova": "CR-016 separated administrator VPN access and the approved Proxmox management service path. Broader security exceptions remain recorded.",
+  "seeAlso": [
+    "nova-fw01",
+    "nova-prox01",
+    "vlan"
+  ],
+  "copyStatus": "rewritten"
+}
