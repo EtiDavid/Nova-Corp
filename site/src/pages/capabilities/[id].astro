@@ -4,7 +4,7 @@ import {D,nodeHtml,badge,focusHtml,caseHref} from "../../lib/project-first.mjs";
 import {loadNova} from "../../lib/nova";
 import "../../styles/project-first.css";
 export function getStaticPaths(){return Object.keys(D.caps).map(id=>({params:{id},props:{id}}));}
-const {id}=Astro.props;const cap=D.caps[id];const base=import.meta.env.BASE_URL;const nova=await loadNova();
+const {id}=Astro.props as {id:string};const cap=D.caps[id];const base=import.meta.env.BASE_URL;const nova=await loadNova();
 const special:Record<string,string[]>={identity:["dc1","dc2","client","files","laps","sync"],network:["staff","admin","router","ddns","fw","prox","branch"],virtualization:["prox","fw","dc1","dc2","files","client"],files:["files","client","dc1","dc2"],security:["admin","fw","prox","laps","ca","intune","toolkit"],automation:["toolkit","ansible","ci","dc1","build"],monitoring:["localmon","mon","dc1","dc2","files","prox","jira"],recovery:["localbackup","bkp","external","dc1","files","fw","prox"],operations:["jira","customers","toolkit","client"],devops:["web","build","rpt","db","ci","ansible"],cloud:["entra","m365","intune","sync","testpc","dc1"]};
 const ids=[...new Set([...Object.values(D.nodes).filter(n=>n.cap===id).map(n=>n.id),...(special[id]||[])])];
 const serviceIds:Record<string,string[]>={identity:["active-directory","group-policy","kerberos","dns","replication"],network:["pfsense-firewall","vlan-segmentation","wireguard","dhcp"],virtualization:["nested-virtualization","proxmox-backups"],files:["smb-ntfs","dfs","shadow-copies"],security:["pfsense-firewall","group-policy"],automation:["powershell"],monitoring:[],recovery:["windows-server-backup","proxmox-backups","shadow-copies"],operations:["group-policy"],devops:[],cloud:[]};
