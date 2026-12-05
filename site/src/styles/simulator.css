@@ -48,7 +48,7 @@
 .nv .project-first .sim-edge.dns{stroke:#78a9ff;stroke-dasharray:2 6}
 .nv .project-first .sim-edge.selected{stroke:#42be65;stroke-width:3;opacity:1}
 .nv .project-first .sim-edge.denied{stroke:#fa4d56;stroke-width:3;stroke-dasharray:5 4;opacity:1}
-.nv .project-first .sim-edge.current:not(.denied){stroke-dasharray:8 6;animation:sim-flow 1s linear infinite}
+.nv .project-first .sim-edge.current:not(.denied){stroke-dasharray:8 6}.nv .project-first .sim-playing .sim-edge.current:not(.denied){animation:sim-flow 1s linear infinite}
 @keyframes sim-flow{to{stroke-dashoffset:-28}}
 .nv .project-first .sim-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:#e0e0e0}
 .nv .project-first .sim-legend span{display:inline-flex;gap:6px;align-items:center}
@@ -78,4 +78,7 @@
 .nv .project-first .sim-explanation summary{cursor:pointer;font-weight:600;margin-top:12px}
 .nv .project-first .sim-source-note{font-size:13px;margin:12px 0 0}
 @media(max-width:759px){.nv .project-first .sim-map-canvas{display:none}.nv .project-first .sim-mobile-path{display:block;margin:16px 0;color:#f4f4f4}.nv .project-first .sim-mobile-path ol{margin:6px 0 14px;padding-left:22px}.nv .project-first .sim-mobile-nodes{display:grid;gap:8px;margin:12px 0}.nv .project-first .sim-map .sim-node{min-height:68px}.nv .project-first .sim-summary,.nv .project-first .sim-person{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.nv .project-first .sim-edge.current{animation:none}}
+@media(prefers-reduced-motion:reduce){.nv .project-first .sim-playing .sim-edge.current{animation:none!important}}
+
+.nv .project-first .sim-file-origin{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0;color:var(--ink);font:500 13px/1.5 var(--font-mono)}
+.nv .project-first .sim-file-origin span:first-child{padding:10px 14px;border:1px solid var(--rule);background:var(--soft);text-align:center}

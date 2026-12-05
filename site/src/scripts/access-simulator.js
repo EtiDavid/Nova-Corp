@@ -6,11 +6,13 @@ for(const root of document.querySelectorAll("[data-access-simulator]")){
  const controls=Object.fromEntries([...root.querySelectorAll("[data-sim-control]")].map(el=>[el.dataset.simControl,el]));
  const buttons=Object.fromEntries([...root.querySelectorAll("[data-sim-action]")].map(el=>[el.dataset.simAction,el]));
  let state=defaultState(mode),outcome=evaluate(mode,model,state),current=0,timer=null,observer=null;
- function stop(){if(timer!==null)clearInterval(timer);timer=null;buttons.play.textContent="Play";buttons.play.setAttribute("aria-pressed","false");}
+ function stop(){if(timer!==null)clearInterval(timer);timer=null;root.classList.remove("sim-playing");buttons.play.textContent="Play";buttons.play.setAttribute("aria-pressed","false");}
  function controlsFromState(){
   if(controls.service){controls.service.replaceChildren(...targets[state.target].services.map(id=>{const el=document.createElement("option");el.value=id;el.textContent=services[id].label+" · "+services[id].port;return el;}));}
   for(const [key,el] of Object.entries(controls))el.value=typeof state[key]==="boolean"?(state[key]?"on":"off"):state[key];
   controls.vpn.disabled=!sources[state.source].remote;
+  controls.vpn.querySelector('option[value="office"]').disabled=!controls.vpn.disabled;
+  if(controls.vpn.disabled)controls.vpn.value="office";
   root.querySelector("[data-sim-vpn-note]").textContent=controls.vpn.disabled?"Not required in the office":"Registered peer assumed";
   if(controls.folder)controls.folder.disabled=state.action!=="folder";
  }
@@ -55,7 +57,7 @@ for(const root of document.querySelectorAll("[data-access-simulator]")){
   const action=event.target.closest("[data-sim-action]")?.dataset.simAction;if(!action)return;
   if(action==="test"){run();return;}
   if(action==="reset"){state=defaultState(mode);run();return;}
-  if(action==="play"){if(timer!==null){stop();return;}if(current>=outcome.steps.length-1)current=0;stepUpdate();buttons.play.textContent="Pause";buttons.play.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(current<outcome.steps.length-1){current++;stepUpdate();}if(current>=outcome.steps.length-1)stop();},2300);return;}
+  if(action==="play"){if(timer!==null){stop();return;}if(current>=outcome.steps.length-1)current=0;stepUpdate();root.classList.add("sim-playing");buttons.play.textContent="Pause";buttons.play.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(current<outcome.steps.length-1){current++;stepUpdate();}if(current>=outcome.steps.length-1)stop();},2300);return;}
   stop();current=Math.max(0,Math.min(outcome.steps.length-1,current+(action==="next"?1:-1)));stepUpdate();
  });
  controlsFromState();watchMap();stepUpdate();
