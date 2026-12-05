@@ -17,35 +17,27 @@ try {
   browser = await chromium.launch({ executablePath: bin, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const d = await page({ colorScheme: "light" });
 
-  await step("Home: headline, availability, contact, nav, computed counts, no stale wording", async () => {
-    await d.goto(host + "/", { waitUntil: "networkidle" });
-    assert.match(await d.locator("h1").innerText(), /I built the infrastructure\. Then I tested what happens when it fails\./);
-    const body = await d.locator("body").innerText();
-    assert(body.includes("Available now")); assert(body.includes("Belgium & the Netherlands")); assert(!/on hold/i.test(body));
-    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Incidents", "Map", "Changes", "Skills", "About"]);
-    assert.equal(await d.getByRole("link", { name: "Download CV" }).first().getAttribute("href"), "/David_Eti_Systems_Infrastructure_CV.pdf");
-    assert.equal(await d.locator(".icard").count(), 3);
-    const nums = await d.locator(".counts b").allInnerTexts();
-    assert.deepEqual(nums, ["7", "5", "15", "26"]);
-    assert.equal(await d.locator("main > section").count(), 5); // hero, lab at a glance, cases, map, proof, counts
-  });
-  await step("Home: the journey ends on FILES01 and Replay works", async () => {
-    await d.locator("#nl-home").scrollIntoViewIfNeeded();
-    await d.waitForFunction(() => document.getElementById("tick")?.getAttribute("opacity") === "1", null, { timeout: 9000 });
-    assert((await d.locator("#journey-text").innerText()).includes("Access allowed"));
-    await d.locator("#replay").click();
-    await d.waitForFunction(() => document.getElementById("tick")?.getAttribute("opacity") === "0", null, { timeout: 3000 });
-    await d.waitForFunction(() => document.getElementById("tick")?.getAttribute("opacity") === "1", null, { timeout: 9000 });
-  });
-  await step("Home: every illustration is clickable, and there is no screenshot gallery", async () => {
-    await d.goto(host + "/", { waitUntil: "networkidle" });
-    await d.locator('#nl-home a.stn[data-id="nova-dc01"]').click();
-    await d.waitForURL(/\/systems\/nova-dc01\/$/);
-    await d.goto(host + "/", { waitUntil: "networkidle" });
-    await d.locator('#nl-home a.seg-link path[data-seg="network:client-fw01"]').click({ force: true }); // a horizontal stroke has a zero-height box
-    await d.waitForURL(/\/map\/\?line=/);
-    await d.goto(host + "/", { waitUntil: "networkidle" });
-    assert.equal(await d.locator(".evstrip").count(), 0); // the screenshot gallery is gone from the home page (H3)
+  await step("Project-first home, shared architecture and capability navigation", async () => {
+    await d.goto(host + "/", {waitUntil:"networkidle"});
+    assert.match(await d.locator("h1").innerText(), /An enterprise IT lab,\s*built from scratch/);
+    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Home","Infrastructure","Capabilities","Incidents","Roadmap","Documentation","Glossary"]);
+    assert.equal(await d.locator(".project-first > section").count(),4);
+    assert.equal(await d.locator("#diagram [data-node]").count(),32);
+    assert.equal(await d.locator("#case-cards .case").count(),6);
+    assert.equal(await d.locator("#cap-cards .cap-card").count(),11);
+    assert.equal(await d.locator("#progress-count").innerText(),"16 / 37");
+    await d.locator('[data-mode="network"]').click();
+    assert(await d.locator("#map-panel").evaluate(e=>e.classList.contains("network-view")));
+    await d.locator('[data-mode="dependencies"]').click();
+    await d.locator("#dependency").selectOption("recovery");
+    assert(await d.locator("#diagram .emphasized").count()>0);
+    await d.locator('#diagram [data-node="dc1"]').click();
+    await d.waitForURL(/\/capabilities\/identity\/#dc1$/);
+    assert(await d.locator("#dc1").count());
+    await d.goto(host+"/infrastructure/",{waitUntil:"networkidle"});
+    await d.locator('#diagram [data-node="ansible"]').click();
+    await d.waitForURL(/\/capabilities\/automation\/#ansible$/);
+    assert.match(await d.locator("#ansible").innerText(),/Planned/i);
   });
   await step("Dark theme works on new and archive pages (text stays visible)", async () => {
     for (const path of ["/incidents/dns-client-outage/", "/systems/nova-fw01/", "/people/moyo/", "/files/"]) {
@@ -70,18 +62,13 @@ try {
     assert.equal(await d.evaluate(() => document.documentElement.dataset.theme), "dark");
     await d.locator("#theme-toggle").click();
   });
-  await step("Map: keyboard select, URL state, Escape returns focus, line filter", async () => {
-    await d.goto(host + "/map/", { waitUntil: "networkidle" });
-    assert.equal(await d.locator("#nl-full .stn").count(), 7);
-    const node = d.locator('#nl-full .stn[data-id="nova-dc01"]'); await node.focus(); await d.keyboard.press("Enter");
-    await d.waitForURL(/focus=nova-dc01/); assert(await d.locator("#sys-nova-dc01").isVisible());
-    assert(/what broke here/i.test(await d.locator("#sys-nova-dc01").innerText()));
-    await d.keyboard.press("Escape"); assert(!/focus=/.test(d.url()));
-    assert.equal(await d.evaluate(() => document.activeElement?.getAttribute("data-id")), "nova-dc01");
-    await d.getByRole("button", { name: "Identity" }).click(); await d.waitForURL(/line=identity/);
-    assert(await d.locator('#nl-full .seg.line-network.dim').count() > 0);
-    await d.goto(host + "/map/?line=recovery&focus=nova-files01", { waitUntil: "networkidle" });
-    assert(await d.locator("#sys-nova-files01").isVisible());
+  await step("Legacy map uses the shared architecture and accepts scenario links", async () => {
+    await d.goto(host+"/map/?line=recovery&focus=nova-files01",{waitUntil:"networkidle"});
+    assert.equal(await d.locator("#diagram [data-node]").count(),32);
+    assert.equal(await d.locator("#dependency").inputValue(),"recovery");
+    assert(await d.locator('#diagram [data-node="files"]').evaluate(e=>e.classList.contains("emphasized")));
+    await d.locator("#expand-map").click();await d.keyboard.press("Escape");
+    assert.match(await d.locator("#expand-map").innerText(),/Expand/);
   });
   await step("Incident: new template, repair on scroll, glossary mark rules", async () => {
     await d.goto(host + "/incidents/dns-client-outage/", { waitUntil: "networkidle" });
@@ -97,20 +84,24 @@ try {
     await d.locator("#term-pop").waitFor({ state: "visible", timeout: 3000 }); assert((await d.locator("#term-pop").innerText()).includes("In Nova Corp"));
     await d.keyboard.press("Escape"); assert(!(await d.locator("#term-pop").isVisible()));
   });
-  await step("Changes, change page, service page, roadmap (next three only), glossary", async () => {
+  await step("Changes, change page, service page, full roadmap, glossary", async () => {
     await d.goto(host + "/changes/", { waitUntil: "networkidle" });
-    assert.equal(await d.locator(".timeline li").count(), 16);
+    assert.equal(await d.locator(".timeline li").count(), 17);
     await d.goto(host + "/changes/CR-004/", { waitUntil: "networkidle" });
     assert((await d.locator("body").innerText()).includes("NOVA-DC02"));
     assert.equal(await d.getByRole("link", { name: /Full journal/ }).count(), 1);
-    assert.equal((await fetch(host + "/changes/CR-016/")).status, 404, "a planned change must not have a built page");
+    assert.equal((await fetch(host + "/changes/CR-016/")).status, 200);
+    assert.equal((await fetch(host + "/changes/CR-017/")).status, 404, "preflight is not implementation");
     await d.goto(host + "/services/dns/", { waitUntil: "networkidle" });
     assert((await d.locator("body").innerText()).includes("In Nova Corp"));
     await d.goto(host + "/roadmap/", { waitUntil: "networkidle" });
-    assert.equal(await d.locator(".boxnote").count(), 3);
-    const rt = await d.locator("main").innerText(); assert(rt.includes("CR-016")); assert(!rt.includes("CR-019"));
+    assert.equal(await d.locator(".road-item").count(), 37);
+    const rt = await d.locator("main").innerText(); assert(rt.includes("CR-016")); assert(rt.includes("CR-019"));
     await d.goto(host + "/glossary/", { waitUntil: "networkidle" });
-    assert.equal(await d.locator(".gloss > div").count(), 20);
+    assert.equal(await d.locator(".gloss > div").count(), 25);
+    await d.locator("#term-search").fill("Authenticode");
+    assert(await d.locator("#authenticode").isVisible());
+    assert(await d.locator(".gloss > div[hidden]").count()>0);
   });
   await step("Old URLs redirect to the new pages", async () => {
     await d.goto(host + "/company/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/map\/$/);
@@ -123,10 +114,10 @@ try {
     assert(/on the map/i.test(t)); assert(/built in/i.test(t)); assert(/what broke here/i.test(t));
     assert(/the one limit/i.test(await d.locator("main").innerText()));
   });
-  await step("Reduced motion shows the final journey state at once", async () => {
+  await step("Reduced motion retains readable architecture", async () => {
     const r = await page({ reducedMotion: "reduce" });
     await r.goto(host + "/", { waitUntil: "networkidle" });
-    assert.equal(await r.locator("#tick").getAttribute("opacity"), "1");
+    assert(await r.locator("#diagram").isVisible());
   });
   for (const width of [320, 375, 390]) {
     await step(`${width}px: menu hit target, no overflow on five pages, line list replaces map`, async () => {
@@ -136,10 +127,10 @@ try {
         const o = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(o <= 1, `${path} overflows by ${o}px at ${width}`);
       }
       await m.goto(host + "/map/", { waitUntil: "networkidle" });
-      assert(!(await m.locator("#nl-full").isVisible())); assert(await m.locator(".mobile-lines").isVisible());
+      assert(!(await m.locator("#map-scroll").isVisible())); assert(await m.locator("#mobile-list").isVisible());
       const summary = m.locator(".nv-menu summary"); const box = await summary.boundingBox(); assert(box.height >= 44 && box.width >= 44);
       assert(await m.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("summary") !== null, { x: box.x + box.width / 2, y: box.y + box.height / 2 }), "menu button is covered");
-      await summary.click(); await m.locator('.nv-menu nav a[href="/changes/"]').click(); await m.waitForURL(/\/changes\/$/);
+      await summary.click(); await m.locator('.nv-menu nav a[href="/roadmap/"]').click(); await m.waitForURL(/\/roadmap\/$/);
     });
   }
   await step("Skip link is the first focusable control", async () => {
