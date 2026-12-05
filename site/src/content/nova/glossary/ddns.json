@@ -1,0 +1,14 @@
+{
+  "id": "ddns",
+  "term": "Dynamic DNS (DDNS)",
+  "aliases": [
+    "DDNS"
+  ],
+  "short": "A service that updates a DNS record when an internet address changes, so clients can use a stable name.",
+  "inNova": "CR-016 used pfSense and Cloudflare DNS-only updates. Forced update and resolution passed; an actual ISP address change was not tested.",
+  "seeAlso": [
+    "dns",
+    "nova-fw01"
+  ],
+  "copyStatus": "rewritten"
+}
