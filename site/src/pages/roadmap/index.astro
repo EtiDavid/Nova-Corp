@@ -1,25 +1,7 @@
 ---
 import NovaLayout from "../../layouts/NovaLayout.astro";
-import { loadNova } from "../../lib/nova";
-const base = import.meta.env.BASE_URL;
-const nova = await loadNova();
-// Only the next three items are shown. Planned work never appears anywhere else.
-const upcoming = nova.upcoming.slice(0, 3);
+import {D,badge} from "../../lib/project-first.mjs";
+import "../../styles/project-first.css";
+const base=import.meta.env.BASE_URL;const count=D.road.filter(r=>["closed","conditional"].includes(r.status)).length;
 ---
-<NovaLayout title="Roadmap" description="What is done, and the next three planned changes in the Nova Corp lab." current="">
-  <section class="hero2" style="padding-bottom:16px"><div class="wrap prose-narrow">
-    <h1>The foundation is done. Next is security.</h1>
-    <p class="lead">{nova.counts.changesDone} change requests are done and signed off ({nova.facts.signOff.result}). <a href={base + "changes/"}>See what each one built →</a></p>
-  </div></section>
-  <section class="wrap prose-narrow" style="padding-bottom:48px">
-    <h2>Next three</h2>
-    <ul class="plainlist">
-      {upcoming.map((c: any) => (
-        <li class="boxnote"><span class={"chip " + (c.status === "next" ? "" : "")}>{c.status === "next" ? "Next" : "Planned"}</span> <b class="mono" style="margin-left:6px">{c.id}</b> <b>{c.title}</b>
-          <p style="margin-top:6px">{c.goal}</p>
-          {c.status === "next" && <p class="tiny" style="margin-top:4px">{nova.facts.nextChangeStatus === "not started" ? "Not started." : ""}</p>}</li>))}
-    </ul>
-    <h2 style="margin-top:32px">The conditions on the sign-off</h2>
-    <ul>{nova.facts.signOff.conditions.map((x: string) => <li>{x}.</li>)}</ul>
-  </section>
-</NovaLayout>
+<NovaLayout title="Roadmap" description="The full 37-change Nova Corp roadmap, with verified and planned status." current="changes"><div class="project-first"><section class="route"><div class="wrap"><div class="eyebrow">Locked scope · numbered changes</div><h1>The engineering roadmap</h1><p class="lead">{count} of {D.road.length} changes closed, including conditional closures. CR-017 preflight initiated; no implementation claimed.</p><p class="scope-note">CR-A is a supplemental scoped closure outside the numbered count. CR-034 and CR-035 are optional. The execution order follows dependencies, not numerical order.</p><div class="road-list">{D.road.map(r=><div class="road-item"><b class="mono">{r.id}</b><span>{["closed","conditional"].includes(r.status)?<a href={base+"changes/"+r.id+"/"}>{r.title}</a>:r.title}{r.optional&&" · Optional"}</span><Fragment set:html={badge(r.status==="closed"||r.status==="conditional"?"built":r.status,r.status==="conditional"?"Conditional closure":r.status==="closed"?"Closed":r.status==="active"?"Preflight":"Planned")}/></div>)}</div><p style="margin-top:20px"><a class="textlink" href={base+"changes/CR-A/"}>Supplemental physical workstation onboarding →</a></p></div></section></div></NovaLayout>
