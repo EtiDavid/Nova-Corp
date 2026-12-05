@@ -24,6 +24,7 @@ try {
     assert.equal(await d.locator(".project-first > section").count(),4);
     assert.equal(await d.locator("#diagram [data-node]").count(),32);
     assert.equal(await d.locator("#case-cards .case").count(),6);
+    assert.deepEqual(await d.locator("#case-cards .case-foot .mono").allTextContents(),["CR-004","CR-008","CR-014","CR-016","CR-011","CR-014"]);
     assert.equal(await d.locator("#cap-cards .cap-card").count(),11);
     assert.equal(await d.locator("#progress-count").innerText(),"16 / 37");
     await d.locator('[data-mode="network"]').click();
@@ -38,6 +39,20 @@ try {
     await d.locator('#diagram [data-node="ansible"]').click();
     await d.waitForURL(/\/capabilities\/automation\/#ansible$/);
     assert.match(await d.locator("#ansible").innerText(),/Planned/i);
+  });
+  await step("Flagship network and interactive service flow", async () => {
+    await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
+    const flow=d.locator("[data-service-flow]").first();
+    await flow.locator("[data-flow-action=next]").click();
+    assert.match(await flow.locator("[data-flow-position]").innerText(),/Step 2 of/);
+    await flow.locator("[data-flow-action=reset]").click();
+    assert.match(await flow.locator("[data-flow-position]").innerText(),/Step 1 of/);
+    await flow.locator("[data-flow-action=play]").click();
+    assert.equal(await flow.locator("[data-flow-action=play]").innerText(),"Pause");
+    await flow.locator("[data-flow-action=play]").click();
+    await d.goto(host+"/case-studies/secure-remote-access/",{waitUntil:"networkidle"});
+    assert(await d.locator('a[href*="/journals/Journal-CR-016/"]').count()>0);
+    assert(await d.locator("[data-service-flow]").count()>1);
   });
   await step("Project-first incident contrast in explicit and system light/dark themes", async () => {
     for (const [scheme, explicit] of [["light","light"],["dark","dark"],["dark",null],["dark","light"],["light","dark"]]) {

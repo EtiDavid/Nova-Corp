@@ -1,0 +1,13 @@
+---
+import {D,focusHtml} from "../../lib/project-first.mjs";
+import "../../styles/project-first.css";
+interface Props {systems?:string[]; nodes?:string[]; includeNeighbors?:boolean}
+const {systems=[],nodes=[],includeNeighbors=false}=Astro.props;
+const base=import.meta.env.BASE_URL;
+const direct=Object.values(D.nodes).filter(n=>systems.some(s=>n.link==="systems/"+s+"/")).map(n=>n.id);
+const selected=[...new Set([...direct,...nodes])].filter(id=>!!D.nodes[id]);
+const nearby=includeNeighbors?D.edges.filter(([a,b,k])=>k!=="planned"&&(selected.includes(a)||selected.includes(b))).flatMap(([a,b])=>[a,b]).filter(id=>D.nodes[id]?.status==="built"):[];
+const ids=[...new Set([...selected,...nearby])];
+---
+{ids.length>0&&<div class="nv"><section class="project-first architecture-context" aria-label="Connected lab systems"><Fragment set:html={focusHtml(ids,base)}/></section></div>}
+<style>.architecture-context{margin:20px 0;min-width:0}.architecture-context :global(.focus-map){overflow-wrap:anywhere}.architecture-context :global(.node-list){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.architecture-context :global(.node){min-width:0}.architecture-context :global(.focus-relationships){margin:12px 0;padding-left:22px}</style>

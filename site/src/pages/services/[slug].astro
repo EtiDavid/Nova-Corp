@@ -1,4 +1,5 @@
 ---
+import ArchitectureContext from "../../components/project/ArchitectureContext.astro";
 import NovaLayout from "../../layouts/NovaLayout.astro";
 import DnsClient from "../../components/nova/xf/DnsClient.astro";
 import FileShare from "../../components/nova/xf/FileShare.astro";
@@ -32,6 +33,7 @@ const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id
   <div class="wrap prose-narrow" style="padding-bottom:40px">
     <h2 style="margin-top:24px">In Nova Corp</h2>
     <p style="margin-top:8px">{v.inNova}</p>
+    <ArchitectureContext systems={v.runsOn} includeNeighbors />
     {id === "dns" && <DnsClient />}
     {id === "dfs" && <FileShare start="with" />}
     {(id === "kerberos" || id === "active-directory") && <DcSignIn />}

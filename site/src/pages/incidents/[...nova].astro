@@ -1,6 +1,7 @@
 ---
 // The generic, data-driven incident page. Any incident that has no hand-mapped legacy record renders here,
 // so adding an incident is: add one Markdown file with front matter. See HOW-TO/add-an-incident.md.
+import ArchitectureContext from "../../components/project/ArchitectureContext.astro";
 import IncidentNarrative from "../../components/IncidentNarrative.astro";
 import NovaLayout from "../../layouts/NovaLayout.astro";
 import MapSvg from "../../components/nova/MapSvg.astro";
@@ -59,6 +60,7 @@ const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticl
         <div><h3>{fieldLabels[d.type][0]}</h3><p>{d.saw}</p></div><div><h3>{fieldLabels[d.type][1]}</h3><p>{d.cause}</p></div>
         <div><h3>{fieldLabels[d.type][2]}</h3><p>{d.fix}</p></div><div><h3>{fieldLabels[d.type][3]}</h3><p>{d.proof}</p></div>
       </section>) : <p class="lead">{d.summary}</p>}
+    <ArchitectureContext systems={d.systems} />
     <div class="inc-grid">
       {d.segment && <aside class="inc-map" aria-label="Where it broke"><div class="map-card">
         <MapSvg id="nl-inc" broken={segmentId(d.segment.line, d.segment.from, d.segment.to)} emphasise={[d.segment.from, d.segment.to]} linesOn={[d.segment.line]} viewBox={d.systems.includes("nova-lap01") ? "0 20 920 690" : "0 20 920 560"} mini

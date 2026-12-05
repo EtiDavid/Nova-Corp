@@ -41,7 +41,7 @@ const statusText = system.status === "observed-running" ? `Running at last check
         {system.id==="nova-dc02"&&<OriginalPdfEvidenceGallery subject="incidents/replication-divergence" heading="Original replication failure/recovery screenshots" />}
         {system.id==="nova-files01"&&<OriginalPdfEvidenceGallery subject="incidents/backup-target-unavailable" heading="Original file backup and recovery proof" />}
         {system.id==="nova-files01"&&<OriginalPdfEvidenceGallery subject="systems/nova-files01" heading="Original CR-008 deployment and CR-012 file-level recovery screenshots" />}
-        <p class="muted" style="margin:9px 0 15px">Only reviewed public screenshots are displayed as evidence. When the correct image is not available, this site shows a labeled placeholder instead.</p>
+        <p class="muted" style="margin:9px 0 15px">These images show the recorded configuration or test outcome.</p>
         {system.id==="nova-client"
           ? <EvidencePanel subject="Windows workstation Group Policy baseline" filename="05-firewall-gpo-configuration.png" caption="Actual original Windows Defender Firewall policy configuration screenshot. The image establishes the GPO setting, not proof that every workstation applied it." />
           : !["nova-dc01","nova-dc02","nova-files01"].includes(system.id)&&<EvidencePanel subject={system.name.toUpperCase()+" engineering verification"} requested={"A real redacted screenshot from the "+system.name.toUpperCase()+" system or validation journal. Exact image not present in the current reviewed public evidence set."} />
