@@ -1,9 +1,11 @@
 ---
 import NovaLayout from "../../layouts/NovaLayout.astro";
-import {D,nodeHtml,badge,focusHtml,caseHref} from "../../lib/project-first.mjs";
+import {D,badge,caseHref} from "../../lib/project-first.mjs";
 import {loadNova} from "../../lib/nova";
 import ServiceFlow from "../../components/project/ServiceFlow.astro";
 import AccessSimulator from "../../components/project/AccessSimulator.astro";
+import CapabilityExample from "../../components/project/CapabilityExample.astro";
+import {capabilityGuides} from "../../data/capability-guides";
 import prototypes from "../../data/capability-prototypes.json";
 import allFlows from "../../data/capability-flows.json";
 import explanations from "../../data/capability-explanations.json";
@@ -16,27 +18,35 @@ const serviceIds:Record<string,string[]>={identity:["active-directory","group-po
 const services: {id:string;name:string;summary:string}[]=nova.services.filter((s:{id:string})=>(serviceIds[id]||[]).includes(s.id));
 const flows=allFlows[id as keyof typeof allFlows]||[];
 const deep=explanations[id as keyof typeof explanations];
-const simple=id==="identity"||id==="network"?prototypes[id]:null;
+const identity=id==="identity";
+const guide=capabilityGuides[id];
+const intro=identity?prototypes.identity.intro:guide.intro;
+const topics=identity?prototypes.identity.topics:guide.topics.map(([title,copy,flowIds])=>({title,copy,flows:flowIds??[]}));
+const evidence=identity?prototypes.identity.evidence:guide.evidence;
+const featuredLinks=id==="identity"||id==="network"?prototypes[id].links:[];
 const related=D.cases.filter(c=>c.nodes.some(n=>ids.includes(n)));
 ---
 <NovaLayout title={cap.title} description={cap.desc} current="capabilities">
 <div class="project-first"><section class="route"><div class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"capabilities/"}>Capabilities</a> / <span>{cap.title}</span></nav>
-{id!=="identity"&&<div class="eyebrow">Company capability</div>}<h1>{cap.title}</h1>
-<p class="lead">{simple?.intro??cap.desc}</p>
-{id==="identity"&&<AccessSimulator mode="identity"/>}
-{id==="network"&&<p class="cap-current">{simple?.status}</p>}
-{cap.status==="planned"&&<p class="scope-note">This capability is planned for the lab.</p>}
+<h1>{cap.title}</h1>
+<p class="lead">{intro}</p>
+{identity?<AccessSimulator mode="identity"/>:<CapabilityExample example={guide.example} planned={cap.status==="planned"}/>}
 <nav class="crumb capability-sections" aria-label="Page sections"><a href="#how">How it works</a><a href="#components">Components</a><a href="#technical">Technical evidence</a><a href="#related">Investigations</a></nav>
-{id==="identity"?null:simple?<AccessSimulator mode="network"/>:<>{deep&&<div class="routecard capability-overview"><h2>{deep.title}</h2><p>{deep.intro}</p><div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details →</a></article>)}</div></div>}</>}
-<div class={simple?"cap-simple-content":"routegrid"}><div>
+<div class="cap-simple-content">
 <div class="routecard" id="how"><h2>How everything connects</h2>
-{simple?<div class="cap-topics">{simple.topics.map(topic=><article class="cap-topic"><h3>{topic.title}</h3><p>{topic.copy}</p>{topic.flows.map(flowId=>{const f=flows.find(f=>f.id===flowId);return f&&<details class="flow-detail"><summary>See how it works: {f.title}</summary><ServiceFlow flow={f}/></details>})}</article>)}</div>:<>{flows.map((f,i)=><details class="flow-detail" open={i===0}><summary><strong>{f.title}</strong></summary><ServiceFlow flow={f}/></details>)}</>}
+<div class="cap-topics">{topics.map(topic=><article class="cap-topic"><h3>{topic.title}</h3><p>{topic.copy}</p>{topic.flows.map(flowId=>{
+  const flow=flows.find(item=>item.id===flowId);
+  if(!flow)throw new Error(`Unknown capability walkthrough: ${id}/${flowId}`);
+  return <details class="flow-detail"><summary>See how it works: {flow.title}</summary><ServiceFlow flow={flow}/></details>;
+})}</article>)}</div>
 <p><a class="textlink" href={base+"infrastructure/?view=dependencies"}>Explore service dependencies in the full architecture →</a></p></div>
-<div class="routecard" id="components"><h2>Systems and services</h2><details open={!simple} class="cap-tech-detail"><summary>Explore component records</summary>{ids.map(n=>{const x=D.nodes[n];return <article class="focus-details" id={n}><h3>{x.title}</h3><Fragment set:html={badge(x.status)}/><p>{x.desc}</p><div class="factrow"><span>{x.sub}</span><span>{x.cr}</span>{x.net&&<span>{x.net}</span>}</div>{x.link&&<a class="textlink" href={base+x.link}>Full system profile and evidence →</a>}{x.status==="planned"&&<p>Planned for the lab.</p>}</article>})}</details></div>
-<div class="routecard" id="technical"><h2>Technical details and evidence</h2>{simple&&<><p>Configuration records, original journals and investigations are available here for a deeper look.</p><div class="cap-evidence-links">{simple.evidence.map(([title,href])=><a href={base+href}>{title} →</a>)}</div></>}<details open={!simple} class="cap-tech-detail"><summary>Technical implementation and dependencies</summary>{simple&&deep&&<div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details →</a></article>)}</div>}<h3>Implemented technologies</h3><div class="tags">{cap.built.length?cap.built.map(t=><span class="tag">{t}</span>):<p>Not yet implemented.</p>}</div>{cap.future.length>0&&<><h3>Planned and in-progress additions</h3><div class="tags">{cap.future.map(t=><span class={"tag "+(t.includes("in progress")?"active":"planned")}>{t}</span>)}</div></>}
+<div class="routecard" id="components"><h2>Systems and services</h2><details class="cap-tech-detail"><summary>Explore component records</summary>{ids.map(n=>{const x=D.nodes[n];return <article class="focus-details" id={n}><h3>{x.title}</h3><Fragment set:html={badge(x.status)}/><p>{x.desc}</p><div class="factrow"><span>{x.sub}</span><span>{x.cr}</span>{x.net&&<span>{x.net}</span>}</div>{x.link&&<a class="textlink" href={base+x.link}>Full system profile and evidence →</a>}{x.status==="planned"&&<p>Planned for the lab.</p>}</article>})}</details></div>
+<div class="routecard" id="technical"><h2>Technical details and evidence</h2><div class="cap-evidence-links">{evidence.map(([title,href])=><a href={base+href}>{title}</a>)}</div>
+{id==="network"&&<details class="cap-tech-detail" data-network-explorer><summary>Test a network connection</summary><AccessSimulator mode="network"/></details>}
+<details class="cap-tech-detail"><summary>Technical implementation and dependencies</summary>{deep&&<div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details</a></article>)}</div>}<h3>Implemented technologies</h3><div class="tags">{cap.built.length?cap.built.map(t=><span class="tag">{t}</span>):<p>Not yet implemented.</p>}</div>{cap.future.length>0&&<><h3>Planned and in-progress additions</h3><div class="tags">{cap.future.map(t=><span class={"tag "+(t.includes("in progress")?"active":"planned")}>{t}</span>)}</div></>}
 {services.length>0&&<><h3>Service records</h3>{services.map(s=><div><h4><a class="textlink" href={base+"services/"+s.id+"/"}>{s.name}</a></h4><p>{s.summary}</p></div>)}</>}
 <p><a class="textlink" href={base+"glossary/"}>Glossary: understand the terminology →</a></p><p><a class="textlink" href={base+"journals/"}>Original engineering journals →</a> · <a class="textlink" href={base+"roadmap/"}>Approved roadmap →</a></p></details></div>
-<div class="routecard" id="related"><h2>Related investigations</h2>{simple&&<div class="cap-evidence-links">{simple.links.map(([title,href])=><a href={base+href}>{title} →</a>)}</div>}{related.length?related.map(c=><p><a class="textlink" href={caseHref(base,c)}>{c.title}</a> · {c.cr}</p>):<p>No recorded investigations for this capability yet.</p>}</div>
-</div>{!simple&&<aside><Fragment set:html={focusHtml(ids,base)}/></aside>}</div>
+<div class="routecard" id="related"><h2>Related investigations</h2>{featuredLinks.length>0&&<div class="cap-evidence-links">{featuredLinks.map(([title,href])=><a href={base+href}>{title}</a>)}</div>}{related.length?related.map(c=><p><a class="textlink" href={caseHref(base,c)}>{c.title}</a> · {c.cr}</p>):<p>No recorded investigations for this capability yet.</p>}</div>
+</div>
 </div></section></div><script>function revealAnchor(){const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const target=document.getElementById(id);if(!target)return;let p=target.parentElement;while(p){if(p instanceof HTMLDetailsElement)p.open=true;p=p.parentElement;}target.scrollIntoView({block:"start"});}window.addEventListener("hashchange",revealAnchor);if(location.hash)requestAnimationFrame(revealAnchor);</script></NovaLayout>

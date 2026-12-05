@@ -1,0 +1,23 @@
+---
+interface Props {
+  example: {
+    title: string;
+    steps: [label: string, explanation: string][];
+    takeaway: string;
+  };
+  planned: boolean;
+}
+const {example, planned} = Astro.props;
+---
+<figure class="cap-focus-map cap-example" data-capability-example>
+  <figcaption>
+    <h2>{example.title}</h2>
+    {planned && <p>Planned example</p>}
+  </figcaption>
+  <ol class="cap-example-steps" style={`--steps: ${example.steps.length}`}>
+    {example.steps.map(([label, explanation]) => (
+      <li><h3>{label}</h3><p>{explanation}</p></li>
+    ))}
+  </ol>
+  <p>{example.takeaway}</p>
+</figure>

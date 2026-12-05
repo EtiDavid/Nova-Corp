@@ -75,6 +75,7 @@ try {
     await sim.locator('.sim-endpoint > label:has([data-map-device][value="staff"])').click();
     assert.equal(await employee.inputValue(),"moyo");
     await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
+    await d.locator("[data-network-explorer] > summary").click();
     const net=d.locator("[data-access-simulator]");
     await net.locator('[data-sim-control="target"]').selectOption("prox");
     assert.equal(await net.locator(".sim-summary").getAttribute("data-outcome"),"blocked");
@@ -98,9 +99,42 @@ try {
     assert(await small.locator('.sim-mobile-path .sim-permission[open]').isVisible());
     assert(!(await small.locator("[data-map-motion]").isVisible()));
   });
+  await step("Review every capability example on desktop and mobile", async () => {
+    const examples = {
+      network: "Opening a shared folder from home",
+      virtualization: "From one physical computer to a company lab",
+      files: "Moyo opens the IT folder",
+      security: "An administrator opens the Proxmox sign-in page",
+      automation: "Creating an employee account safely",
+      monitoring: "Spotting a backup that has stopped running",
+      recovery: "Recovering a file after something goes wrong",
+      operations: "Making a change without losing track of it",
+      devops: "A planned Finance report request",
+      cloud: "How a planned cloud sign-in would work",
+    };
+    const phone = await page({viewport:{width:320,height:780},colorScheme:"dark",reducedMotion:"reduce"});
+    for (const [id,title] of Object.entries(examples)) {
+      for (const view of [d,phone]) {
+        await view.goto(host+"/capabilities/"+id+"/");
+        const example=view.locator("[data-capability-example]");
+        const lead=await view.locator("main .lead").first().boundingBox();
+        const figure=await example.boundingBox();
+        assert(lead&&figure&&lead.y<figure.y,id+" introduces the topic before the example");
+        assert.equal(await example.getByRole("heading",{level:2}).textContent(),title);
+        assert(await example.locator("li").count()>=3,id+" has a readable sequence");
+        assert.equal(await example.getByText("Planned example",{exact:true}).count(),["devops","cloud"].includes(id)?1:0);
+        const steps=await example.locator("li").evaluateAll(items=>items.map(item=>item.getBoundingClientRect().toJSON()));
+        assert(view===phone?steps[1].top>steps[0].bottom:steps[1].left>steps[0].right,id+" illustration fits the viewport");
+        assert(await view.locator("#how .cap-topic").count()>=3,id+" explains its main functions");
+        assert(await view.locator("#technical .cap-evidence-links a").count()>=3,id+" links to supporting records");
+        assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+" has no horizontal overflow");
+      }
+    }
+    await phone.close();
+  });
   await step("Flagship network and interactive service flow", async () => {
     await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
-    assert(await d.locator("[data-cap-focus]").isVisible());
+    assert(await d.locator("[data-capability-example]").isVisible());
     await d.locator(".cap-topic .flow-detail summary").first().click();
     const flow=d.locator("[data-service-flow]").first();
     assert.equal(await flow.locator("[data-flow-action]").count(),0);
