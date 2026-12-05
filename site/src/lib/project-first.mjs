@@ -1,5 +1,9 @@
 
-import D from "../data/project-first.json";
+import data from "../data/project-first.json";
+/** @typedef {{id:string,title:string,sub:string,icon:string,cap:string,status:string,cr:string,desc:string,net:string,link:string,optional:boolean}} Node */
+/** @typedef {{id:string,title:string,desc:string,icon:string,built:string[],future:string[],status:string}} Capability */
+/** @type {{nodes:Record<string,Node>,caps:Record<string,Capability>,icons:Record<string,string>,cases:typeof data.cases,road:typeof data.road,asOf:string,groups: Array<[string,string,string[]]>,presets:typeof data.presets,edges:typeof data.edges}} */
+const D = /** @type {any} */ (data);
 export {D};
 export const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const e=escapeHtml;
