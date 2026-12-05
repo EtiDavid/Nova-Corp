@@ -1,0 +1,15 @@
+{
+  "id": "laps",
+  "term": "Windows LAPS",
+  "aliases": [
+    "LAPS",
+    "Local Administrator Password Solution"
+  ],
+  "short": "Windows Local Administrator Password Solution manages and rotates unique local administrator passwords.",
+  "inNova": "Planned in CR-017; preflight initiated, deployment not yet evidenced.",
+  "seeAlso": [
+    "active-directory",
+    "nova-client"
+  ],
+  "copyStatus": "rewritten"
+}
