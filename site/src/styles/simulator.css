@@ -50,7 +50,7 @@
 .nv .project-first .sim-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:#e0e0e0}
 .nv .project-first .sim-legend span{display:inline-flex;gap:6px;align-items:center}
 .nv .project-first .sim-line{display:inline-block;width:25px;border-top:2px solid #8d8d8d}
-.nv .project-first .sim-line.route{border-color:#42be65}
+.nv .project-first .sim-line.selected{border-color:#42be65}
 .nv .project-first .sim-line.dns{border-color:#78a9ff;border-top-style:dotted}
 .nv .project-first .sim-line.blocked{border-color:#fa4d56;border-top-style:dashed}
 .nv .project-first .sim-mobile-path{display:none}
