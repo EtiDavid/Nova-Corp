@@ -1,13 +1,13 @@
 ---
 import NovaLayout from "../../layouts/NovaLayout.astro";
-import {getCollection} from "astro:content";
+import {getCollection,type CollectionEntry} from "astro:content";
 import {typeLabel} from "../../lib/nova";
 import {D,caseHref} from "../../lib/project-first.mjs";
 import "../../styles/project-first.css";
 const base=import.meta.env.BASE_URL;const entries=await getCollection("incidents");
 const categories=["Networking","Identity","Security","Storage & recovery","Automation","System administration"];
 const groups:Record<string,string[]>={"Networking":["fileserver-subnet","dns-client-outage","vpn-hotspot-endpoint","wireguard-handshake","vlan-double-tagging","dc01-vlan-migration","proxmox-default-gateway","dc02-cannot-reach-dc01"],"Identity":["dc01-outage","replication-divergence","replication-errors-after-return","gpo-link-disabled","gpo-parent-lockdown"],"Security":["firewall-management-exposure","file-permission-denial","smb-rule-activestore","missing-departmental-drive"],"Storage & recovery":["backup-target-unavailable","proxmox-storage-pressure","dc-backup-stale","dfs-single-target-outage"],"Automation":["bulk-users-partial-rollback","group-acl-name-mismatch"]};
-const rows=entries.map(e=>{const x=e.data;return {id:e.id,title:x.shortTitle??x.title,problem:x.saw??x.summary,result:x.outcome,kind:typeLabel[x.type??""]??x.type??"Recorded",category:categories.find(k=>groups[k]?.includes(e.id))??"System administration",cr:x.cr??"",href:base+"incidents/"+e.id+"/",featured:x.featured??99};});
+const rows: {id:string;title:string;problem:string;result:string;kind:string;category:string;cr:string;href:string;featured:number}[]=entries.map((e:CollectionEntry<"incidents">)=>{const x=e.data;return {id:e.id,title:x.shortTitle??x.title,problem:x.saw??x.summary,result:x.outcome,kind:typeLabel[x.type??""]??x.type??"Recorded",category:categories.find(k=>groups[k]?.includes(e.id))??"System administration",cr:x.cr??"",href:base+"incidents/"+e.id+"/",featured:x.featured??99};});
 for(const x of D.cases.filter(c=>!c.link)){rows.push({id:x.id,title:x.title,problem:x.problem,result:x.result,kind:x.kind,category:x.category,cr:x.cr,href:caseHref(base,x),featured:99});}
 rows.sort((a,b)=>a.featured-b.featured||a.title.localeCompare(b.title));
 ---
