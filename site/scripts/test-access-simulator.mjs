@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {defaultState,evaluate,departmentGrants,networkDecision} from "../src/lib/access-simulator.mjs";
+// Minimal fixtures for pure decision tests. Browser checks use the real imported directory and groups.
+const model={people:[{slug:"moyo",logon:"moyo",enabled:true,directGroups:["IT_Users"]},{slug:"maria-manager",logon:"mgmt",enabled:true,directGroups:["Management_Users"]},{slug:"john-shaw",logon:"john",enabled:true,directGroups:[]}],groups:[{name:"DL_FS_IT_Modify",directMemberGroups:["IT_Users"],folder:"it",shareRight:"Change",ntfsRight:"Modify"},{name:"DL_FS_Finance_FullControl",directMemberGroups:["Management_Users"],folder:"finance",shareRight:"Full",ntfsRight:"FullControl"},{name:"DL_FS_Management_Modify",directMemberGroups:["Management_Users"],folder:"management",shareRight:"Change",ntfsRight:"Modify"}],shares:[{id:"it",name:"IT"},{id:"finance",name:"Finance"},{id:"management",name:"Management"}]};
+const identity=defaultState("identity"),network=defaultState("network");
+assert.equal(evaluate("identity",model,identity).status,"allowed");
+assert.equal(evaluate("identity",model,{...identity,folder:"finance"}).status,"nogrant");
+assert.equal(departmentGrants(model,"maria-manager").find(g=>g.id==="finance").ntfsRight,"FullControl");
+assert(departmentGrants(model,"john-shaw").every(g=>!g.granted));
+assert.equal(evaluate("identity",model,{...identity,source:"staff",vpn:false}).status,"unreachable");
+assert.equal(evaluate("identity",model,{...identity,dc1:false}).activeDC,"dc2");
+assert.equal(evaluate("identity",model,{...identity,action:"management"}).status,"blocked");
+assert.equal(networkDecision({...network,target:"prox",service:"prox"}).status,"blocked");
+assert.equal(networkDecision({...network,source:"admin",target:"prox",service:"prox"}).status,"allowed");
+assert.equal(networkDecision({...network,source:"admin",target:"files",service:"smb"}).status,"unknown");
+assert.equal(networkDecision({...network,source:"staff",target:"files",service:"rdp"}).status,"blocked");
+assert.equal(networkDecision({...network,source:"office",target:"files",service:"rdp"}).status,"unknown");
+assert.equal(networkDecision({...network,source:"admin",target:"public",service:"prox"}).status,"blocked");
+assert.equal(networkDecision({...network,vpn:false}).status,"unreachable");
+assert.equal(networkDecision({...network,target:"dc1",service:"dns",dc1:false}).status,"unreachable");
+assert(!evaluate("network",model,{...network,target:"prox",service:"prox"}).path.includes("prox"));
+console.log("Shared access simulator: 16 decision and permission assertions passed.");
