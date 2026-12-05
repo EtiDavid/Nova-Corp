@@ -1,7 +1,7 @@
 import {D,icon,escapeHtml as e} from "./project-first.mjs";
 import {sources,services,targets,labels} from "./access-simulator.mjs";
 const extra={
- vpnStaff:{title:"Employee VPN",sub:"WireGuard · tun_wg0",net:"10.10.60.0/24 · .1 gateway · UDP 51820",icon:"wireguard",href:"services/wireguard/"},
+ vpnStaff:{title:"Employee VPN",sub:"WireGuard · tun_wg0",net:"10.10.60.0/24 · .1 gateway · UDP 51820",icon:"wireguard",href:"reference/explore/services/WIREGUARD/"},
  vpnAdmin:{title:"Administrator VPN",sub:"WireGuard · tun_wg1",net:"10.10.70.0/24 · .1 gateway · UDP 51821",icon:"wireguard",href:"case-studies/secure-remote-access/"},
  wan:{title:"WAN bridge",sub:"Proxmox · vmbr0",net:"Private pfSense WAN · address withheld",icon:"network",href:"systems/nova-prox01/"},
  trunk:{title:"VLAN-aware bridge",sub:"Proxmox · vmbr1",net:"802.1Q trunk to pfSense",icon:"network",href:"services/vlan-segmentation/"},
