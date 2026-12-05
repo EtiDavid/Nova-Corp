@@ -372,3 +372,16 @@
 .nv .project-first input[type=search],.nv .project-first select.filter { font:inherit;padding:10px;border:1px solid #8d8d8d;background:#fff;color:#161616;max-width:100%; }
 @media(max-width:850px){.nv .project-first .routegrid aside {position:static}}
 @media(prefers-reduced-motion:reduce){.project-first *, .project-first *::before,.project-first *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Keep shared navigation theme and new project pages visually consistent. */
+.project-first [id]{scroll-margin-top:88px}
+.nv .project-first .routegrid aside{max-height:calc(100vh - 105px);overflow:auto}
+@media(max-width:850px){.nv .project-first .routegrid aside{max-height:none;overflow:visible}}
+:root[data-theme="dark"] .nv .project-first{--ink:#f4f4f4;--muted:#c6c6c6;--paper:#161616;--blue:#78a9ff;--line:#525252;color:#f4f4f4;background:#161616}
+:root[data-theme="dark"] .nv .project-first :is(.case,.cap-card,.routecard,.road-item,.scope-note,.focus-details){background:#262626;border-color:#525252;color:#f4f4f4}
+:root[data-theme="dark"] .nv .project-first :is(.hero .lead,.summary .kicker,.progress-head span,.metric-strip,.metric-strip b,.cap-card p,.case p,.crumb){color:#c6c6c6}
+:root[data-theme="dark"] .nv .project-first :is(.more-link,.cap-foot,.case-foot a,.routecard a.textlink,.crumb a){color:#78a9ff}
+:root[data-theme="dark"] .nv .project-first .summary .now{color:#f1c21b}
+:root[data-theme="dark"] .nv .project-first .btn:not(.primary){background:#393939;color:#f4f4f4;border-color:#8d8d8d}
+:root[data-theme="dark"] .nv .project-first .routecard pre{background:#161616;color:#f4f4f4}
+:root[data-theme="dark"] .nv .project-first .case .result{background:#393939;color:#f4f4f4}
