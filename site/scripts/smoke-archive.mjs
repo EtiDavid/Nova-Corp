@@ -135,7 +135,7 @@ try {
   assert(await desktop.getByRole("link",{name:"Back to CR-016 change summary"}).isVisible());
   await desktop.getByRole("link",{name:"Read the searchable text"}).click();
   await desktop.locator('a[href="#page-49"]').click();
-  assert.equal(await desktop.locator("#page-49").getAttribute("open"),"");
+  await desktop.locator("details#page-49[open]").waitFor();
   await desktop.goto(host+"/journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping/",{waitUntil:"domcontentloaded"});
   assert.equal(await desktop.locator("details.native-pdf-page").count(),20,"the original page 18 contains Markdown backticks and MUST not disappear");
   assert(await desktop.locator('details.native-pdf-page[id="page-18"]').count()===1);
