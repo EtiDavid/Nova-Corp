@@ -1,0 +1,14 @@
+{
+  "id": "authenticode",
+  "term": "Authenticode",
+  "aliases": [
+    "Code signing"
+  ],
+  "short": "A Windows signature mechanism that helps verify a script's publisher and detect changes after signing.",
+  "inNova": "CR-016 signed privileged monitoring scripts and validated them before running them through scheduled tasks with AllSigned.",
+  "seeAlso": [
+    "acl",
+    "nova-dc01"
+  ],
+  "copyStatus": "rewritten"
+}
