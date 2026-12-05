@@ -48,7 +48,7 @@ try {
       for(const path of ["/","/incidents/","/capabilities/identity/","/case-studies/acl/","/roadmap/","/glossary/"]){
         await p.goto(host+path,{waitUntil:"networkidle"});
         const issues=await p.evaluate(({path,dark})=>{
-          const rgb=c=>c.match(/[\\d.]+/g).map(Number);
+          const rgb=c=>c.match(/[\d.]+/g).map(Number);
           const lum=c=>rgb(c).slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
           const bg=e=>{for(let n=e;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor,m=rgb(c);if(m.length===3||m[3]>=.99)return c;}return "rgb(255,255,255)";};
           const root=document.querySelector(".project-first")||document.body, bad=[];
