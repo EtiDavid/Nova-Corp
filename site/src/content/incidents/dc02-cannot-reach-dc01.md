@@ -1,6 +1,6 @@
 ---
 title: "DC02 could not reach DC01, but ping worked."
-summary: "After moving the domain controllers to VLAN 20, DC02 could not open SMB or RPC connections to DC01. I never proved the cause, rolled back to snapshots, and met the same kind of failure again in CR-008."
+summary: "DC02 could ping the first domain controller, but required services did not connect. Restoring snapshots recovered the deployment. The original cause remains unproven."
 date: "Date not recorded"
 outcome: "Recovered by restoring snapshots; cause not proven"
 status: "tested"
@@ -14,8 +14,8 @@ segment: { from: "nova-dc01", to: "nova-dc02", line: "identity" }
 pin: { col: 67, row: 23.5 }
 shortTitle: "DC02 could not reach DC01, but ping worked."
 saw: "DC02 could not open SMB or RPC connections to DC01, so I could not join it to the domain or promote it. Ping worked both ways."
-cause: "Not proven. Every layer I tested looked healthy. I now think it was the same subnet mismatch I found in CR-008, but I cannot prove it."
-fix: "I restored both domain controllers from their pre-CR-004 snapshots and ran the deployment again."
+cause: "The cause remains unproven. CR-008 later confirmed a subnet mismatch in a separate incident with similar symptoms."
+fix: "Both controllers were restored from their pre-change snapshots and the deployment was repeated."
 proof: "On the clean baseline, ports 445 and 135 connected at once, the domain join and promotion worked, and replication was healthy."
 copyStatus: "rewritten"
 ---

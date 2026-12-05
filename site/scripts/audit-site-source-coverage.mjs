@@ -46,7 +46,7 @@ const contentPages=all.length;
 if(contentPages<320)errors.push("Expected >=320 generated HTML pages; got "+contentPages);
 auditSection("Project-first and recruiter entry points",[""],["An enterprise IT lab,","Download CV","What broke. How I worked it out.","id=\"map-panel\"","id=\"cap-cards\"","/glossary/","/about/","16 / 37"]);
  auditSection("Project-first technical capability routes",["identity","network","virtualization","files","security","automation","monitoring","recovery","operations","devops","cloud"].map(x=>"capabilities/"+x),["How everything connects","Technical details and evidence","Related investigations","/journals/"]);
-auditSection("Change pages link the full journals",["changes/CR-004","changes/CR-008"],["Full journal","What I built"]);
+auditSection("Change pages link the full journals",["changes/CR-004","changes/CR-008"],["Full journal","What changed","How it was checked"]);
 const ad=pageAt("learn/active-directory");
 for(const str of ["Organizational units (OUs)","repadmin /replsummary","Resolve-DnsName","16 documented OUs","Engineering journals","/reference/explore/services/ACTIVE_DIRECTORY/"]){
  if(!ad?.includes(str))errors.push("Active Directory glossary missing original source fact: "+str);

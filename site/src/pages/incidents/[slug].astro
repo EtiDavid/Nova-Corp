@@ -1,6 +1,7 @@
 ---
 import PermissionIncidentPilot from "../../components/PermissionIncidentPilot.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/project-first.css";
 import FilesDoors from "../../components/nova/xf/FilesDoors.astro";
 import EvidencePanel from "../../components/EvidencePanel.astro";
 import IncidentOriginalRecord from "../../components/IncidentOriginalRecord.astro";
@@ -29,14 +30,14 @@ const originalImagesAvailable=approvedEvidence.entries.some(image=>image.subject
 const evidenceRequested=new Set(["dc01-outage","dns-client-outage","backup-target-unavailable","replication-divergence","firewall-management-exposure","file-permission-denial","proxmox-storage-pressure","gpo-link-disabled"]);
 ---
 <BaseLayout title={entry.data.title} description={entry.data.summary} breadcrumbs={[{label:"Incidents",href:"incidents/"},{label:entry.data.title}]}>
-<section class="page-head incident-head"><div class="container">
- <div class="eyebrow">Investigation</div>
+<div class="project-first"><section class="page-head route record-head"><div class="container">
+
  <h1>{entry.data.title}</h1>
  <p class="lead" style="margin-top:16px">{entry.data.summary}</p>
  <div class="incident-meta" style="display:flex;align-items:center;gap:12px;margin-top:19px"><span class={"status "+(entry.data.status==="deferred"?"deferred":"")}>{typeLabel[(entry.data as any).type]}</span><span class="muted" style="font-size:.82rem">{entry.data.outcome}</span></div>
 </div></section>
 <section class="section compact"><div class="container"><FilesDoors start="deny" /></div></section>
-<section class="section compact"><div class="container"><div class="paper panel"><p class="kicker">What this investigation establishes</p><p>{className==="deferred"?"This was planned, but the external validation was not performed. The record distinguishes configuration from proof.":className==="controlled"?"A deliberately introduced lab condition, followed by diagnosis and documented verification.":"An unexpected issue investigated during lab work, with the recorded findings and outcome below."}</p><p><strong>Recorded outcome:</strong> {entry.data.outcome}</p><p><a href={journalOnSite}>Read the complete execution record →</a></p></div></div></section>
+<section class="section compact"><div class="container"><div class="paper panel"><p class="kicker">What this investigation establishes</p><p>{className==="deferred"?"This was planned, but the external validation was not performed. The record distinguishes configuration from proof.":className==="controlled"?"The lab introduced this condition deliberately and recorded how it was diagnosed and checked.":"An unexpected issue investigated during lab work, with the recorded findings and outcome below."}</p><p><strong>Recorded outcome:</strong> {entry.data.outcome}</p><p><a href={journalOnSite}>Read the complete execution record →</a></p></div></div></section>
 <section class="section compact"><div class="container grid-main">
   <article class="prose">
      {entry.id==="file-permission-denial" ? <PermissionIncidentPilot /> : <><div class="incident-case-intro"><span class="eyebrow">Quick overview</span><Content /><p><a href="#full-investigation">↓ Read every recorded troubleshooting step and result on this page</a></p></div>
@@ -57,4 +58,4 @@ const evidenceRequested=new Set(["dc01-outage","dns-client-outage","backup-targe
    <div class="sidebox"><h3>Continue exploring</h3>{entry.data.systems.map((slug:string)=><p style="margin-bottom:12px"><a href={base+"systems/"+slug+"/"}>{slug.toUpperCase()} →</a></p>)}<a href={base+"incidents/"}>← All investigations</a></div>
   </aside>
 </div></section>
-</BaseLayout>
+</div></BaseLayout>

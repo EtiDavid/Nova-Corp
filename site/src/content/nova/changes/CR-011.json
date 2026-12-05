@@ -8,5 +8,5 @@
   "built": [
     "Eight PowerShell scripts for account lifecycle, access review, lockout investigation, password reset and computer inventory"
   ],
-  "validated": "Each script was tested with controlled input. I recorded the 11 failures I hit while building them."
+  "validated": "Controlled tests checked each script. The journal records 11 failures found while developing the toolkit."
 }

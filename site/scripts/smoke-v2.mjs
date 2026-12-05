@@ -246,7 +246,7 @@ try {
     await d.goto(host + "/changes/", { waitUntil: "networkidle" });
     assert.equal(await d.locator(".timeline li").count(), 17);
     await d.goto(host + "/changes/CR-004/", { waitUntil: "networkidle" });
-    assert((await d.locator("body").innerText()).includes("NOVA-DC02"));
+    assert((await d.locator("#change-details").innerText()).includes("DC02"));
     assert.equal(await d.getByRole("link", { name: /Full journal/ }).count(), 1);
     assert.equal((await fetch(host + "/changes/CR-016/")).status, 200);
     assert.equal((await fetch(host + "/changes/CR-017/")).status, 404, "preflight is not implementation");

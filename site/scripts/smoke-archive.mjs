@@ -127,6 +127,15 @@ try {
   await desktop.locator('details.native-pdf-page[id="page-25"] summary').click();
   const transcribed=await desktop.locator('details.native-pdf-page[id="page-25"] pre').innerText();
   assert(transcribed.length>150,"native PDF source text should be readable at each original page");
+  assert.equal(await desktop.locator("main h1").count(),1);
+  await desktop.goto(host+"/journals/Journal-CR-016/#illustrated-journal",{waitUntil:"domcontentloaded"});
+  const illustrated=desktop.locator("#illustrated-journal");
+  await illustrated.locator("iframe[src]").waitFor();
+  assert.equal(await illustrated.getAttribute("open"),"");
+  assert(await desktop.getByRole("link",{name:"Back to CR-016 change summary"}).isVisible());
+  await desktop.getByRole("link",{name:"Read the searchable text"}).click();
+  await desktop.locator('a[href="#page-49"]').click();
+  assert.equal(await desktop.locator("#page-49").getAttribute("open"),"");
   await desktop.goto(host+"/journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping/",{waitUntil:"domcontentloaded"});
   assert.equal(await desktop.locator("details.native-pdf-page").count(),20,"the original page 18 contains Markdown backticks and MUST not disappear");
   assert(await desktop.locator('details.native-pdf-page[id="page-18"]').count()===1);
@@ -158,6 +167,7 @@ try {
   assert.equal(wire?.status(),200);
   const full=desktop.locator(".incident-source-document");
   assert(await full.isVisible(),"original incident analysis should be on the page");
+  for(const summary of await full.locator(".incident-command > summary").all())await summary.click();
   const details=await full.innerText();
   for(const phrase of ["Capture WAN UDP 51820","pfctl -vvsr","sockstat -4 -l","wg show","Recreate client keys"]){
     assert(details.includes(phrase),"wireguard original investigation missing "+phrase);
@@ -180,7 +190,7 @@ try {
   await desktop.waitForURL(/\/reference\/Documentation\/Change-Requests\/Journal-CR-007\/$/);
   assert((await desktop.locator(".reference-content").innerText()).includes("Incident report - WireGuard handshake failure"));
   await desktop.goto(host+"/incidents/backup-target-unavailable/",{waitUntil:"networkidle"});
-  const backup=await desktop.locator(".incident-source-document").innerText();
+  const backup=await desktop.locator(".incident-source-document").textContent();
   for(const phrase of ["Get-Disk -Number 2","wbadmin start recovery","Get-FileHash","79FCAD43C927A5B19FB820E3E0BD9EE829083769AD2BE5E487C425B7820332E5"]){
     assert(backup.includes(phrase),"backup original investigation missing "+phrase);
   }

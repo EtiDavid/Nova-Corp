@@ -15,9 +15,9 @@ pin: { col: 30.5, row: 66 }
 featured: 3
 shortTitle: "The employee could sign in, but her departmental drive was missing"
 saw: "Moyo signed in on the laptop over the VPN, but there was no Z: drive."
-cause: "Two stages. First, pfSense blocked SMB to FILES01, which was the design. After a narrow TCP 445 rule, direct DFS access worked, but the automatic mapping was still missing until a restart."
-fix: "I added one logged rule, TCP 445 from the laptop to FILES01 only. The mapping then appeared after a restart, with no manual mapping and no further policy edits."
-proof: "Z: showed IT with 59.4 GB free. Moyo created, wrote, read, appended to and deleted a test file. Four other departments were denied. John, the contractor, got no drive and five denials. Logs show SMB allowed and RDP and WinRM still blocked."
+cause: "The firewall initially blocked file sharing. After the approved file connection was allowed, the folder could be opened directly, but the drive still did not appear at sign-in."
+fix: "The lab allowed file sharing from the laptop to FILES01. The drive appeared after a restart, without a manual mapping or further policy edit."
+proof: "Moyo opened the IT drive and created, edited and deleted a test file. Other department folders were denied. The contractor test account received no drive, and remote administration remained blocked."
 limits: "How the mapping was applied after the restart was not inspected, so no policy root cause is claimed. A gpupdate /force does not prove every logon operation reruns. The test used one synthetic file."
 copyStatus: "rewritten"
 ---

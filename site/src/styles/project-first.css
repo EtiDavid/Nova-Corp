@@ -513,3 +513,8 @@
     border-left:2px solid #78a9ff;
   }
 }
+
+.nv .incident-command, .nv .incident-context {margin:12px 0}
+.nv .incident-command summary, .nv .incident-context summary {cursor:pointer;font-weight:600}
+.nv .project-first :is(#validation,#change-details,#journal,#page-transcription,#illustrated-journal,.native-pdf-page){scroll-margin-top:100px}
+.project-first .record-head{min-height:0;padding-bottom:14px}

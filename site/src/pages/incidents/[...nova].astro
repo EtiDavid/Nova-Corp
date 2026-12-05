@@ -40,13 +40,14 @@ const involved = d.systems.map(nova.stationById).filter(Boolean);
 const change = d.cr ? nova.changes.find((c: any) => c.id === d.cr) : null;
 const journal = change?.journal ? await journalHref(change.journal, base) : null;
 const related = nova.relatedIncidents(entry.id);
+const summaryLabels=d.type==="tabletop"?fieldLabels.tabletop:d.type==="controlled"?["What was tested","Expected behavior","What happened","How the result was checked"]:["What happened","What the investigation found","What changed","How the result was checked"];
 const hasTwenty = d.saw && d.cause && d.fix && d.proof;
 const legacy = incidentDocuments[entry.id];
 const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticle(legacy.journal, base) : base + "journals/" + legacy.journal.split("/").at(-1)?.replace(/\.pdf$/i, "") + "/") : null;
 ---
 <NovaLayout title={d.shortTitle ?? d.title} description={d.summary} current="incidents">
-  <section class="incident-head"><div class="wrap">
-    <p class="tiny"><a href={base + "incidents/"}>← All incidents</a></p>
+  <div class="project-first"><section class="route record-head"><div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"incidents/"}>Investigations</a></nav>
     <h1 style="margin-top:10px">{d.shortTitle ?? d.title}</h1>
     <div class="meta">
       <span class={"type " + d.type}>{typeLabel[d.type]}</span>
@@ -56,11 +57,11 @@ const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticl
   </div></section>
   <div class="wrap">
     {hasTwenty ? (
-      <section class="v20" aria-labelledby="h-20"><h2 id="h-20" style="grid-column:1/-1;font-size:1.05rem">The 20-second version</h2>
-        <div><h3>{fieldLabels[d.type][0]}</h3><p>{d.saw}</p></div><div><h3>{fieldLabels[d.type][1]}</h3><p>{d.cause}</p></div>
-        <div><h3>{fieldLabels[d.type][2]}</h3><p>{d.fix}</p></div><div><h3>{fieldLabels[d.type][3]}</h3><p>{d.proof}</p></div>
+      <section class="v20" aria-labelledby="h-20"><h2 id="h-20" style="grid-column:1/-1;font-size:1.05rem">What happened in the lab</h2>
+        <div><h3>{summaryLabels[0]}</h3><p>{d.saw}</p></div><div><h3>{summaryLabels[1]}</h3><p>{d.cause}</p></div>
+        <div><h3>{summaryLabels[2]}</h3><p>{d.fix}</p></div><div><h3>{summaryLabels[3]}</h3><p>{d.proof}</p></div>
       </section>) : <p class="lead">{d.summary}</p>}
-    <ArchitectureContext systems={d.systems} />
+    <details class="incident-context"><summary>Connected lab systems</summary><ArchitectureContext systems={d.systems} /></details>
     <div class="inc-grid">
       {d.segment && <aside class="inc-map" aria-label="Where it broke"><div class="map-card">
         <MapSvg id="nl-inc" broken={segmentId(d.segment.line, d.segment.from, d.segment.to)} emphasise={[d.segment.from, d.segment.to]} linesOn={[d.segment.line]} viewBox={d.systems.includes("nova-lap01") ? "0 20 920 690" : "0 20 920 560"} mini
@@ -80,13 +81,13 @@ const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticl
         {entry.id === "proxmox-default-gateway" && <GatewayFix />}
         {entry.id === "proxmox-webgui-outage" && <ServiceStopped />}
         {entry.id === "bulk-users-partial-rollback" && <Rollback />}
-        {entry.id === "dc02-cannot-reach-dc01" && <><Cr004Rollback /><div class="boxnote"><strong>The investigation continued in CR-008.</strong> I encountered the same kind of failure on FILES01. This time I proved an inconsistent subnet prefix and asymmetric return path. I never proved that the earlier CR-004 failure had the same cause. <a href={base+"incidents/fileserver-subnet/"}>Read the second investigation →</a></div></>}
+        {entry.id === "dc02-cannot-reach-dc01" && <><Cr004Rollback /><div class="boxnote"><strong>The investigation continued in CR-008.</strong> FILES01 showed a similar symptom. CR-008 confirmed mismatched network settings and a reply that went through the firewall. The cause of the earlier CR-004 failure remains unproven. <a href={base+"incidents/fileserver-subnet/"}>Read the second investigation →</a></div></>}
         {legacy ? <IncidentNarrative slug={entry.id} /> : <Content />}
-        {d.limits && <><h2 style="margin-top:32px">What this doesn't prove</h2><p class="boxnote" style="margin-top:10px">{d.limits}</p></>}
-        {(legacy ? journalOnSite : journal?.href) && <><h2 style="margin-top:32px">The full record</h2>
+        {d.limits && <><h2 style="margin-top:32px">Limits of this investigation</h2><p class="boxnote" style="margin-top:10px">{d.limits}</p></>}
+        {(legacy ? journalOnSite : journal?.href) && <><h2 style="margin-top:32px">Engineering journal</h2>
           <p style="margin-top:8px"><a class="nv-link incident-master-journal" href={legacy ? journalOnSite : journal?.href}>{legacy ? legacy.journalLabel : "Full journal (" + change?.id + ")"}{!legacy && journal?.external ? " ↗" : " →"}</a></p></>}
         {related.length > 0 && <><h2 style="margin-top:32px">Related</h2><div class="related">{related.map((r: any) => <a class="chip" href={base + "incidents/" + r.slug + "/"}>{r.title}</a>)}</div></>}
       </div>
     </div>
-  </div>
+  </div></div>
 </NovaLayout>

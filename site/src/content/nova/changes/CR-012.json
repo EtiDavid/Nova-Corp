@@ -9,5 +9,5 @@
     "A dedicated backup repository on the Proxmox host",
     "Windows Server Backup for FILES01 and DC01, with monitoring"
   ],
-  "validated": "I made the backup target unavailable on purpose to prove it is detected, and restored a deleted file with a matching hash."
+  "validated": "The lab deliberately made the backup target unavailable, observed the failure, then restored a deleted file whose fingerprint matched the original."
 }

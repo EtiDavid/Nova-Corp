@@ -8,5 +8,5 @@
   "built": [
     "Group Policy standards: scope each policy to the right group, separate settings by purpose, and check the effective result"
   ],
-  "validated": "A policy counts as done only when its effective result is proven. I also reasoned through one incident on paper: a lockdown policy that blocked an administrator."
+  "validated": "The lab checked effective policy on the workstation. The proposed administrator lockdown was assessed separately as a tabletop exercise."
 }

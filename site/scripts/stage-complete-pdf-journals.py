@@ -118,19 +118,7 @@ def create(source,content,public):
          "nativeTextCharacters: "+str(chars),
          "originalImageBlocks: "+str(images)
         ]
-        body="\n".join([
-         "# Original engineering record: "+title(file.name),
-         "",
-         "> **Source-faithful PDF reading copy.** The complete original journal, including screenshots and tables, remains available in the full PDF viewer. The native selectable text is reproduced below for **every original page** without paraphrasing. Some PDF text extraction flattens columns or tables; use the exact PDF page to verify formatting and visual evidence.",
-         "",
-         "**Original:** ["+file.name+"]("+original+") · **Original PDF pages:** "+str(count)+" · **Native text characters:** "+f"{chars:,}"+" · **Original embedded image blocks:** "+str(images)+" · **SHA-256:** "+pdfhash,
-         "",
-         "## Page-by-page native-text transcription",
-         "",
-         "Expand any page to see its original native text. Each page also links to its exact PDF visual, including all screenshots and diagrams.",
-         "",
-         "\n".join(text_pages)
-        ])
+        body="\n".join(text_pages)
         (content/(file.stem+".md")).write_text("---\n"+"\n".join(metadata)+"\n---\n\n"+body,encoding="utf-8")
         manifest.append({
           "slug":file.stem,"name":file.name,"title":title(file.name),

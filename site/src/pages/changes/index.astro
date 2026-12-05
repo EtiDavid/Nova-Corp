@@ -1,16 +1,17 @@
 ---
 import NovaLayout from "../../layouts/NovaLayout.astro";
 import { loadNova } from "../../lib/nova";
+import "../../styles/project-first.css";
 const base = import.meta.env.BASE_URL;
 const nova = await loadNova();
 const next = nova.upcoming.find((c: any) => c.status === "next");
 ---
 <NovaLayout title="Changes" description="The change requests that built the Nova Corp lab, in order, with what each one added and what broke." current="changes">
-  <section class="hero2" style="padding-bottom:16px"><div class="wrap">
-    <h1>What I built, in order.</h1>
-    <p class="lead">Each change request added something to the map. The Windows foundation was signed off at CR-015 as a {nova.facts.signOff.result}. Later changes have their own scope and closure evidence.</p>
-  </div></section>
-  <section class="wrap" style="padding-bottom:48px">
+  <div class="project-first"><section class="route"><div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / Changes</nav>
+    <h1>Engineering changes</h1>
+    <p class="lead">Follow the lab from the first virtual server to remote access and recovery. Each change shows what was built, what was checked, and where to find the journal.</p>
+
     <ol class="timeline">
       {nova.done.map((c: any) => { const b = nova.builtIn(c.id); return (
         <li>
@@ -36,5 +37,5 @@ const next = nova.upcoming.find((c: any) => c.status === "next");
           <p class="tiny">{b.adds.length > 0 && <>Added to the map: {b.adds.map((s: any) => s.name).join(", ")}. </>}{b.changes.length > 0 && <>Changed: {b.changes.map((s: any) => s.name).join(", ")}. </>}{b.incidents.length > 0 && <>{b.incidents.length} incident{b.incidents.length > 1 ? "s" : ""}.</>}</p>
         </div></li>); })}</ol></>}
     {next && <div class="boxnote" style="margin-top:28px"><b>Next:</b> {next.id}, {next.title}. {nova.facts.nextChangeStatus === "not started" ? "Planned; not started." : ""} <a href={base + "roadmap/"}>See the roadmap →</a></div>}
-  </section>
+  </div></section></div>
 </NovaLayout>

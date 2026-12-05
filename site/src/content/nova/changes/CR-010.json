@@ -8,5 +8,5 @@
     "A DFS namespace, \\\\nova.corp\\shares, in front of the five department shares",
     "Shadow Copies on the data volume, daily at 07:00 and 12:00"
   ],
-  "validated": "I restored a deleted file from Previous Versions, and took the IT and Sales folder targets offline to show that one target per folder is not high availability."
+  "validated": "A deleted file was recovered through Previous Versions. Taking the IT and Sales targets offline showed the limits of having one target per folder."
 }
