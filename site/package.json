@@ -7,7 +7,7 @@
     "predev": "node scripts/stage-source-docs.mjs && python3 scripts/stage-complete-pdf-journals.py && npm run stage:evidence && npm run stage:journals && npm run stage:pdf-evidence",
     "dev": "astro dev",
     "start": "astro dev",
-    "validate": "node scripts/validate-graph.mjs && node scripts/validate-nova.mjs",
+    "validate": "node scripts/validate-graph.mjs && node scripts/validate-nova.mjs && node scripts/validate-project-first.mjs",
     "build": "npm run validate && npm run stage:evidence && astro build && node scripts/make-sitemap.mjs",
     "preview": "astro preview",
     "check": "astro check",
@@ -31,7 +31,8 @@
     "test:all-pages": "node scripts/audit-every-page-browser.mjs",
     "test:legacy": "node scripts/audit-legacy-routes.mjs",
     "test:secrets": "node scripts/scan-secrets.mjs",
-    "test:facts": "node scripts/fact-check.mjs"
+    "test:facts": "node scripts/fact-check.mjs",
+    "test:project-first": "node scripts/validate-project-first.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.0",
