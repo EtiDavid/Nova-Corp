@@ -13,7 +13,7 @@ import A11yFixes from "../components/nova/A11yFixes.astro";
 interface Props { title: string; description: string; current?: string }
 const { title, description, current = "" } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const full = title === "Home" ? "Nova Corp: infrastructure I built, broke and fixed" : title + " · Nova Corp";
+const full = title === "Home" ? "Nova Corp — Enterprise IT Infrastructure Lab" : title + " · Nova Corp";
 ---
 <!doctype html>
 <html lang="en">
@@ -28,7 +28,7 @@ const full = title === "Home" ? "Nova Corp: infrastructure I built, broke and fi
   <meta property="og:image" content="https://novacorp.davideti.dev/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="A line map of the Nova Corp lab: workstation, firewall, domain controllers, file server and Proxmox." />
+  <meta property="og:image:alt" content="Nova Corp enterprise IT home lab architecture." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href={base + "favicon.svg"} />
   <script is:inline>
