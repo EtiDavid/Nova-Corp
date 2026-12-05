@@ -11,7 +11,7 @@ const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b
     <p class="lead">Search technical terms and acronyms. Each definition starts in plain English, explains where it appears in Nova Corp, and links to the full explanation.</p></div></section>
   <section class="wrap" style="padding-bottom:48px">
     <div class="gloss-search"><label for="term-search"><b>Find a term</b></label><input id="term-search" type="search" placeholder="Search DNS, VLAN, Kerberos…" autocomplete="off"/><span id="term-count" role="status">{terms.length} terms</span></div>
-    <nav class="gloss-letters" aria-label="Glossary alphabet">{[...new Set(terms.map(g=>g.term[0].toUpperCase()))].map(l=><a href={"#"+terms.find(g=>g.term[0].toUpperCase()===l).id}>{l}</a>)}</nav>
+    <nav class="gloss-letters" aria-label="Glossary alphabet">{[...new Set(terms.map(g=>g.term[0].toUpperCase()))].map(l=><a href={"#"+terms.find(g=>g.term[0].toUpperCase()===l)!.id}>{l}</a>)}</nav>
     <dl class="gloss">
       {terms.map((g: any) => (
         <div id={g.id} data-glossary-entry data-search={[g.term,...(g.aliases??[]),g.short,g.inNova].join(" ").toLowerCase()}><dt>{g.term}</dt><dd>{g.short}</dd><dd><b>In Nova Corp:</b> {g.inNova}</dd>
