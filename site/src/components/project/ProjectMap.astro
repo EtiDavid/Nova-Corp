@@ -6,5 +6,5 @@ let markup="<section class=\"map-sec\" id=\"infrastructure\"><div class=\"wrap\"
 markup=markup.replaceAll("__BASE__",base).replace(/(<div[^>]*data-nodes="([^"]+)"[^>]*>)(<\/div>)/g,(_,open,ids,close)=>open+ids.split(",").map((id:string)=>nodeHtml(id,base)).join("")+close).replace('<div class="mobile-list" id="mobile-list" aria-label="Readable architecture list"></div>','<div class="mobile-list" id="mobile-list" aria-label="Readable architecture list">'+listHtml(base)+'</div>');
 ---
 <Fragment set:html={markup} />
-<noscript><style is:global>.project-first .map-scroll,.project-first .map-toolbar{display:none!important}.project-first .mobile-list{display:block!important}</style></noscript>
+<noscript><Fragment set:html={'<style>.project-first .map-scroll,.project-first .map-toolbar{display:none!important}.project-first .mobile-list{display:block!important}</style>'}/></noscript>
 <script>import "../../scripts/project-map.js";</script>
