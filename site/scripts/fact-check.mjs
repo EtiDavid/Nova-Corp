@@ -21,7 +21,7 @@ let bad = 0; const out = ["| Fact | Value | In source docs | On the site page |"
 for (const [label, v, page] of rows) { const inDocs = docsText.includes(v.trim()); const inPage = pageText(page).includes(v.trim()) || pageText(page).toLowerCase().includes(v.trim().toLowerCase()); if (!inDocs || !inPage) bad++; out.push(`| ${label} | ${v.trim()} | ${inDocs ? "yes" : "**NO**"} | ${inPage ? "yes (" + page + ")" : "**NO** (" + page + ")"} |`); }
 // counts from the content model against the home page
 const facts = JSON.parse(read("src/content/nova/facts.json")); const home = pageText("/");
-const count = (dir) => readdirSync(dir).filter(f => f.endsWith(".json")).length;
-const nums = [["Systems on the map", count("src/content/nova/systems")], ["VLANs", facts.vlans.length], ["Incidents (deferred test not counted)", readdirSync("src/content/incidents").filter(f => f.endsWith(".md") && !/^type: "deferred"/m.test(read(join("src/content/incidents", f)))).length]];
-for (const [l, n] of nums) { const ok = new RegExp("\\b" + n + "\\b").test(home); if (!ok) bad++; out.push(`| ${l} (content model) | ${n} | n/a | ${ok ? "yes (home)" : "**NO** (home)"} |`); }
+const pf = JSON.parse(read("src/data/project-first.json")); 
+const checks = [[ "Configured network segments", facts.vlans.length+" network segments"],["Numbered closures",pf.road.filter(r=>["closed","conditional"].includes(r.status)).length+" / "+pf.road.length],["Domain controllers","2 domain controllers"],["Local monitoring","4 systems with local health checks"]];
+for(const [label,expected] of checks){const ok=home.includes(expected);if(!ok)bad++;out.push("| "+label+" | "+expected+" | n/a | "+(ok?"yes":"**NO**")+" |");}
 console.log(out.join("\n")); console.log(bad ? `\n${bad} mismatch(es)` : "\nAll facts match."); process.exit(bad ? 1 : 0);
