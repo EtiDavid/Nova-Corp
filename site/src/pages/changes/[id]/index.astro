@@ -67,8 +67,8 @@ const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.
       {["laptop-domain-joined", "laptop-kerberos-tickets", "usb-moyo-allowed", "usb-john-denied", "rdp-winrm-blocked-logs"].map((f) => <EvidenceFigure id={f} />)}
     </>}
     {c.limits && c.limits.length > 0 && <><h2 style="margin-top:28px">What this does not prove</h2><ul>{c.limits.map((x: string) => <li>{x}</li>)}</ul></>}
-    <h2 style="margin-top:28px">{sup ? "Sanitized public summary" : "Original journal"}</h2>
-    <p style="margin-top:6px"><a class="nv-link" href={journal.href}>{sup ? "Read the sanitized summary" : "Full journal (" + c.id + ")"}{journal.external ? " ↗" : " →"}</a></p>
+    <h2 style="margin-top:28px">{sup || id === "CR-016" ? "Sanitized public summary" : "Original journal"}</h2>
+    <p style="margin-top:6px"><a class="nv-link" href={journal.href}>{sup || id === "CR-016" ? "Read the sanitized summary" : "Full journal (" + c.id + ")"}{journal.external ? " ↗" : " →"}</a></p>
     <p class="tiny" style="margin-top:28px">{prev && <a href={base + "changes/" + prev.id + "/"}>← {prev.id}</a>}{prev && nextC && "  ·  "}{nextC && <a href={base + "changes/" + nextC.id + "/"}>{nextC.id} →</a>}</p>
   </div>
 </NovaLayout>
