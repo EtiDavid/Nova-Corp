@@ -546,7 +546,7 @@
     },
     {
       "id": "copy",
-      "title": "Verify off-host configuration backup",
+      "title": "Check the copy stored on a separate drive",
       "kind": "Integrity check",
       "steps": [
         {
@@ -561,13 +561,14 @@
         },
         {
           "node": "external",
-          "title": "Compare SHA-256",
-          "text": "The destination Proxmox archive hash matched the source.",
+          "title": "Compare the file fingerprints",
+          "text": "SHA-256 creates a fingerprint for a file. Both fingerprints matched, confirming the copied Proxmox archive matched the original.",
           "state": "ok"
         }
       ],
-      "link": "changes/CR-016/",
-      "scope": "Integrity is not proof of a full restore."
+      "link": "changes/CR-016/#backup-copy",
+      "linkLabel": "See the copy verification",
+      "scope": "The check confirms that the configuration copy arrived intact. Restoring a host is a separate test."
     }
   ],
   "operations": [

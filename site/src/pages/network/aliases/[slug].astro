@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
-import { aliases, rulesForAlias, networkEvidence, type FirewallAlias } from "../../../data/network";
+import { managementNetwork, aliases, rulesForAlias, networkEvidence, type FirewallAlias } from "../../../data/network";
 export function getStaticPaths(){return aliases.map(alias=>({params:{slug:alias.slug},props:{alias}}));}
 interface Props{alias:FirewallAlias}
 const {alias}=Astro.props;
@@ -10,7 +10,8 @@ const related=rulesForAlias(alias.name);
 ---
 <BaseLayout title={alias.name} description={"Explore the "+alias.name+" firewall alias, saved members and the rules using it."} breadcrumbs={[{label:"Network",href:"network/"},{label:"Aliases",href:"network/aliases/"},{label:alias.name}]}>
 <section class="page-head"><div class="container">
- <div class="eyebrow">{alias.kind} alias / Firewall object</div><h1>{alias.name}</h1><p class="lead" style="margin-top:17px">{alias.description}</p>
+ <div class="eyebrow">{alias.kind} alias / Firewall object</div><h1>{alias.name}</h1>
+<p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p><p class="lead" style="margin-top:17px">{alias.description}</p>
 </div></section>
 <section class="section compact"><div class="container grid-main"><div>
 <section class="content-section"><h2>What does this alias do?</h2><p>{alias.description} Instead of repeating each {alias.kind.toLowerCase()} entry in every firewall rule, Nova Corp uses one reusable list. A firewall rule still decides whether matching traffic is allowed or blocked.</p><h2 style="margin-top:24px">What is grouped here?</h2>

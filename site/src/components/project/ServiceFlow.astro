@@ -2,7 +2,7 @@
 import {nodeHtml} from "../../lib/project-first.mjs";
 import "../../styles/project-first.css";
 interface Step {node:string; title:string; text:string; state?:string}
-interface Props {flow:{id:string;title:string;kind:string;steps:Step[];link?:string;scope:string}}
+interface Props {flow:{id:string;title:string;kind:string;steps:Step[];link?:string;linkLabel?:string;scope:string}}
 const {flow}=Astro.props;
 const base=import.meta.env.BASE_URL;
 ---
@@ -14,5 +14,5 @@ const base=import.meta.env.BASE_URL;
       <div class="flow-copy"><h4>{step.title}</h4>{step.state&&<span class={"flow-state "+step.state}>{step.state==="blocked"?"Blocked / failed":step.state==="planned"?"Planned":"Tested in the lab"}</span>}<p>{step.text}</p></div>
     </li>)}
   </ol>
-  {flow.link&&<p><a class="textlink" href={base+flow.link}>Engineering record</a></p>}
+  {flow.link&&<p><a class="textlink" href={base+flow.link}>{flow.linkLabel??"Engineering record"}</a></p>}
 </figure>

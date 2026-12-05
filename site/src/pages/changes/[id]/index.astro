@@ -1,4 +1,6 @@
 ---
+import JournalProof from "../../../components/project/JournalProof.astro";
+import "../../../styles/project-first.css";
 import ProxmoxLayers from "../../../components/nova/xf/ProxmoxLayers.astro";
 import VlanTags from "../../../components/nova/xf/VlanTags.astro";
 import NameLookup from "../../../components/nova/xf/NameLookup.astro";
@@ -30,6 +32,20 @@ const journal = await journalHref(c.journal, base);
 const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.done[i + 1];
 ---
 <NovaLayout title={`${c.id}: ${c.title}`} description={`${c.title}. ${c.goal} Part of the Nova Corp lab by David Eti.`} current="changes">
+  {id==="CR-016"?<div class="project-first"><section class="route"><div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"changes/"}>Changes</a> / CR-016</nav>
+    <h1>Separate remote access for employees and administrators</h1>
+    <p class="lead">Employees use their VPN for work services such as sign-in and file sharing. Administrators now have a separate VPN for approved management services. CR-016 also tested how the lab could recover from a firewall outage.</p>
+    <nav class="crumb capability-sections" aria-label="Page sections"><a href="#access">Remote access</a><a href="#console-recovery">Console recovery</a><a href="#monitoring">Monitoring</a><a href="#backup-copy">Backup copy</a><a href="#journal">Journal</a></nav>
+    <section class="routecard" id="access"><h2>Remote access</h2><p>The administrator laptop reached the approved management services through its own WireGuard tunnel. The tested employee connection could still open the IT share and was blocked from Proxmox management.</p><a href={base+"case-studies/secure-remote-access/"}>Read the remote access case</a></section>
+    <section class="routecard" id="console-recovery"><h2>Console recovery</h2><p>When the firewall VM stopped, the remote management route went down. The local VMware console on the Windows host let the operator reach Proxmox, restart the firewall and recheck both access paths.</p><a href={base+"case-studies/console/"}>See how the firewall recovered</a></section>
+    <section class="routecard" id="monitoring"><h2>Monitoring</h2><p>Local Windows and Proxmox checks recorded health results. A stale DC01 backup was flagged and a later successful backup was verified.</p><a href={base+"incidents/dc-backup-stale/"}>See the stale backup investigation</a></section>
+    <section class="routecard" id="backup-copy"><h2>Check the configuration copy</h2><p>The Proxmox configuration archive was copied to a separate recovery drive. Its SHA-256 fingerprint matched the source. The screenshot records the comparison returning True.</p>
+    <JournalProof items={[{file:"33-offhost-hash.png",page:46,caption:"The copy on the recovery drive matched the source fingerprint."}]}/>
+    <p>This verifies the archive copy. A complete host restore is a separate test. The pfSense export was present on the drive, with separate restore verification still open.</p></section>
+    <section class="routecard"><h2>What remains open</h2><p>CR-016 closed conditionally. The broader drive-root permissions finding, previous peer-key verification and DC backup retention are still follow-ups. The console exercise used the same physical host.</p></section>
+    <section class="routecard" id="journal"><h2>Engineering journal</h2><p><a href={base+"journals/Journal-CR-016/"}>Open the journal reader</a> · <a href={base+"journal-archive/cr-016/Journal-CR-016.html"}>Read the illustrated journal</a> · <a href={base+"pdf-journals/Journal-CR-016.pdf"}>Open the original PDF</a></p></section>
+  </div></section></div>:<>
   <section class="incident-head"><div class="wrap prose-narrow">
     <p class="tiny"><a href={base + "changes/"}>← All changes</a></p>
     <h1 style="margin-top:10px">{c.title}</h1>
@@ -60,7 +76,6 @@ const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.
     {b.incidents.length > 0 && <>
       <h2 style="margin-top:28px">What broke</h2>
       <ul class="plainlist">{b.incidents.map((n: any) => <li><span class={"type " + n.type} style="margin-right:8px">{typeLabel[n.type]}</span><a href={base + "incidents/" + n.slug + "/"}>{n.shortTitle ?? n.title}</a></li>)}</ul></>}
-    {id === "CR-016" && <><h2 style="margin-top:28px">My network security design</h2><p><a class="nv-link" href={base+"case-studies/secure-remote-access/"}>How I secured remote access and the management plane →</a></p><p><a href={base+"capabilities/network/"}>Networking &amp; connectivity</a> · <a href={base+"capabilities/security/"}>Security &amp; access management</a></p></>}
     {c.validated && <><h2 style="margin-top:28px">How it was validated</h2><p style="margin-top:6px">{c.validated}</p></>}
     {id === "CR-A" && <>
       <h2 style="margin-top:28px">Evidence</h2>
@@ -72,4 +87,5 @@ const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.
     <p style="margin-top:6px"><a class="nv-link" href={journal.href}>{sup ? "Read the sanitized summary" : "Full journal (" + c.id + ")"}{journal.external ? " ↗" : " →"}</a></p>
     <p class="tiny" style="margin-top:28px">{prev && <a href={base + "changes/" + prev.id + "/"}>← {prev.id}</a>}{prev && nextC && "  ·  "}{nextC && <a href={base + "changes/" + nextC.id + "/"}>{nextC.id} →</a>}</p>
   </div>
+</>}
 </NovaLayout>

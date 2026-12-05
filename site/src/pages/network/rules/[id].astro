@@ -2,7 +2,7 @@
 import FirewallRules from "../../../components/nova/xf/FirewallRules.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
-import { rules, findZone, aliases, networkEvidence, type Rule } from "../../../data/network";
+import { managementNetwork, rules, findZone, aliases, networkEvidence, type Rule } from "../../../data/network";
 export function getStaticPaths(){return rules.map(rule=>({params:{id:rule.id},props:{rule}}));}
 interface Props {rule:Rule}
 const {rule}=Astro.props;
@@ -14,7 +14,8 @@ const hasManagementEvidence=rule.zone==="client"&&(rule.order===1||rule.order===
 <BaseLayout title={rule.description} description={rule.description+" — see actual pfSense interface, priority and source evidence."} breadcrumbs={[{label:"Network",href:"network/"},{label:"Rules",href:"network/rules/"},{label:"Rule on "+zone?.name}]}>
 <section class="page-head"><div class="container">
 <div class="eyebrow">{zone?.name} / Ordered firewall rule</div>
-<h1>{rule.description}</h1><p class="lead" style="margin-top:17px">The recorded action is <strong>{rule.action}</strong>, at position <strong>{rule.order}</strong> on the incoming {zone?.name} interface.</p>
+<h1>{rule.description}</h1>
+<p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p><p class="lead" style="margin-top:17px">The recorded action is <strong>{rule.action}</strong>, at position <strong>{rule.order}</strong> on the incoming {zone?.name} interface.</p>
 <div style="margin-top:19px"><span class={"rule-action "+(rule.action==="BLOCK"?"block":"pass")}>{rule.action}</span><span class="muted" style="margin-left:12px;font-size:.83rem">Saved and enabled in the documented configuration</span></div>
 </div></section>
 <section class="section compact"><div class="container"><FirewallRules /></div></section>

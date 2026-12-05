@@ -6,10 +6,15 @@ export type Zone={
  slug:string;name:string;kind:"VLAN"|"Legacy network"|"WAN"|"WireGuard tunnel";
  address:string;gateway:string;purpose:string;devices:string[];
 };
+export const managementNetwork = {
+  current: "CR-016 tested an approved administrator VPN route to management services on VLAN 10. The tested employee route to Proxmox management was blocked.",
+  historical: "These saved rules and aliases come from the 22 November 2026 Phase 2 snapshot, before CR-016. See the later change record for the tested management route.",
+  change: "changes/CR-016/#access"
+};
 export const zones:Zone[]=[
  {slug:"wan",name:"WAN",kind:"WAN",address:"Assigned by upstream DHCP",gateway:"Upstream network",purpose:"Connects the lab firewall to the upstream router.",devices:["nova-fw01"]},
  {slug:"lan",name:"LAN",kind:"Legacy network",address:"10.99.99.0/24",gateway:"10.99.99.1",purpose:"The original internal LAN. Its broad saved allow rules are not a least-privilege design.",devices:["nova-fw01"]},
- {slug:"mgmt",name:"MGMT",kind:"VLAN",address:"10.10.10.0/24",gateway:"10.10.10.1",purpose:"Firewall management network segment; privileged management isolation is still a future security gate.",devices:["nova-fw01"]},
+ {slug:"mgmt",name:"MGMT",kind:"VLAN",address:"10.10.10.0/24",gateway:"10.10.10.1",purpose:managementNetwork.current,devices:["nova-fw01"]},
  {slug:"infra",name:"INFRA",kind:"VLAN",address:"10.10.20.0/24",gateway:"10.10.20.1",purpose:"Infrastructure network containing identity servers and the company file server.",devices:["nova-fw01","nova-dc01","nova-dc02","nova-files01"]},
  {slug:"app",name:"APP",kind:"VLAN",address:"10.10.30.0/24",gateway:"10.10.30.1",purpose:"Prepared application segment; a deployed application workload is not established by this network alone.",devices:["nova-fw01"]},
  {slug:"client",name:"CLIENT",kind:"VLAN",address:"10.10.40.0/24",gateway:"10.10.40.1",purpose:"Employee workstation network, with explicit blocks for management paths.",devices:["nova-fw01","nova-client"]},

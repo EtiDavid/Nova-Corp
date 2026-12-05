@@ -132,6 +132,21 @@ try {
     }
     await phone.close();
   });
+  await step("Recovery proof links and current management summary", async () => {
+    await d.goto(host+"/capabilities/recovery/");
+    await d.getByText("See how it works: Check the copy stored on a separate drive",{exact:true}).click();
+    await d.getByRole("link",{name:"See the copy verification"}).click();
+    await d.waitForURL(/changes\/CR-016\/#backup-copy$/);
+    const proof=d.locator("#backup-copy");
+    assert(await proof.locator('img[src$="33-offhost-hash.png"]').isVisible());
+    assert.match(await proof.getByRole("link",{name:/Original journal, page 46/}).getAttribute("href"),/#page=46$/);
+    await d.getByRole("link",{name:"See how the firewall recovered"}).click();
+    assert(await d.getByRole("heading",{name:"Two ways to reach Proxmox"}).isVisible());
+    assert(await d.locator('img[src$="diagram-04-recovery.png"]').isVisible());
+    await d.goto(host+"/network/zones/mgmt/");
+    assert.match(await d.locator("main").innerText(),/CR-016 tested an approved administrator VPN route/);
+    assert.match(await d.locator("main").innerText(),/22 November 2026 Phase 2 snapshot/);
+  });
   await step("Flagship network and interactive service flow", async () => {
     await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
     assert(await d.locator("[data-capability-example]").isVisible());

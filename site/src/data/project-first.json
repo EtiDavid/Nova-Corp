@@ -932,14 +932,14 @@
     },
     {
       "id": "console",
-      "title": "Recovering the firewall without using the firewall",
+      "title": "How the lab recovered when the firewall went offline",
       "category": "System administration",
       "kind": "Controlled test",
       "cr": "CR-016",
       "icon": "proxmox",
-      "problem": "I stopped the virtual firewall in a controlled exercise; my normal remote path to Proxmox disappeared.",
-      "investigation": "I used the independent physical-host VMware console and Proxmox local shell.",
-      "result": "I restored firewall and management access, and retested employee share access and management denial.",
+      "problem": "The lab stopped the firewall in a controlled exercise. Because the normal remote route to Proxmox went through that firewall, remote access stopped too.",
+      "investigation": "The physical Windows host still had a local VMware console. It let the operator reach Proxmox and restart the firewall VM.",
+      "result": "The remote management route returned. The employee IT share worked, and employee access to Proxmox management remained blocked.",
       "tags": [
         "pfSense",
         "Proxmox",

@@ -1,10 +1,11 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { zones, rulesForZone, rules, networkEvidence } from "../../../data/network";
+import { managementNetwork, zones, rulesForZone, rules, networkEvidence } from "../../../data/network";
 const base=import.meta.env.BASE_URL;
 ---
 <BaseLayout title="Firewall rule order" description="Explore 17 exact saved pfSense firewall rules grouped by incoming interface and their actual configured order." breadcrumbs={[{label:"Network",href:"network/"},{label:"Firewall rules"}]}>
 <section class="page-head"><div class="container"><div class="eyebrow">Network policy / Saved configuration</div><h1>Rules work in order.</h1>
+<p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p>
 <p class="lead" style="margin-top:17px">pfSense checks the rules on an incoming interface in order, and the first match wins. Open any rule to see what it permits or blocks, what it matches, and what I tested.</p></div></section>
 <section class="section compact"><div class="container grid-main"><div>
  {zones.map(zone=>{const zoneRules=rulesForZone(zone.slug);return <section class="content-section">
