@@ -4,7 +4,7 @@
   "goal": "Separate administrative access from employee access, protect the management service path, and verify independent recovery and early monitoring.",
   "status": "done",
   "time": "1–2 weeks",
-  "journal": "https://github.com/EtiDavid/Nova-Corp/blob/redesign/project-first/docs/Documentation/Change-Requests/CR-016_Implementation_Summary.md",
+  "journal": "https://novacorp.davideti.dev/pdf-journals/Journal-CR-016.pdf",
   "built": [
     "Dedicated administrator WireGuard VPN and scoped management-plane isolation",
     "External access and Cloudflare dynamic DNS",

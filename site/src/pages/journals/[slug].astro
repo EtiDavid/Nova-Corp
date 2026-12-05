@@ -22,7 +22,8 @@ const jumps=Array.from({length:Math.ceil(entry.data.pageCount/step)},(_,i)=>Math
   <div class="pdf-source-actions">
    <a class="btn" href={pdf} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab ↗</a>
    <a class="btn ghost" href="#page-transcription">Read the selectable page-by-page text ↓</a>
-   <a href={source} target="_blank" rel="noopener noreferrer">Compare exact GitHub source ↗</a>
+   <a href={source} target="_blank" rel="noopener noreferrer">Original journal source ↗</a>
+   {entry.data.originalName==="Journal-CR-016.pdf"&&<><a class="btn ghost" href={base+"journal-archive/cr-016/Journal-CR-016.html"}>Read the illustrated journal ↗</a><a href={base+"journal-archive/cr-016/Journal-CR-016.md"} download>Download Markdown ↓</a></>}
   </div>
   <p class="pdf-source-stats"><strong>{entry.data.pageCount}</strong> original pages · <strong>{entry.data.originalImageBlocks}</strong> PDF image blocks · <strong>{entry.data.nativeTextCharacters.toLocaleString("en-US")}</strong> source-native text characters</p>
 </div></section>
@@ -50,7 +51,7 @@ const jumps=Array.from({length:Math.ceil(entry.data.pageCount/step)},(_,i)=>Math
      <a href={"#page-"+entry.data.pageCount}>Last page</a>
     </nav>
    </div>
-   <div class="sidebox"><h2>Source integrity</h2><p>Published historical source. The PDF is copied byte-for-byte from the already-public repository at build time.</p>
+   <div class="sidebox"><h2>Source integrity</h2><p>The SHA-256 fingerprint identifies the exact published PDF. The original source and visual record are preserved.</p>
     <p>Original SHA-256:</p><code class="source-sha">{entry.data.originalSha256}</code>
     <p><a href={source} target="_blank" rel="noopener noreferrer">Verify original on GitHub ↗</a></p>
     <p><a href={base+"journals/"}>← All original PDF journals</a></p>

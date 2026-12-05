@@ -1,0 +1,194 @@
+{
+  "pdf": {
+    "name": "Journal-CR-016.pdf",
+    "sha256": "88b5a6a5283a4d7fa5e5fef9361e9c9257520c0d777ecce97871c5c1f80974e8",
+    "bytes": 5925002,
+    "pages": 52,
+    "imageBlocks": 40,
+    "parts": [
+      "pdf.part-01",
+      "pdf.part-02",
+      "pdf.part-03",
+      "pdf.part-04",
+      "pdf.part-05"
+    ]
+  },
+  "files": [
+    {
+      "name": "Evidence-Index.md",
+      "sha256": "95461d24ce2b825265b17f9609552d89641d8f0e55cfa97024c53f2180afe0c3"
+    },
+    {
+      "name": "Journal-CR-016.html",
+      "sha256": "6b49e3ea5a5f920eb80939d937563300c573e5d9a878f29d836917abb5cc8f72"
+    },
+    {
+      "name": "Journal-CR-016.md",
+      "sha256": "a62f9059f8b8f12f431d2b5e19d6df06beaf9f530078679c21dde408e49bb3e8"
+    },
+    {
+      "name": "README.md",
+      "sha256": "eb6d3adebe5700d12f52f9e299e7dfd7e7187785d8e73c07d7fb92fa3fe83868"
+    },
+    {
+      "name": "assets/01-wan-rules.png",
+      "sha256": "2eaca26bf371f5fd12a7f309338232c787d107315e076fad11e11d460c377a06"
+    },
+    {
+      "name": "assets/02-router-forwarding.png",
+      "sha256": "9eeabd50c532c7844e03d7d72c7b92d0f78be21303eb49cfb33dd644f456e730"
+    },
+    {
+      "name": "assets/03-external-handshake.png",
+      "sha256": "ae9914dbfe0d9fc6d98144a5cd229a44332d5e9742761d48b3d0bca6f1c55a27"
+    },
+    {
+      "name": "assets/04-external-management.png",
+      "sha256": "11c3c38ae4b5e0e10c7918a24d4476d41b556e670afcc9afb6f3acc7319b0ebf"
+    },
+    {
+      "name": "assets/05-public-port-denials.png",
+      "sha256": "b7f623c255b7a7b8628871f3efcfd7e08fe81708d0385776adebcf5537a02ead"
+    },
+    {
+      "name": "assets/06-unregistered-peer.png",
+      "sha256": "5c66ec456cf8246c6540ac1deb0925814d4cba2a2e106546492153eedb909c09"
+    },
+    {
+      "name": "assets/07-wrong-key-denial.png",
+      "sha256": "a0132f6df25d6250eab30de212945c24770d22e20a3a9368af2a303163c3350f"
+    },
+    {
+      "name": "assets/08-ddns-green.png",
+      "sha256": "c9dd3d9accee1522ef3273ef310e8bf89e0b520f6fd82827a7869209c7839170"
+    },
+    {
+      "name": "assets/10-ddns-vpn-regression.png",
+      "sha256": "ab397eddecf745d0ead82c2f4980c1a78359e60fde24dfab5dc8908618617089"
+    },
+    {
+      "name": "assets/11-proxmox-inventory.png",
+      "sha256": "c33827835ec6f8578aad505f85d990bfaa50210c26369cc401903deb6160abaf"
+    },
+    {
+      "name": "assets/12-firewall-stop.png",
+      "sha256": "9cf6d5bc5062eeacc30de379625076b7c8caba44288fe8ab24c88f4f8cd15552"
+    },
+    {
+      "name": "assets/13-management-outage.png",
+      "sha256": "e5700f08569ccdcc88f6b2cd90f6d0a7170f1b2c84852dac19f7bd3581a15e4d"
+    },
+    {
+      "name": "assets/14-management-recovery.png",
+      "sha256": "c32f5dd16b8f03815f43f5f156303354453e1763b8c8605ad45db69de86eaadf"
+    },
+    {
+      "name": "assets/15-business-regression.png",
+      "sha256": "b48e84ca371ab02f942ce1f1b2e8fa6e43d18adef6f9d2a156afed29a2a4c021"
+    },
+    {
+      "name": "assets/16-backup-before.png",
+      "sha256": "4a379adf92e0772871c70d2a037f606ef5a75fbad70d3bde7be8f22856349798"
+    },
+    {
+      "name": "assets/17-replication-false-alarm.png",
+      "sha256": "c700f17f346a2745e22ff2699c2dea892bc68417c8b8c4f12be4709d2be90e03"
+    },
+    {
+      "name": "assets/18-repadmin-dns-partitions.png",
+      "sha256": "2c7e6f2d49d021de7c373e19ed25567d19222e619a3214a6f6e81e8938c472e6"
+    },
+    {
+      "name": "assets/19-corrected-health.png",
+      "sha256": "b44b2bdfcddecd3cfb81666ab1c53cd3a26c51098c0bfcd96223cf0e0ce6f2f0"
+    },
+    {
+      "name": "assets/20-simulated-alert.png",
+      "sha256": "50e9b6af076aa5f1b7878cb2d5e934061ea86e0ef589fe85a501fb9e32fe2bac"
+    },
+    {
+      "name": "assets/21-signing-rejection.png",
+      "sha256": "0f117c399a7186107cb260a2cbbabcc72518dd4a3d378b22ebbde6818b8bd4e0"
+    },
+    {
+      "name": "assets/22-code-signing-valid.png",
+      "sha256": "e6246bd8de684b3d450cd1e0d38f8a4b6f98c9fc2b666a85de653f3477b06211"
+    },
+    {
+      "name": "assets/23-acl-before.png",
+      "sha256": "abc825296fcf6ba0d3759ac2b537ae34ddcbd75067b04253dc30f6f51b622063"
+    },
+    {
+      "name": "assets/24-acl-after.png",
+      "sha256": "024b536420254f051461bc5ccc7cfcef9654d484196294c045b5081617dd815f"
+    },
+    {
+      "name": "assets/25-windows-scheduled.png",
+      "sha256": "5dda6da5480b870d32bb2b108fd0168f4ec724ef8a1a93653487c1ecef9c3d30"
+    },
+    {
+      "name": "assets/26-windows-second-dc.png",
+      "sha256": "5a0301a1ff3ec01e99e8cc00c2fadefcf3dba736ba012dc86d2aeeac37748203"
+    },
+    {
+      "name": "assets/27-windows-files.png",
+      "sha256": "475fe1350f4126a589617c4dffa51494dd784c3e76932dd8c251c724ad528f16"
+    },
+    {
+      "name": "assets/28-linux-storage.png",
+      "sha256": "723942dd29fc7f369106122c9da00063361c14e8be63e23f0346e4687a99007e"
+    },
+    {
+      "name": "assets/29-linux-alert.png",
+      "sha256": "6e1806d3180e65add37298428f5b2403524f698bbb0a232ad476792cc350969e"
+    },
+    {
+      "name": "assets/30-linux-timer.png",
+      "sha256": "ada1753c9f710ee0a46506ff5ab9035cdfe0ae9618c026f5f394b9ca92915651"
+    },
+    {
+      "name": "assets/31-dc-backup-alert.png",
+      "sha256": "170e50df1bdc761523b7749d6f8651ef98256ef17e97edeab42f7c7e1a6f7b9a"
+    },
+    {
+      "name": "assets/32-file-backup-pass.png",
+      "sha256": "be39be858df001d7f0a0617475b0efb2220b1608bd664ce64ab1163125aa956a"
+    },
+    {
+      "name": "assets/33-offhost-hash.png",
+      "sha256": "a2d08a3f30c30f46327a30dd414376c9c60c5a7e1ea66960db473d69305deeff"
+    },
+    {
+      "name": "assets/34-recovery-artifacts.png",
+      "sha256": "d3b0b00b366f95b9d22d2c79d515ff7c58bfffd0511d549b66dd66b448e29173"
+    },
+    {
+      "name": "assets/35-dc-backup-recovered.png",
+      "sha256": "22ac3cc613060c2230d193720853b126ffba9d34f890ec92e08b4afc8ae4537f"
+    },
+    {
+      "name": "assets/diagram-01-network.png",
+      "sha256": "27169a6e1cedafe50cd1ddff80450403baf58aa578328115c66d46d1668a928a"
+    },
+    {
+      "name": "assets/diagram-02-packet.png",
+      "sha256": "d413ac9a9ab70fcd5e80de761fa5493640e3298e66e1aec3162314609afac6a5"
+    },
+    {
+      "name": "assets/diagram-03-ddns.png",
+      "sha256": "91cb97f68caedb79be8f0f39420ac8d1b7789f9f20b666e68511d074a7308c6b"
+    },
+    {
+      "name": "assets/diagram-04-recovery.png",
+      "sha256": "5d208307d976f95a7ef2229b89771135abbf7356b8e8ae9892db904b4f0ae069"
+    },
+    {
+      "name": "assets/diagram-05-monitoring.png",
+      "sha256": "826c1df9ff26f12b6586c6b2914f7f06f047fa00d42dacafccad8794ef31d780"
+    },
+    {
+      "name": "assets/diagram-06-signing.png",
+      "sha256": "0142e1d845d11d4a8b78c774cc85449790721571d9b146fa6f002c86d29c7eb0"
+    }
+  ]
+}

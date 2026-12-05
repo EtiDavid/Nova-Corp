@@ -112,10 +112,10 @@ try {
   const sizes=await desktop.evaluate(()=>({inner:innerWidth,width:document.documentElement.scrollWidth}));
   assert(sizes.width<=sizes.inner+3,"engineering library overflow "+JSON.stringify(sizes));
  });
- await step("All 14 original PDF journals: full pages, native text, exact visual file and source links",async()=>{
+ await step("All 15 original PDF journals: full pages, native text, exact visual file and source links",async()=>{
   await desktop.goto(host+"/journals/",{waitUntil:"domcontentloaded"});
-  assert.equal(await desktop.locator(".pdf-journal-card").count(),14);
-  assert.match(await desktop.locator(".page-head .lead").innerText(),/543 original pages/);
+  assert.equal(await desktop.locator(".pdf-journal-card").count(),15);
+  assert.match(await desktop.locator(".page-head .lead").innerText(),/595 original pages/);
   await desktop.goto(host+"/journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence/",{waitUntil:"domcontentloaded"});
   assert.equal(await desktop.locator("details.native-pdf-page").count(),46);
   const exact=desktop.locator(".pdf-document-viewer");

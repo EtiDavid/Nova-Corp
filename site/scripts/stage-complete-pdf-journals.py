@@ -21,6 +21,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 def title(name):
+    if name=="Journal-CR-016.pdf":
+        return "CR-016 — Privileged administrative VPN and management-plane isolation"
     raw=name.replace(".pdf","").replace("_"," ").replace("CORRECTED","(corrected)")
     hit=re.search(r"CR[- ]0?(\d+)",raw,re.I)
     if hit:
@@ -35,12 +37,42 @@ def caption(native,page):
             return html.escape(line[:95],quote=True)
     return f"Original page {page}"
 
+def stage_cr016(source, public):
+    """Reconstruct the owner-approved, byte-exact public package from its verified parts."""
+    bundle=Path(__file__).resolve().parents[1]/"journal-import"/"cr016"
+    spec=json.loads((bundle/"manifest.json").read_text(encoding="utf-8"))
+    pdf=spec["pdf"]
+    raw=b"".join((bundle/name).read_bytes() for name in pdf["parts"])
+    if len(raw)!=pdf["bytes"] or sha(raw)!=pdf["sha256"]:
+        raise RuntimeError("CR-016 PDF source integrity failed")
+    with fitz.open(stream=raw,filetype="pdf") as doc:
+        if len(doc)!=pdf["pages"]:
+            raise RuntimeError("CR-016 source page count changed")
+    (source/pdf["name"]).write_bytes(raw)
+    archive=public.parent/"journal-archive"/"cr-016"
+    if archive.exists():
+        shutil.rmtree(archive)
+    archive.mkdir(parents=True)
+    for record in spec["files"]:
+        path=record["name"]
+        data=(bundle/path).read_bytes()
+        if sha(data)!=record["sha256"]:
+            raise RuntimeError("CR-016 public source integrity failed: "+path)
+        if path=="README.md":
+            continue
+        target=archive/path
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(data)
+    (archive/pdf["name"]).write_bytes(raw)
+    print("CR-016 exact public package staged: 52 PDF pages, 40 original public visual assets.")
+
 def create(source,content,public):
     if not source.is_dir():
         raise RuntimeError("Missing original public journal PDFs: "+str(source))
+    stage_cr016(source,public)
     files=sorted(source.glob("*.pdf"))
-    if len(files)!=14:
-        raise RuntimeError(f"Source inventory changed: expected 14 original PDF journals, found {len(files)}; review before publishing")
+    if len(files)!=15:
+        raise RuntimeError(f"Source inventory changed: expected 15 original PDF journals, found {len(files)}; review before publishing")
     for directory in (content,public):
         if directory.exists():
             shutil.rmtree(directory)
@@ -51,7 +83,7 @@ def create(source,content,public):
         if not raw.startswith(b"%PDF"):
             raise RuntimeError(f"Not a PDF: {file}")
         pdfhash=sha(raw)
-        original=GITHUB+file.name
+        original=("https://github.com/EtiDavid/Nova-Corp/blob/redesign/project-first/site/journal-import/cr016/Journal-CR-016.md" if file.name=="Journal-CR-016.pdf" else GITHUB+file.name)
         text_pages=[]
         sourcePages=[]
         chars=0

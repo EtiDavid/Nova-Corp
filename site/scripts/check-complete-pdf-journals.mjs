@@ -5,10 +5,16 @@ const repo=resolve(".."),dist=resolve("dist");
 const m=JSON.parse(readFileSync(join(dist,"pdf-journals/manifest.json"),"utf8"));
 const errors=[];
 const sha=data=>createHash("sha256").update(data).digest("hex");
-if(m.count!==14||m.journals.length!==14)errors.push("Original journal inventory not exactly 14");
-if(m.totalOriginalPages!==543)errors.push("Original journal page total changed; source review required: "+m.totalOriginalPages);
-if(m.totalOriginalImageBlocks!==272)errors.push("Original PDF image-block count changed: "+m.totalOriginalImageBlocks);
-if(m.totalNativeCharacters!==819635)errors.push("Source-native text total changed: "+m.totalNativeCharacters);
+if(m.count!==15||m.journals.length!==15)errors.push("Original journal inventory not exactly 15");
+const legacy=m.journals.filter(j=>j.name!=="Journal-CR-016.pdf");
+if(legacy.length!==14||legacy.reduce((n,j)=>n+j.pages,0)!==543||legacy.reduce((n,j)=>n+j.originalImageBlocks,0)!==272||legacy.reduce((n,j)=>n+j.nativeTextCharacters,0)!==819635)errors.push("Previously reviewed original journal baseline changed");
+const cr16=m.journals.find(j=>j.name==="Journal-CR-016.pdf");
+const spec=JSON.parse(readFileSync(join(repo,"site/journal-import/cr016/manifest.json"),"utf8"));
+if(!cr16||cr16.pages!==52||cr16.sha256!==spec.pdf.sha256||cr16.originalImageBlocks!==40||m.totalOriginalPages!==595)errors.push("CR-016 original PDF manifest mismatch");
+for(const item of [...spec.files.filter(f=>f.name!=="README.md"),{name:spec.pdf.name,sha256:spec.pdf.sha256}]){
+ const p=join(dist,"journal-archive/cr-016",item.name);
+ if(!existsSync(p)||sha(readFileSync(p))!==item.sha256)errors.push("CR-016 published artifact mismatch: "+item.name);
+}
 for(const doc of m.journals){
  const original=resolve(repo,doc.sourcePath);
  const published=join(dist,doc.sitePdf.replace(/^\//,""));
@@ -47,4 +53,4 @@ for(const [route,filename] of [
  if(!html.includes("/journals/"+filename+"/"))errors.push("Relevant site page doesn't link complete original PDF reader: "+route);
 }
 if(errors.length){console.error("Full original PDF parity FAILED\n"+errors.join("\n"));process.exit(1)}
-console.log("Full original PDF parity PASS: "+m.count+" original journals, "+m.totalOriginalPages+" pages, "+m.totalNativeCharacters+" source-native chars, "+m.totalOriginalImageBlocks+" embedded image blocks; all 14 source PDF SHA and complete on-site reading copies exact.");
+console.log("Full original PDF parity PASS: "+m.count+" original journals, "+m.totalOriginalPages+" pages, "+m.totalNativeCharacters+" source-native chars, "+m.totalOriginalImageBlocks+" embedded image blocks; all 15 source PDF SHA and complete on-site reading copies exact.");
