@@ -36,6 +36,11 @@ $('#zoom-in').onclick=()=>setZoom(zoom+.15);$('#zoom-out').onclick=()=>setZoom(z
 function closeMap(){if(expanded)$('#expand-map').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMap()});
 const ro=new ResizeObserver(()=>requestAnimationFrame(draw));ro.observe(diagram);window.addEventListener('resize',()=>requestAnimationFrame(draw));
 
-const requested=new URLSearchParams(location.search).get('scenario');if(requested&&presets[requested]){$('#dependency').value=requested;mode='dependencies';}
+const query=new URLSearchParams(location.search);
+const legacy={identity:"identity",recovery:"recovery",files:"employee"};
+const requested=query.get("scenario")||legacy[query.get("line")];
+if(requested&&presets[requested]){$("#dependency").value=requested;mode="dependencies";}
 update();
+const focus=query.get("focus");
+if(focus){const node=Object.values(D.nodes).find(n=>n.id===focus||n.link==="systems/"+focus+"/");if(node){const target=map.querySelector((isList?"#mobile-list ":"#diagram ")+'[data-node="'+node.id+'"]');if(target){target.classList.add("emphasized");target.setAttribute("aria-current","location");$("#map-hint").textContent="Selected component: "+node.title+". Select it to open the capability.";requestAnimationFrame(()=>target.scrollIntoView({block:"nearest",inline:"center"}));}}}
 }
