@@ -67,7 +67,7 @@ try {
   await publishedImage.scrollIntoViewIfNeeded();
   assert(await publishedImage.evaluate(img=>img.complete&&img.naturalWidth>0),"original GPO image must load locally");
   await desktop.goto(host+"/people/moyo/",{waitUntil:"networkidle"});
-  assert((await desktop.locator("main").innerText()).includes("IT allowed, Finance denied"));
+  assert((await desktop.locator("main").innerText()).includes("allowed the IT folder and denied Finance"));
   assert(await desktop.locator(".account-details a[href$=\"/groups/dl-fs-it-modify/\"]").isVisible());
   await desktop.goto(host+"/groups/it-users/",{waitUntil:"networkidle"});
   assert((await desktop.locator("main").innerText()).includes("DL_FS_IT_Modify"));
