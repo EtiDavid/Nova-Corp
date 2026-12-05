@@ -10,10 +10,20 @@ const nav = [
   { label: "Incidents", href: "incidents/", key: "incidents" },
   { label: "Roadmap", href: "roadmap/", key: "changes" },
   { label: "Documentation", href: "journals/", key: "documentation" },
-  { label: "Glossary", href: "glossary/", key: "glossary" }
+  { label: "Glossary", href: "glossary/", key: "glossary" },
+  { label: "Search", href: "search/", key: "search" }
 ];
-const guess = path === "/" ? "" : /^\/(incidents|case-studies)/.test(path) ? "incidents" : /^\/(changes|roadmap)/.test(path) ? "changes" : /^\/(journals|reference)/.test(path) ? "documentation" : /^\/(glossary|learn)/.test(path) ? "glossary" : /^\/(capabilities|skills|services)/.test(path) ? "capabilities" : "map";
-const current = Astro.props.current === undefined || (Astro.props.current === "" && path !== "/") ? guess : Astro.props.current === "skills" ? "capabilities" : Astro.props.current;
+const routeRoot = path.split("/")[1];
+const activeByRoute:Record<string,string> = {
+  incidents:"incidents", "case-studies":"incidents",
+  changes:"changes", roadmap:"changes",
+  journals:"documentation", reference:"documentation", sources:"documentation",
+  glossary:"glossary", learn:"glossary", search:"search",
+  capabilities:"capabilities", skills:"capabilities", services:"capabilities",
+  infrastructure:"map", map:"map", systems:"map", network:"map", directory:"map",
+  people:"map", groups:"map", computers:"map", policies:"map", files:"map", recovery:"map"
+};
+const current = path === "/" ? "" : activeByRoute[routeRoot] ?? (Astro.props.current || null);
 const themeToggle = Astro.props.themeToggle ?? true;
 const cv = base + "David_Eti_Systems_Infrastructure_CV.pdf";
 ---

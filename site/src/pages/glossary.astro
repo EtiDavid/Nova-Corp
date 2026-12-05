@@ -8,10 +8,11 @@ const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b
 ---
 <NovaLayout title="Glossary" description="Terms used on this site, explained through the Nova Corp lab." current="glossary">
   <section class="hero2" style="padding-bottom:16px"><div class="wrap"><h1>Infrastructure glossary</h1>
-    <p class="lead">Search technical terms and acronyms. Each definition starts in plain English, explains where it appears in Nova Corp, and links to the full explanation.</p></div></section>
+    <p class="lead">Look up a term, see how it is used in the lab, and follow the link to its example or source.</p></div></section>
   <section class="wrap" style="padding-bottom:48px">
     <div class="gloss-search"><label for="term-search"><b>Find a term</b></label><input id="term-search" type="search" placeholder="Search DNS, VLAN, Kerberos…" autocomplete="off"/><span id="term-count" role="status">{terms.length} terms</span></div>
     <nav class="gloss-letters" aria-label="Glossary alphabet">{[...new Set(terms.map(g=>g.term[0].toUpperCase()))].map(l=><a href={"#"+terms.find(g=>g.term[0].toUpperCase()===l)!.id}>{l}</a>)}</nav>
+    <p id="term-empty" hidden>No matching terms. Try the full name or acronym.</p>
     <dl class="gloss">
       {terms.map((g: any) => (
         <div id={g.id} data-glossary-entry data-search={[g.term,...(g.aliases??[]),g.short,g.inNova].join(" ").toLowerCase()}><dt>{g.term}</dt><dd>{g.short}</dd><dd><b>In Nova Corp:</b> {g.inNova}</dd>
@@ -22,6 +23,6 @@ const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b
     </dl>
   </section>
   <script is:inline>
-  (function(){const q=document.getElementById("term-search"), count=document.getElementById("term-count"), entries=[...document.querySelectorAll("[data-glossary-entry]")];function filter(){let n=0;const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);for(const row of entries){row.hidden=!words.every(w=>row.dataset.search.includes(w));if(!row.hidden)n++;}count.textContent=n+" term"+(n===1?"":"s");}q.addEventListener("input",filter);document.querySelectorAll(".gloss-letters a").forEach(a=>a.addEventListener("click",()=>{q.value="";filter();}));})();
+  (function(){const q=document.getElementById("term-search"), count=document.getElementById("term-count"), entries=[...document.querySelectorAll("[data-glossary-entry]")];function filter(){let n=0;const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);for(const row of entries){row.hidden=!words.every(w=>row.dataset.search.includes(w));if(!row.hidden)n++;}count.textContent=n+" term"+(n===1?"":"s");document.getElementById("term-empty").hidden=n>0;}q.addEventListener("input",filter);document.querySelectorAll(".gloss-letters a").forEach(a=>a.addEventListener("click",()=>{q.value="";filter();}));})();
   </script>
 </NovaLayout>

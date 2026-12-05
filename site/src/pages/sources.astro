@@ -1,5 +1,7 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import NovaLayout from "../layouts/NovaLayout.astro";
+import "../styles/project-first.css";
+import "../styles/reference-library.css";
 import { systems } from "../data/model";
 import { internalArticle,publicDocsRoot } from "../data/termEvidence";
 const base=import.meta.env.BASE_URL;
@@ -15,23 +17,30 @@ const records=[
 ];
 const original=(path:string)=>docs+path.split("/").map(encodeURIComponent).join("/");
 ---
-<BaseLayout title="Engineering evidence" description="Original public engineering files, exact change-request journals and real test artifacts behind Nova Corp's infrastructure claims." breadcrumbs={[{label:"Engineering evidence"}]}>
-<section class="page-head"><div class="container"><div class="eyebrow">Engineering records</div><h1>Read the engineering record, not just the outcome.</h1><p class="lead" style="margin-top:17px">Explore the investigations, detailed engineering journals and supporting evidence. Original records are available in Markdown or PDF.</p></div></section>
-<section class="section compact"><div class="container">
+<NovaLayout current="documentation" title="Engineering evidence" description="Original public engineering files, exact change-request journals and real test artifacts behind Nova Corp's infrastructure claims.">
+<div class="project-first"><section class="route"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / Engineering evidence</nav>
+<h1>Engineering evidence</h1>
+<p class="lead">Start with a recorded test or open the original system documentation. Each record links to the source behind the result.</p>
+<p><a href={base+"reference/"}>Browse Markdown records</a> · <a href={base+"journals/"}>Browse PDF journals</a></p>
  <h2 style="margin-bottom:22px">Investigations and full journals</h2>
  <div class="card-list">{records.map(r=><article class="system-card">
    <small>PUBLIC LAB SOURCE / {r.kind==="PDF"?"PDF JOURNAL":"FULL MARKDOWN JOURNAL"}</small>
    <h3>{r.name}</h3><p>{r.why}</p>
-   <p><a href={internalArticle(r.source,base)}>Complete source explanation on this website ↗</a></p>
-   <p><a href={r.kind==="PDF"?base+"journals/"+r.journal.split("/").at(-1)?.replace(/\.pdf$/i,"")+"/":internalArticle(r.journal,base)}>Read complete original {r.kind==="PDF"?"PDF with every screenshot and page":"Markdown journal"} on this website ↗</a></p>
-   <p><a href={original(r.journal)} target="_blank" rel="noopener noreferrer">Open original full {r.kind} journal on GitHub ↗</a></p>
+   <p><a href={internalArticle(r.source,base)}>Read the source record</a></p>
+   <p><a href={r.kind==="PDF"?base+"journals/"+r.journal.split("/").at(-1)?.replace(/\.pdf$/i,"")+"/":internalArticle(r.journal,base)}>Open the {r.kind==="PDF"?"PDF journal reader":"Markdown journal"}</a></p>
+   <p><a href={original(r.journal)} target="_blank" rel="noopener noreferrer">View original {r.kind} on GitHub</a></p>
  </article>)}</div>
  <h2 style="margin:48px 0 18px">Original system documentation</h2>
  <div class="card-list">{systems.map(system=><article class="system-card">
  <small>{system.category}</small><h3>{system.name}</h3><p>{system.summary}</p>
- <p><a href={base+"systems/"+system.slug+"/"}>Complete documented system profile →</a></p>
- <p><a href={internalArticle("explore/systems/"+system.name.toUpperCase()+".md",base)}>Original detailed Markdown on this site ↗</a></p>
+ <p><a href={base+"systems/"+system.slug+"/"}>Open the system profile</a></p>
+ <p><a href={internalArticle("explore/systems/"+system.name.toUpperCase()+".md",base)}>Read the original system record</a></p>
  </article>)}</div>
- <div class="note" style="margin-top:24px"><strong>Documentation boundary:</strong> All 161 public Markdown documents are available in the <a href={base+"reference/"}>complete engineering library</a>. All 14 published PDF journals are now directly readable in their complete original form and source-native text. Individually extracted screenshots are displayed only with verified provenance and suitable context.</div>
-</div></section>
-</BaseLayout>
+</div></section></div>
+</NovaLayout>
+<style>
+  .card-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 22rem),1fr)); gap:12px; }
+  .system-card { padding:16px; background:var(--surface); border:1px solid var(--rule); border-radius:4px; overflow-wrap:anywhere; }
+  .system-card h3 { font-size:1.2rem; }
+</style>

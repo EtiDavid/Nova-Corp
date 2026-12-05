@@ -20,7 +20,7 @@ try {
   await step("Project-first home, shared architecture and capability navigation", async () => {
     await d.goto(host + "/", {waitUntil:"networkidle"});
     assert.match(await d.locator("h1").innerText(), /An enterprise IT lab,\s*built from scratch/);
-    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Home","Infrastructure","Capabilities","Incidents","Roadmap","Documentation","Glossary"]);
+    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Home","Infrastructure","Capabilities","Incidents","Roadmap","Documentation","Glossary","Search"]);
     assert.equal(await d.locator(".project-first > section").count(),4);
     assert.equal(await d.locator("#diagram [data-node]").count(),32);
     assert.equal(await d.locator("#case-cards .case").count(),6);
@@ -254,6 +254,9 @@ try {
     assert(await d.locator('#diagram [data-node="files"]').evaluate(e=>e.classList.contains("emphasized")));
     await d.locator("#expand-map").click();await d.keyboard.press("Escape");
     assert.match(await d.locator("#expand-map").innerText(),/Expand/);
+    await d.goto(host+"/map/?line=network",{waitUntil:"networkidle"});
+    assert.equal(await d.locator('[data-mode="network"]').getAttribute("aria-pressed"),"true");
+
   });
   await step("Incident: new template, repair on scroll, glossary mark rules", async () => {
     await d.goto(host + "/incidents/dns-client-outage/", { waitUntil: "networkidle" });

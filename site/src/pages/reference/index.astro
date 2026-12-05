@@ -10,11 +10,11 @@ const base=import.meta.env.BASE_URL;
 <BaseLayout title="Complete engineering documentation" description="The entire public Nova Corp Markdown documentation rendered as fully linked website articles, with original source provenance." breadcrumbs={[{label:"Engineering library"}]}>
 <section class="page-head ref-hero"><div class="container">
 <div class="eyebrow">Original reports / Configurations / Recorded tests</div>
-<h1>Explore the complete engineering library.</h1>
-<p class="lead">The original Markdown documentation belongs on this website—not just as a link that sends you away. Each article below is rendered from the repository's public source, including real configuration detail, tests, troubleshooting and limitations.</p>
-<p class="ref-intro-tag">Published Markdown articles: <strong>{all.length}</strong> · Original PDFs remain linked from the relevant journals where Markdown has not yet been published.</p>
+<h1>Engineering library</h1>
+<p class="lead">Search the original public Markdown records for system configurations, troubleshooting, and test results. Each article links back to its source.</p>
+<p class="ref-intro-tag"><strong>{all.length}</strong> public Markdown records · <a href={base+"journals/"}>Browse original PDF journals</a></p>
 </div></section>
-<section class="section compact"><div class="container"><div class="note" style="margin-bottom:27px"><strong>Original PDF journals:</strong> Read all 14 complete PDF records on-site, including their 543 original pages, every diagram and screenshot, and page-by-page native text. <a href={base+"journals/"}>Open the original PDF journal library →</a></div>
+<section class="section compact"><div class="container">
 <label class="search-label" for="ref-search">Find a system, service, test or document</label>
 <div class="searchbox ref-search"><span aria-hidden="true">⌕</span><input id="ref-search" type="search" placeholder="Find pfSense, CR-013, DHCP, permissions, backups…" data-ref-search /></div>
 <p class="muted" data-ref-count role="status" aria-live="polite">Showing {all.length} public engineering documents</p>

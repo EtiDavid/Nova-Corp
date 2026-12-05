@@ -39,6 +39,7 @@ const ro=new ResizeObserver(()=>requestAnimationFrame(draw));ro.observe(diagram)
 const query=new URLSearchParams(location.search);
 const legacy={identity:"identity",recovery:"recovery",files:"employee"};
 const requested=query.get("scenario")||legacy[query.get("line")];
+if(!query.has("view")&&!requested&&query.get("line")==="network")mode="network";
 if(requested&&presets[requested]){$("#dependency").value=requested;mode="dependencies";}
 update();
 const focus=query.get("focus");

@@ -91,13 +91,13 @@ try {
   assert(await docLink.isVisible(),"public source crosslinks stay inside website");
   await docLink.click();
   await desktop.waitForURL(/\/reference\/explore\/network\/RULES\/$/);
-  assert.match(await desktop.locator(".page-head h1").innerText(),/Every firewall rule/i);
+  assert.match(await desktop.locator("main h1").first().innerText(),/Every firewall rule/i);
   assert((await desktop.locator(".reference-content").innerText()).includes("17 explicit filter rules"));
   await desktop.goto(host+"/reference/explore/systems/NOVA-FW01/",{waitUntil:"networkidle"});
-  assert.match(await desktop.locator(".page-head h1").innerText(),/pfSense Firewall/i);
+  assert.match(await desktop.locator("main h1").first().innerText(),/pfSense Firewall/i);
   assert((await desktop.locator(".reference-content").innerText()).includes("DNS Resolver"));
   await desktop.goto(host+"/reference/Documentation/Change-Requests/CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal/",{waitUntil:"networkidle"});
-  assert.match(await desktop.locator(".page-head h1").innerText(),/Secondary Domain Controller/i);
+  assert.match(await desktop.locator("main h1").first().innerText(),/Secondary Domain Controller/i);
   assert((await desktop.locator(".reference-content").innerText()).includes("dcdiag"));
   await desktop.goto(host+"/reference/",{waitUntil:"networkidle"});
   // Number of original public Markdown documents changes with each journal.
@@ -227,6 +227,12 @@ try {
   await input.fill("zzzz-not-present");
   assert.equal(await desktop.locator("[data-search-item]:visible").count(),0);
   assert(await desktop.locator("[data-empty]").isVisible());
+  await desktop.goto(host+"/search/?q=CR-013&kind=pdf",{waitUntil:"networkidle"});
+  assert.equal(await input.inputValue(),"CR-013");
+  assert.equal(await desktop.locator("[data-search-kind]").inputValue(),"pdf");
+  assert((await desktop.locator('[data-search-item][data-category="pdf"]:visible').count())>0);
+  assert.equal(await desktop.locator('[data-search-item]:not([data-category="pdf"]):visible').count(),0);
+
  });
 
  for(const width of [320,375,390]){
@@ -266,7 +272,7 @@ try {
  await step("404 document exists in static build",async()=>{
   const response=await desktop.goto(host+"/404.html",{waitUntil:"domcontentloaded"});
   assert.equal(response?.status(),200);
-  assert.match((await desktop.locator("h1").innerText()),/room doesn't exist/i);
+  assert.match((await desktop.locator("h1").innerText()),/Page not found/i);
  });
  assert.equal(errors.length,0,"Client-side JavaScript page errors: "+errors.join("; "));
  console.log("All release smoke tests PASS. This is an automated preview check, not human accessibility or production HTTPS sign-off.");
