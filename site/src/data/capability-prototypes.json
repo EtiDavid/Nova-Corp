@@ -1,6 +1,6 @@
 {
   "identity": {
-    "intro": "A company needs one place to manage its employees, computers and access to shared resources. Active Directory provides that central directory for Nova Corp.",
+    "intro": "Identity and employee management is how a company gives people an account and access to what they need for work. For example, when Moyo joins IT, Active Directory gives him one company account and connects it to the IT team’s access. He can sign in to a work computer and open the IT folder with that same account.",
     "status": "Two domain controllers, centrally managed accounts, departmental groups and Group Policy are in place. Administrative tiering and Windows LAPS are not yet deployed.",
     "map": {
       "title": "One identity, many company resources",
@@ -27,36 +27,36 @@
     },
     "topics": [
       {
-        "title": "1. How does an employee sign in?",
-        "copy": "An employee uses a company account instead of creating a separate account on every computer. DNS helps the computer find a domain controller; Active Directory verifies the identity.",
+        "title": "How does an employee sign in?",
+        "copy": "A company account lets employees sign in to work computers. The computer finds an Active Directory server to check the account.",
         "flows": [
           "employee-login"
         ]
       },
       {
-        "title": "2. Who can access company files?",
-        "copy": "Employees belong to groups for their departments. The file server checks those groups before allowing access. Organizational units organize accounts and help apply policies; they do not grant file access by themselves.",
+        "title": "Who can access company files?",
+        "copy": "The file server checks what the employee is allowed to open. For example, Moyo can edit files in the IT folder.",
         "flows": [
           "employee-onboarding"
         ]
       },
       {
-        "title": "3. How are company rules applied?",
-        "copy": "Group Policy lets an administrator manage settings centrally, such as workstation restrictions and mapped drives. The computer or user receives the settings that apply to it.",
+        "title": "How are company rules applied?",
+        "copy": "Group Policy lets the company set rules for many work computers from one place. For example, it can make a shared drive appear automatically when an employee signs in.",
         "flows": [
           "gpo"
         ]
       },
       {
-        "title": "4. What if a domain controller fails?",
-        "copy": "Two domain controllers hold synchronized copies of the directory. I tested sign-in continuity when DC01 was stopped. Both servers still depend on the same physical host.",
+        "title": "What if a domain controller fails?",
+        "copy": "DC01 and DC02 keep copies of the company directory. In the lab test, employees could still sign in through DC02 when DC01 was stopped. Both servers run on the same physical machine.",
         "flows": [
           "directory-replication"
         ]
       },
       {
-        "title": "5. What is being improved?",
-        "copy": "Separate administrative identities and automatic local administrator password rotation are the next security improvements. CR-017 is at preflight; these controls are not yet implemented.",
+        "title": "What is being improved?",
+        "copy": "The next security work separates daily accounts from administrator accounts and gives each computer its own automatically managed local administrator password.",
         "flows": [
           "tiering"
         ]

@@ -49,22 +49,14 @@ for(const root of document.querySelectorAll("[data-access-simulator]")){
  }
  function run(){stop();current=0;outcome=evaluate(mode,model,state);result.innerHTML=renderResult(mode,model,state,outcome,base);controlsFromState();watchMap();stepUpdate();}
  if(mode==="identity"){
-  let paused=false;
   function refresh(focusSelector){
    const stepsOpen=result.querySelector("[data-map-steps]")?.open;
    outcome=evaluateIdentityMap(model,state);
    result.innerHTML=renderResult(mode,model,state,outcome,base);
    if(stepsOpen&&result.querySelector("[data-map-steps]"))result.querySelector("[data-map-steps]").open=true;
-   updateMotion();
    watchMap();
    const visible=[...result.querySelectorAll(focusSelector)].find(el=>el.getClientRects().length);
    visible?.focus({preventScroll:true});
-  }
-  function updateMotion(){
-   root.classList.toggle("sim-flow-paused",paused);
-   const button=result.querySelector("[data-map-motion]");
-   button.textContent=paused?"Resume flow":"Pause flow";
-   button.setAttribute("aria-pressed",String(paused));
   }
   root.addEventListener("change",event=>{
    const el=event.target;
@@ -83,10 +75,7 @@ for(const root of document.querySelectorAll("[data-access-simulator]")){
    if(folder){
     state.folder=folder.dataset.mapFolder;
     refresh("[data-map-folder='"+state.folder+"']");
-   }else if(event.target.closest("[data-map-motion]")){
-    paused=!paused;
-    updateMotion();
-   }
+    }
   });
   watchMap();
   continue;

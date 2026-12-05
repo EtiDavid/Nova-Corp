@@ -21,7 +21,6 @@ const output=renderResult(mode,model,state,mode==="identity"?evaluateIdentityMap
 <div class="sim-toolbar"><button type="button" class="btn primary" data-sim-action="test">Test connection</button><button type="button" class="btn" data-sim-action="back">← Previous</button><button type="button" class="btn" data-sim-action="next">Next step →</button><button type="button" class="btn" data-sim-action="play" aria-pressed="false">Play</button><button type="button" class="btn" data-sim-action="reset">Reset</button><span data-sim-live role="status" aria-live="polite"></span></div>
 </>}
 <div data-sim-result><Fragment set:html={output}/></div>
-<p class="sim-source-note">Directory/group/permission snapshot: {model.snapshot}. Network validation: {model.networkEvidence}. Configured access is not a full effective-access audit or a fresh test. Actual public IP and operational DNS name are withheld. <a href={base+"directory/"}>Directory records</a> · <a href={base+"files/permissions/technical/"}>Permission records</a> · <a href={base+"changes/CR-016/"}>Network evidence</a>.</p>
 <script type="application/json" data-sim-model set:html={JSON.stringify(model).replace(/</g,"\\u003c")}/>
 <noscript><p>The default documented scenario is shown above. JavaScript is needed to change the selection; the technical records remain accessible.</p></noscript>
 </section>

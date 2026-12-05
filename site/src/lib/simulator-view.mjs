@@ -95,7 +95,7 @@ function renderIdentityMap(model,state,outcome,base,rows,edges){
   <div class="sim-map-canvas" data-sim-canvas><svg data-sim-lines aria-hidden="true"></svg>${drawing}</div>
   <script type="application/json" data-sim-edges>${JSON.stringify(edges)}</script>
   <div class="sim-mobile-path">${mobile}${folders}</div>
-  <div class="sim-legend"><span><i class="sim-line selected"></i> Selected route</span><span><i class="sim-line idle"></i> Other connection</span><button type="button" class="btn" data-map-motion aria-pressed="false">Pause flow</button></div>
+  <div class="sim-legend"><span><i class="sim-line selected"></i> Selected route</span><span><i class="sim-line idle"></i> Other connection</span></div>
   <p class="sim-map-note">Illustrated traffic. Each highlighted branch leads to a specific service.</p>
  </figure>`;
 }
@@ -103,26 +103,30 @@ function renderFolders(outcome,state){
  if(!outcome.grants.length)return "";
  return `<section class="sim-map-folders" aria-label="Departmental folder access"><strong>Department folders</strong>${outcome.grants.map(g=>{
   const right=g.status==="allowed"?(g.ntfsRight==="FullControl"?"Full Control":"Modify"):statusText[g.status];
-  const reason=g.granted?`${g.group}: share ${g.shareRight}, NTFS ${right}.`:"No matching grant in the recorded group membership.";
+  const reason=g.granted?(g.ntfsRight==="FullControl"?"Can read, edit and manage the folder’s permissions.":"Can read, edit and delete files in this folder."):"This employee has no recorded access to this folder.";
   return `<div class="sim-map-folder" data-folder-card="${e(g.id)}" data-folder-state="${e(g.status)}"><button type="button" data-map-folder="${e(g.id)}" aria-pressed="${state.folder===g.id}">${e(g.name)} <small>${e(right)}</small></button><details class="sim-permission"><summary aria-label="${e(g.name)} permission details">i</summary><span>${e(reason)}</span></details></div>`;
  }).join("")}</section>`;
 }
-function renderIdentityDetails(model,state,outcome,base){
+function renderIdentityDetails(state,outcome,base){
  if(!outcome.steps.length)return "";
- const p=outcome.person;
- const groupLink=name=>{
-  const group=model.groups.find(g=>g.name===name);
-  return group?`<a href="${e(base+"groups/"+group.slug+"/")}">${e(name)}</a>`:e(name);
- };
- const direct=p?.directGroups.map(groupLink)??[];
- const grant=outcome.grants.find(g=>g.id===state.folder);
- const identity=p?`<h3><a href="${e(base+"people/"+p.slug+"/")}">${e(p.name)}</a></h3><p>${direct.join(", ")||"No departmental group recorded"}${grant?.group?" → "+groupLink(grant.group):""}</p>`:"<h3>Management connection</h3>";
- const intro=p?"Windows discovers an available domain controller. This example varies the controller when you select an employee. The domain controller authenticates the account, and FILES01 checks folder permissions.":"The administrator tunnel permits a scoped connection to the Proxmox interface. Proxmox still requires an authorized account.";
- const routeNote=p?(state.source==="office"?"NOVA-CLIENT uses the internal employee network and pfSense routes its approved service requests.":"The upstream router forwards WireGuard UDP 51820 through the WAN bridge to pfSense. After decryption, pfSense applies the policy for the requested internal service."):"";
- return `<section class="sim-explanation sim-identity-details" aria-label="Selected identity and walkthrough">${identity}<p data-map-outcome="${e(outcome.status)}">${e(p&&grant?.granted?`${grant.name} · ${grant.ntfsRight==="FullControl"?"Full Control":grant.ntfsRight}`:labels[outcome.status])}</p><details data-map-steps><summary>Show all steps</summary><p>${e(intro)}</p>${routeNote?`<p>${e(routeNote)}</p>`:""}<ol>${outcome.steps.map(s=>`<li><strong>${e(s.title.replace(/^\d+ · /,""))}</strong><p>${e(s.text)}</p></li>`).join("")}</ol><a href="${e(base+outcome.record)}">Engineering record</a></details></section>`;
+ const person=outcome.person;
+ const folder=outcome.grants.find(grant=>grant.id===state.folder);
+ const controller=outcome.activeDC==="dc2"?"DC02":"DC01";
+ const access=folder?.ntfsRight==="FullControl"?"has full control of":"can open and edit";
+ const result=person?(folder?.granted?`${person.name} ${access} the ${folder.name} folder.`:`${person.name} has no recorded access to the ${folder?.name??"selected"} folder.`):"The management laptop can reach the Proxmox sign-in page.";
+ const steps=person?[
+  ["Connect to the lab",state.source==="office"?"The office computer already connects through the employee network.":"The employee laptop uses the WireGuard VPN to reach the lab from outside."],
+  ["Check the employee’s sign-in",`The computer finds ${controller}, one of the two Active Directory servers, and uses it to check the employee’s company account.`],
+  ["Ask the file server for the folder",`The computer connects to FILES01. The file server checks whether the employee’s account has access to the ${folder?.name??"selected"} folder.`]
+ ]:[
+  ["Connect from outside","The management laptop connects to the lab through a separate WireGuard VPN for administrators."],
+  ["Reach Proxmox","The pfSense firewall lets the laptop reach the Proxmox sign-in page on the management network."],
+  ["Sign in to manage the lab","An authorized Proxmox account is still needed to manage the virtual machines."]
+ ];
+ return `<section class="sim-explanation sim-identity-details" aria-label="Connection walkthrough"><h3>${e(person?"Folder access":"Management connection")}</h3><p data-map-outcome="${e(outcome.status)}">${e(result)}</p><details data-map-steps><summary>Follow the connection</summary><ol>${steps.map(([title,text])=>`<li><strong>${e(title)}</strong><p>${e(text)}</p></li>`).join("")}</ol><a href="${e(base+outcome.record)}">Engineering record</a></details></section>`;
 }
 export function renderResult(mode,model,state,outcome,base){
- if(mode==="identity")return renderTopology(mode,state,outcome,base,model)+renderIdentityDetails(model,state,outcome,base);
+ if(mode==="identity")return renderTopology(mode,state,outcome,base,model)+renderIdentityDetails(state,outcome,base);
  const src=sources[state.source];const endpoint=src.remote&&!state.vpn?"External network · VPN off":src.address+(src.remote?" · tunnel address":" · VLAN 40");
  const requested=mode==="network"?targets[state.target].label+" · "+services[state.service].port:state.action==="folder"?"FILES01 · "+(model.shares.find(x=>x.id===state.folder)?.name||state.folder)+" · SMB TCP 445":state.action==="signin"?"Directory discovery / Kerberos":"Proxmox · TCP 8006";
  return '<div class="sim-summary" data-outcome="'+e(outcome.status)+'"><span class="sim-decision">'+e(labels[outcome.status])+'</span><div><h3>'+e(outcome.basis)+'</h3><p>'+e(outcome.reason)+'</p><span class="sim-address">Source: '+e(endpoint)+'</span><br><span class="sim-address">Request: '+e(requested)+'</span> <a href="'+e(base+outcome.record)+'">Engineering record →</a></div></div>'+'<section class="sim-explanation" aria-label="Step-by-step explanation"><div class="sim-step-head"><span class="sim-kicker" data-sim-step-count>Step 1 of '+outcome.steps.length+'</span><h3 data-sim-step-title>'+e(outcome.steps[0]?.title||"Select a scenario")+'</h3><p data-sim-step-copy>'+e(outcome.steps[0]?.text||"")+'</p></div><details><summary>Read all steps</summary><ol>'+outcome.steps.map(s=>'<li><b>'+e(s.title)+'</b><p>'+e(s.text)+'</p></li>').join("")+'</ol></details></section>'+renderTopology(mode,state,outcome,base);

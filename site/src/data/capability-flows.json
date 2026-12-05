@@ -7,28 +7,28 @@
       "steps": [
         {
           "node": "client",
-          "title": "Locate identity services",
-          "text": "The workstation asks the internal DNS servers for domain-controller service records."
+          "title": "Find the sign-in server",
+          "text": "The work computer uses DNS, the company’s network address book, to find Active Directory."
         },
         {
           "node": "dc1",
-          "title": "Authenticate",
-          "text": "The KDC authenticates the user and supplies a ticket-granting ticket. The client obtains a service ticket for the file service."
+          "title": "Check the company account",
+          "text": "Active Directory checks the employee’s sign-in and gives the computer proof it can present to the file server."
         },
         {
           "node": "files",
-          "title": "Authorize the request",
-          "text": "The server checks the authenticated identity against group-based share and NTFS permissions."
+          "title": "Check folder access",
+          "text": "The file server checks which folders the employee is allowed to open."
         },
         {
           "node": "client",
-          "title": "Open the approved folder",
-          "text": "I verified departmental access and denial of unrelated resources.",
+          "title": "Open the folder",
+          "text": "The lab test confirmed that an employee could open the assigned folder and was denied access to unrelated resources.",
           "state": "ok"
         }
       ],
       "link": "incidents/missing-departmental-drive/",
-      "scope": "Illustration of the service dependencies; authentication exchanges and SMB are separate conversations."
+      "scope": "A sign-in check and a folder access check happen separately."
     },
     {
       "id": "directory-replication",
@@ -37,28 +37,28 @@
       "steps": [
         {
           "node": "dc1",
-          "title": "Directory change",
-          "text": "A change to the domain directory is recorded on a writable controller."
+          "title": "Update the company directory",
+          "text": "When someone creates or updates an employee account, Active Directory saves that change on one server."
         },
         {
           "node": "dc2",
-          "title": "Replicate",
-          "text": "AD replication synchronizes directory naming contexts. SYSVOL policy files replicate separately."
+          "title": "Copy the change to the other server",
+          "text": "The servers share directory updates so both have the same account information. This copying is called replication."
         },
         {
           "node": "client",
-          "title": "Discover another DC",
-          "text": "During the controlled DC01 outage, the client could discover DC02 through internal DNS."
+          "title": "Keep sign-in working",
+          "text": "During the lab test, DC01 was stopped. The work computer found DC02 and used it to sign in."
         },
         {
           "node": "dc1",
-          "title": "Recover and verify",
-          "text": "I checked replication after the first controller returned.",
+          "title": "Check that both copies agree",
+          "text": "After DC01 came back, replication checks confirmed the two servers were sharing directory changes again.",
           "state": "ok"
         }
       ],
       "link": "incidents/dc01-outage/",
-      "scope": "DC redundancy is not physical-host redundancy."
+      "scope": "Two copies of the directory help if one server goes down. Both servers rely on the same physical machine."
     },
     {
       "id": "employee-onboarding",
@@ -67,28 +67,28 @@
       "steps": [
         {
           "node": "toolkit",
-          "title": "Create a user",
-          "text": "I use a PowerShell toolkit to automate account creation. A failed password operation once left partial accounts."
+          "title": "Create the company account",
+          "text": "A PowerShell tool creates the employee account. If setup fails halfway through, the tool can undo its changes."
         },
         {
           "node": "dc1",
-          "title": "Organize and delegate",
-          "text": "An organizational unit (OU) organizes the account. Global department groups are nested into domain-local resource groups."
+          "title": "Assign the employee to a team",
+          "text": "Active Directory organizes the account and assigns it to the department’s group."
         },
         {
           "node": "client",
-          "title": "Apply company settings",
-          "text": "Group Policy is evaluated according to user/computer scope; domain users get the applicable workstation and drive-mapping settings."
+          "title": "Load company settings",
+          "text": "Group Policy sets up the employee’s work computer, including any shared drives assigned to the account."
         },
         {
           "node": "files",
-          "title": "Use the assigned resources",
-          "text": "The file server evaluates the actual permissions, not the OU name. I tested a clean five-user onboarding and rollback.",
+          "title": "Check that access works",
+          "text": "The lab tested creating five accounts and rolling back a failed setup.",
           "state": "ok"
         }
       ],
       "link": "incidents/bulk-users-partial-rollback/",
-      "scope": "The automated account-creation toolkit is implemented; end-to-end ticket-driven lifecycle is planned."
+      "scope": "The lab automates account creation. The full ticket-based onboarding process is planned."
     },
     {
       "id": "gpo",
@@ -97,23 +97,23 @@
       "steps": [
         {
           "node": "dc1",
-          "title": "Define settings",
-          "text": "I create and link a GPO to the relevant domain or OU. Directory permissions and filters decide applicability."
+          "title": "Choose a company setting",
+          "text": "An administrator sets a rule in Active Directory, such as which shared drive should appear when IT staff sign in."
         },
         {
           "node": "dc2",
-          "title": "Replicate policy",
-          "text": "AD holds GPO metadata; SYSVOL stores policy files."
+          "title": "Copy the settings to the second server",
+          "text": "Active Directory shares the rule’s details between the two domain controllers. A shared area called SYSVOL keeps a copy of the policy files on each server."
         },
         {
           "node": "client",
-          "title": "Process policy",
-          "text": "The client reads the applicable settings and processes them at startup, logon or refresh. I use gpresult to verify actual application.",
+          "title": "Apply and check the setting",
+          "text": "The work computer picks up the rule when it starts, when the employee signs in, or when settings refresh. The lab checks what the computer actually applied.",
           "state": "ok"
         }
       ],
       "link": "services/group-policy/",
-      "scope": "Linking a GPO is not proof every device applied it."
+      "scope": "Group Policy applies company settings to many computers from one place."
     },
     {
       "id": "tiering",
@@ -122,25 +122,25 @@
       "steps": [
         {
           "node": "laps",
-          "title": "Separate privileges",
-          "text": "I plan to implement separate daily and tiered admin identities with scoped logon rights.",
+          "title": "Use a separate admin account",
+          "text": "Administrators will use one account for everyday work and another to manage systems.",
           "state": "planned"
         },
         {
           "node": "dc1",
-          "title": "Protect password retrieval",
-          "text": "Windows LAPS will manage unique local administrator passwords with delegated retrieval and rotation.",
+          "title": "Manage each computer’s admin password",
+          "text": "Windows LAPS will give each computer a separate local administrator password and change it automatically.",
           "state": "planned"
         },
         {
           "node": "client",
-          "title": "Verify least privilege",
-          "text": "Authorized retrieval, rotation and ordinary employee denial must be demonstrated before claiming completion.",
+          "title": "Check who can get the password",
+          "text": "The lab will check that authorized staff can retrieve the password and regular employees cannot.",
           "state": "planned"
         }
       ],
       "link": "roadmap/",
-      "scope": "CR-017 preflight initiated; tiering/LAPS implementation not claimed."
+      "scope": "These security changes are planned."
     }
   ],
   "network": [
@@ -172,7 +172,7 @@
         }
       ],
       "link": "case-studies/secure-remote-access/",
-      "scope": "I verified an external administrator handshake and approved management connectivity. Direct public IPv4 management probes failed as intended."
+      "scope": "The lab test confirmed that an administrator outside the lab could connect through the VPN. Direct connections to the management services over the internet were blocked."
     },
     {
       "id": "remote-employee",
@@ -222,7 +222,7 @@
         {
           "node": "fw",
           "title": "Evaluate the ingress rule",
-          "text": "The employee and management policies are separated. I tested employee denial of management access.",
+          "text": "The lab test confirmed that an employee connection could not reach the management interface.",
           "state": "blocked"
         },
         {
@@ -248,7 +248,7 @@
         {
           "node": "ddns",
           "title": "Update DNS-only record",
-          "text": "The scoped Cloudflare API update changes the A record when required. I verified a forced update and resolution."
+          "text": "After the lab forced an update, the VPN name pointed to the new internet address."
         },
         {
           "node": "admin",
@@ -310,7 +310,7 @@
         {
           "node": "prox",
           "title": "Authenticate the account",
-          "text": "Network reachability is not administrative privilege. I still need an authorized management account.",
+          "text": "Reaching the sign-in page still requires an authorized management account to make changes.",
           "state": "ok"
         }
       ],
@@ -325,17 +325,17 @@
         {
           "node": "toolkit",
           "title": "Find inherited write permissions",
-          "text": "I found that ordinary authenticated users had Modify permissions on selected privileged paths."
+          "text": "The investigation found that regular signed-in users could change files in some folders used by administrator scripts."
         },
         {
           "node": "localmon",
           "title": "Contain and sign",
-          "text": "I restricted the automation directories to SYSTEM and Administrators and signed the PowerShell scripts."
+          "text": "Only Windows SYSTEM and administrators can change files in the protected folders. A digital signature lets Windows check who signed the scripts."
         },
         {
           "node": "dc1",
           "title": "Validate privileged execution",
-          "text": "I verified signed scheduled execution and recorded the remaining drive-root ACL issue.",
+          "text": "The scheduled tasks ran the signed scripts successfully. A separate permissions issue at the top of the drive remains open.",
           "state": "ok"
         }
       ],
@@ -382,12 +382,12 @@
         {
           "node": "dc1",
           "title": "Repair DNS",
-          "text": "I corrected the wrong replicated DNS record."
+          "text": "Correcting the shared DNS record let the computer find the file server again."
         },
         {
           "node": "files",
           "title": "Find a separate access denial",
-          "text": "I discovered the missing IT group membership, restored it, refreshed the session and verified the share.",
+          "text": "The account was missing from the IT group. Restoring membership and refreshing the session gave the employee access again.",
           "state": "ok"
         }
       ],
@@ -435,7 +435,7 @@
         {
           "node": "toolkit",
           "title": "Process account creation",
-          "text": "I automated account creation with PowerShell."
+          "text": "A PowerShell tool creates employee accounts."
         },
         {
           "node": "dc1",
@@ -445,7 +445,7 @@
         {
           "node": "toolkit",
           "title": "Clean up and retest",
-          "text": "I corrected the cleanup behavior and verified a clean five-user onboarding and rollback.",
+          "text": "After the cleanup fix, the lab verified a five-user setup and confirmed a failed setup could be undone.",
           "state": "ok"
         }
       ],
@@ -460,17 +460,17 @@
         {
           "node": "toolkit",
           "title": "Review and sign",
-          "text": "I signed the approved scripts using a lab code-signing certificate and distributed only its public certificate."
+          "text": "A lab certificate signs the scripts. Computers receive the public certificate to verify signatures."
         },
         {
           "node": "localmon",
           "title": "Verify trust",
-          "text": "I pinned signer/hash, protected the script paths and used AllSigned scheduled tasks."
+          "text": "The scheduled tasks require signed scripts. The lab records who signed each script and its file fingerprint, and protects the folders where scripts are stored."
         },
         {
           "node": "dc1",
           "title": "Check actual output",
-          "text": "I verified task results, local Application events and CSV reports.",
+          "text": "The scheduled-task results, Windows event log and reports showed that the checks ran.",
           "state": "ok"
         }
       ],
@@ -498,7 +498,7 @@
         {
           "node": "localbackup",
           "title": "Allow the backup to complete",
-          "text": "I confirmed a successful backup event and an additional System State-capable catalogue entry."
+          "text": "Windows reported a successful backup and listed a new recovery point that includes system settings."
         },
         {
           "node": "dc1",
@@ -520,7 +520,7 @@
         {
           "node": "fw",
           "title": "Stop firewall",
-          "text": "I gracefully stopped the firewall VM in a controlled exercise.",
+          "text": "The lab shut down the firewall VM during a recovery exercise.",
           "state": "blocked"
         },
         {
@@ -532,7 +532,7 @@
         {
           "node": "prox",
           "title": "Use independent console",
-          "text": "I reached the nested hypervisor through the physical host's VMware console and restored the firewall."
+          "text": "The physical host’s VMware console provided another way into Proxmox to restart the firewall."
         },
         {
           "node": "fw",
@@ -552,12 +552,12 @@
         {
           "node": "prox",
           "title": "Create protected archive",
-          "text": "I archived the relevant network, firewall, VM and storage-health configuration."
+          "text": "The archive captured the network, firewall, virtual machine and storage-health records."
         },
         {
           "node": "external",
           "title": "Copy outside the host",
-          "text": "I saved the archive and pfSense export on the independent recovery medium."
+          "text": "The archive and firewall export were saved on a separate recovery drive."
         },
         {
           "node": "external",
@@ -579,7 +579,7 @@
         {
           "node": "jira",
           "title": "Record a request",
-          "text": "I plan to use Jira Service Management for the service desk.",
+          "text": "Jira Service Management is planned for tracking service requests.",
           "state": "planned"
         },
         {
@@ -643,7 +643,7 @@
         {
           "node": "dc1",
           "title": "Select staff accounts",
-          "text": "I plan to synchronize approved accounts only.",
+          "text": "Only approved employee accounts will be copied to the cloud directory.",
           "state": "planned"
         },
         {

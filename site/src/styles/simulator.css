@@ -77,8 +77,7 @@
 .nv .project-first .sim-identity-map .sim-map-row{align-items:start}
 .nv .project-first .sim-identity-map .sim-node[data-sim-state=idle]{background:#e0e0e0;color:#393939}
 .nv .project-first .sim-identity-map .sim-node[data-sim-state=idle] .net{color:#525252}
-.nv .project-first .sim-identity-map .sim-edge.selected{stroke-dasharray:8 6;animation:sim-flow 1.4s linear infinite}
-.nv .project-first .sim-flow-paused .sim-identity-map .sim-edge.selected{animation-play-state:paused}
+.nv .project-first .sim-identity-map .sim-edge.selected{stroke-dasharray:8 6;animation:sim-flow 1.4s linear 3}
 .nv .project-first .sim-file-stack{min-width:0}
 .nv .project-first .sim-map-folders{display:grid;gap:5px;margin:8px 0;color:#f4f4f4;font-size:13px}
 .nv .project-first .sim-map-folder{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;gap:4px;background:#393939;border:1px solid #8d8d8d;border-radius:4px;color:#e0e0e0}
@@ -90,8 +89,8 @@
 .nv .project-first .sim-permission span{display:none;position:absolute;z-index:3;inset:auto 0 auto 0;padding:8px;background:#161616;color:#fff;border:1px solid #8d8d8d;overflow-wrap:anywhere}
 .nv .project-first .sim-permission:is(:hover,:focus-within,[open]) span{display:block}
 .nv .project-first .sim-identity-details a{color:var(--c-blue);text-decoration:underline}
-@media(max-width:759px){.nv .project-first .sim-map-devices{grid-template-columns:minmax(0,1fr);margin-inline:0}.nv .project-first .sim-identity-map [data-map-motion]{display:none}}
-@media(prefers-reduced-motion:reduce){.nv .project-first .sim-identity-map .sim-edge.selected{animation:none}.nv .project-first .sim-identity-map [data-map-motion]{display:none}}
+@media(max-width:759px){.nv .project-first .sim-map-devices{grid-template-columns:minmax(0,1fr);margin-inline:0}}
+@media(prefers-reduced-motion:reduce){.nv .project-first .sim-identity-map .sim-edge.selected{animation:none}}
 
 .nv .project-first .sim-permission:is(:hover,:focus-within)::details-content{content-visibility:visible}
 @media(max-width:759px){
