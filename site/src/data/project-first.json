@@ -1,0 +1,1460 @@
+{
+  "caps": {
+    "identity": {
+      "id": "identity",
+      "title": "Identity & employee management",
+      "desc": "Give employees one company identity and control what they can access.",
+      "icon": "windows",
+      "built": [
+        "Active Directory",
+        "Group Policy",
+        "Kerberos",
+        "DNS"
+      ],
+      "future": [
+        "Tiered administration (in progress)",
+        "Windows LAPS (planned)"
+      ],
+      "status": "built"
+    },
+    "network": {
+      "id": "network",
+      "title": "Networking & connectivity",
+      "desc": "Connect people and services while restricting sensitive network paths.",
+      "icon": "pfsense",
+      "built": [
+        "pfSense",
+        "VLANs",
+        "WireGuard",
+        "DHCP",
+        "DDNS"
+      ],
+      "future": [
+        "Branch VPN (optional)"
+      ],
+      "status": "built"
+    },
+    "virtualization": {
+      "id": "virtualization",
+      "title": "Virtualization & infrastructure",
+      "desc": "Host company servers on a shared platform with isolated virtual networks.",
+      "icon": "proxmox",
+      "built": [
+        "Proxmox",
+        "VMware",
+        "Virtual storage"
+      ],
+      "future": [
+        "Hyper-V / vSphere practice (optional)"
+      ],
+      "status": "built"
+    },
+    "files": {
+      "id": "files",
+      "title": "Enterprise file services",
+      "desc": "Give each department a secure shared workspace and recover previous files.",
+      "icon": "folder",
+      "built": [
+        "SMB",
+        "NTFS",
+        "DFS",
+        "Shadow Copies"
+      ],
+      "future": [],
+      "status": "built"
+    },
+    "security": {
+      "id": "security",
+      "title": "Security & access management",
+      "desc": "Protect administrative access, credentials, scripts and business resources.",
+      "icon": "shield",
+      "built": [
+        "Firewall",
+        "Admin VPN",
+        "Code signing"
+      ],
+      "future": [
+        "AD tiers (in progress)",
+        "AD CS",
+        "Endpoint security"
+      ],
+      "status": "built"
+    },
+    "automation": {
+      "id": "automation",
+      "title": "Infrastructure automation",
+      "desc": "Make administration repeatable with scripts rather than manual repetition.",
+      "icon": "powershell",
+      "built": [
+        "PowerShell",
+        "Bash"
+      ],
+      "future": [
+        "Pester / CI",
+        "Ansible"
+      ],
+      "status": "built"
+    },
+    "monitoring": {
+      "id": "monitoring",
+      "title": "Monitoring & reliability",
+      "desc": "Detect failing services, storage problems and stale backups before they become bigger issues.",
+      "icon": "monitor",
+      "built": [
+        "Task Scheduler",
+        "Event Logs",
+        "systemd"
+      ],
+      "future": [
+        "Central monitoring",
+        "Ticket integration"
+      ],
+      "status": "built"
+    },
+    "recovery": {
+      "id": "recovery",
+      "title": "Backup & disaster recovery",
+      "desc": "Protect configurations and data, and verify recovery using independent copies.",
+      "icon": "backup",
+      "built": [
+        "Windows Server Backup",
+        "Off-host backup"
+      ],
+      "future": [
+        "Enterprise backup server",
+        "Immutable / offline repository"
+      ],
+      "status": "built"
+    },
+    "operations": {
+      "id": "operations",
+      "title": "Enterprise IT operations",
+      "desc": "Manage changes, requests, maintenance and the employee lifecycle.",
+      "icon": "jira",
+      "built": [
+        "Change records",
+        "Runbooks"
+      ],
+      "future": [
+        "Jira Service Management",
+        "Patch rings",
+        "Lifecycle"
+      ],
+      "status": "built"
+    },
+    "devops": {
+      "id": "devops",
+      "title": "Containers & DevOps",
+      "desc": "Support engineering builds and repeatable application delivery.",
+      "icon": "docker",
+      "built": [],
+      "future": [
+        "Ubuntu build server",
+        "CI checks",
+        "Optional scoped Compose workload"
+      ],
+      "status": "planned"
+    },
+    "cloud": {
+      "id": "cloud",
+      "title": "Cloud & hybrid infrastructure",
+      "desc": "Extend the company identity and collaboration services into Microsoft cloud services.",
+      "icon": "cloud",
+      "built": [],
+      "future": [
+        "Entra ID",
+        "Microsoft 365",
+        "Intune"
+      ],
+      "status": "planned"
+    }
+  },
+  "nodes": {
+    "staff": {
+      "id": "staff",
+      "title": "Remote employee",
+      "sub": "Physical laptop • WireGuard",
+      "icon": "wireguard",
+      "cap": "network",
+      "status": "built",
+      "cr": "CR-007 · CR-A",
+      "desc": "A physical domain-joined laptop connects over the employee VPN. Departmental file access and restricted management access were tested.",
+      "net": "VPN_REMOTE · 10.10.60.0/24",
+      "link": "systems/nova-lap01/",
+      "optional": false
+    },
+    "admin": {
+      "id": "admin",
+      "title": "Remote administrator",
+      "sub": "Separate WireGuard tunnel",
+      "icon": "wireguard",
+      "cap": "security",
+      "status": "built",
+      "cr": "CR-016",
+      "desc": "Separate administrative tunnel reaches approved management services. Direct public management was denied in the tested IPv4 scope. Prior peer replacement verification remains open.",
+      "net": "VPN_ADMIN · 10.10.70.0/24",
+      "link": "",
+      "optional": false
+    },
+    "branch": {
+      "id": "branch",
+      "title": "Branch office",
+      "sub": "pfSense + branch client",
+      "icon": "pfsense",
+      "cap": "network",
+      "status": "planned",
+      "cr": "CR-034",
+      "desc": "Optional second site with a site-to-site VPN and scoped business-service access.",
+      "net": "",
+      "link": "",
+      "optional": true
+    },
+    "router": {
+      "id": "router",
+      "title": "Internet / home router",
+      "sub": "Upstream NAT & forwarding",
+      "icon": "globe",
+      "cap": "network",
+      "status": "built",
+      "cr": "CR-016",
+      "desc": "The upstream router forwards the required WireGuard UDP traffic to pfSense. Public management ports were denied in the tested scope.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "ddns": {
+      "id": "ddns",
+      "title": "Cloudflare DNS",
+      "sub": "Dynamic VPN endpoint",
+      "icon": "cloudflare",
+      "cap": "network",
+      "status": "built",
+      "cr": "CR-016",
+      "desc": "pfSense automatically updates a DNS-only A record when required. Forced update and name resolution were tested; an actual ISP address change was not.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "jira": {
+      "id": "jira",
+      "title": "Jira Service Management",
+      "sub": "Service desk · SLA",
+      "icon": "jira",
+      "cap": "operations",
+      "status": "planned",
+      "cr": "CR-020",
+      "desc": "Planned request portal, approval, incident, change and SLA workflow.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "entra": {
+      "id": "entra",
+      "title": "Microsoft Entra ID",
+      "sub": "Hybrid identity",
+      "icon": "entra",
+      "cap": "cloud",
+      "status": "planned",
+      "cr": "CR-024",
+      "desc": "Planned hybrid identity and MFA, subject to licensing and compatibility.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "m365": {
+      "id": "m365",
+      "title": "Microsoft 365",
+      "sub": "Mail · Teams · SharePoint",
+      "icon": "microsoft",
+      "cap": "cloud",
+      "status": "planned",
+      "cr": "CR-025",
+      "desc": "Planned collaboration and approved departmental resource migration.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "intune": {
+      "id": "intune",
+      "title": "Microsoft Intune",
+      "sub": "Device management",
+      "icon": "intune",
+      "cap": "cloud",
+      "status": "planned",
+      "cr": "CR-026 · 027",
+      "desc": "Planned enrollment, compliance, Defender and endpoint security pilot.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "ci": {
+      "id": "ci",
+      "title": "GitHub Actions",
+      "sub": "Toolkit tests / CI",
+      "icon": "github",
+      "cap": "automation",
+      "status": "planned",
+      "cr": "CR-019",
+      "desc": "Planned Pester and PSScriptAnalyzer checks and tested toolkit release.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "fw": {
+      "id": "fw",
+      "title": "Firewall & VPN gateway",
+      "sub": "NOVA-FW01 · pfSense CE",
+      "icon": "pfsense",
+      "cap": "network",
+      "status": "built",
+      "cr": "CR-002 · 007 · 016",
+      "desc": "Routes between configured VLANs, provides VPN entry and applies network policy. Scoped management isolation and authorized remote access were validated.",
+      "net": "Private WAN · internal gateways .1",
+      "link": "systems/nova-fw01/",
+      "optional": false
+    },
+    "prox": {
+      "id": "prox",
+      "title": "Hypervisor management",
+      "sub": "NOVA-PROX01 · Proxmox VE",
+      "icon": "proxmox",
+      "cap": "virtualization",
+      "status": "built",
+      "cr": "CR-001 · 016",
+      "desc": "Proxmox runs inside VMware Workstation on one Windows host. Its approved management path moved to VLAN 10. The legacy home address/default gateway remains, protected by host firewall rules.",
+      "net": "10.10.10.2 · vmbr1.10",
+      "link": "systems/nova-prox01/",
+      "optional": false
+    },
+    "ansible": {
+      "id": "ansible",
+      "title": "Automation controller",
+      "sub": "NOVA-ANSIBLE01",
+      "icon": "ansible",
+      "cap": "automation",
+      "status": "planned",
+      "cr": "CR-023",
+      "desc": "Planned Ansible provisioning and administration of Linux and scoped Windows roles.",
+      "net": "Planned MGMT VLAN 10",
+      "link": "",
+      "optional": false
+    },
+    "mon": {
+      "id": "mon",
+      "title": "Central monitoring",
+      "sub": "NOVA-MON01 · Ubuntu",
+      "icon": "monitor",
+      "cap": "monitoring",
+      "status": "planned",
+      "cr": "CR-029",
+      "desc": "Planned central monitoring and Jira alert integration. Existing health checks are local and distributed.",
+      "net": "Planned protected MGMT network",
+      "link": "",
+      "optional": false
+    },
+    "dc1": {
+      "id": "dc1",
+      "title": "Active Directory · primary DC",
+      "sub": "NOVA-DC01 · Windows Server 2025",
+      "icon": "windows",
+      "cap": "identity",
+      "status": "built",
+      "cr": "CR-003 · 013",
+      "desc": "Provides Active Directory, DNS, authentication and directory replication. System State backups are configured.",
+      "net": "10.10.20.10",
+      "link": "systems/nova-dc01/",
+      "optional": false
+    },
+    "dc2": {
+      "id": "dc2",
+      "title": "Active Directory · secondary DC",
+      "sub": "NOVA-DC02 · Windows Server 2025",
+      "icon": "windows",
+      "cap": "identity",
+      "status": "built",
+      "cr": "CR-013",
+      "desc": "Provides additional AD/DNS capacity. Authentication continuity was tested with DC01 offline.",
+      "net": "10.10.20.11",
+      "link": "systems/nova-dc02/",
+      "optional": false
+    },
+    "files": {
+      "id": "files",
+      "title": "Departmental file server",
+      "sub": "NOVA-FILES01 · Windows Server 2025",
+      "icon": "windows",
+      "cap": "files",
+      "status": "built",
+      "cr": "CR-008–012",
+      "desc": "Hosts department shares, access controls, DFS namespace and shadow copies. File recovery has been tested; no full file server restore claimed.",
+      "net": "10.10.20.20",
+      "link": "systems/nova-files01/",
+      "optional": false
+    },
+    "web": {
+      "id": "web",
+      "title": "Company intranet",
+      "sub": "NOVA-LNX-WEB01 · Ubuntu",
+      "icon": "ubuntu",
+      "cap": "devops",
+      "status": "planned",
+      "cr": "CR-021",
+      "desc": "Planned staff handbook and internal knowledge base.",
+      "net": "Planned APP VLAN 30",
+      "link": "",
+      "optional": false
+    },
+    "build": {
+      "id": "build",
+      "title": "Engineering build server",
+      "sub": "NOVA-LNX-BUILD01 · Ubuntu",
+      "icon": "ubuntu",
+      "cap": "devops",
+      "status": "planned",
+      "cr": "CR-021",
+      "desc": "Planned real build workflow for the Engineering team.",
+      "net": "Planned APP VLAN 30",
+      "link": "",
+      "optional": false
+    },
+    "rpt": {
+      "id": "rpt",
+      "title": "Finance reporting app",
+      "sub": "NOVA-ROCKY-RPT01 · Rocky Linux",
+      "icon": "rocky",
+      "cap": "devops",
+      "status": "planned",
+      "cr": "CR-028",
+      "desc": "Planned protected HTTPS Finance reporting application.",
+      "net": "Planned APP VLAN 30",
+      "link": "",
+      "optional": false
+    },
+    "db": {
+      "id": "db",
+      "title": "Reporting database",
+      "sub": "NOVA-DB01 · PostgreSQL",
+      "icon": "postgres",
+      "cap": "devops",
+      "status": "planned",
+      "cr": "CR-028",
+      "desc": "Planned separate Rocky Linux database VM. App-to-DB access will be restricted at the host and database layers.",
+      "net": "Planned APP VLAN 30",
+      "link": "",
+      "optional": false
+    },
+    "client": {
+      "id": "client",
+      "title": "Employee workstation",
+      "sub": "NOVA-CLIENT · Windows 11",
+      "icon": "windows",
+      "cap": "identity",
+      "status": "built",
+      "cr": "CR-005 · 006 · 009",
+      "desc": "Domain-joined virtual workstation used to validate sign-in, GPO, departmental access and negative management access.",
+      "net": "10.10.40.100 (observed)",
+      "link": "systems/nova-client/",
+      "optional": false
+    },
+    "ca": {
+      "id": "ca",
+      "title": "Internal certificate authority",
+      "sub": "Offline root + issuing CA",
+      "icon": "shield",
+      "cap": "security",
+      "status": "planned",
+      "cr": "CR-022",
+      "desc": "Planned two-tier AD CS certificate authority. Final host network placement is not yet specified.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "sync": {
+      "id": "sync",
+      "title": "Identity sync agent",
+      "sub": "Member server · Entra sync",
+      "icon": "entra",
+      "cap": "cloud",
+      "status": "planned",
+      "cr": "CR-024",
+      "desc": "Planned directory synchronization on a supported member server, not a DC. Placement to be confirmed.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "testpc": {
+      "id": "testpc",
+      "title": "Managed device pilot",
+      "sub": "Windows 11 test VM",
+      "icon": "windows",
+      "cap": "cloud",
+      "status": "planned",
+      "cr": "CR-026 · 027",
+      "desc": "Planned isolated enrollment and security pilot. Final placement to be confirmed.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "bkp": {
+      "id": "bkp",
+      "title": "Enterprise backup server",
+      "sub": "NOVA-BKP01",
+      "icon": "backup",
+      "cap": "recovery",
+      "status": "planned",
+      "cr": "CR-030",
+      "desc": "Planned separate backup server and external or cloud repository. Location and product to be confirmed.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "external": {
+      "id": "external",
+      "title": "Independent recovery media",
+      "sub": "Encrypted external storage",
+      "icon": "backup",
+      "cap": "recovery",
+      "status": "built",
+      "cr": "CR-016",
+      "desc": "Final configuration archives copied off-host with Proxmox SHA-256 match. Full restore of final archive not yet proven.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "customers": {
+      "id": "customers",
+      "title": "Isolated customer test sites",
+      "sub": "Two isolated simulated environments",
+      "icon": "monitor",
+      "cap": "operations",
+      "status": "planned",
+      "cr": "CR-032",
+      "desc": "Planned two isolated simulated customer environments. Hosting details to be confirmed; not part of the production-style company VLANs.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "laps": {
+      "id": "laps",
+      "title": "AD hardening / tiering",
+      "sub": "Preflight · LAPS planned",
+      "icon": "shield",
+      "cap": "identity",
+      "status": "active",
+      "cr": "CR-017",
+      "desc": "CR-017 preflight initiated; no implementation evidenced. Windows LAPS is planned.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "localmon": {
+      "id": "localmon",
+      "title": "Local health checks",
+      "sub": "Windows + Proxmox",
+      "icon": "monitor",
+      "cap": "monitoring",
+      "status": "built",
+      "cr": "CR-016",
+      "desc": "Four systems have local scheduled checks. Signed PowerShell on Windows; Bash/systemd on Proxmox. Local alerts were tested; central alert delivery is planned.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "localbackup": {
+      "id": "localbackup",
+      "title": "Server backups",
+      "sub": "Windows Server Backup",
+      "icon": "backup",
+      "cap": "recovery",
+      "status": "built",
+      "cr": "CR-012 · 016",
+      "desc": "DC01 and FILES01 backup monitoring is in place; DC01's 4 December backup succeeded, with three recovery versions (target seven). Retention remains disabled pending review.",
+      "net": "",
+      "link": "",
+      "optional": false
+    },
+    "toolkit": {
+      "id": "toolkit",
+      "title": "Administration toolkit",
+      "sub": "PowerShell + Bash",
+      "icon": "powershell",
+      "cap": "automation",
+      "status": "built",
+      "cr": "CR-011 · 016",
+      "desc": "PowerShell account operations and signed infrastructure health checks, plus Bash monitoring. CI test pipeline is planned.",
+      "net": "",
+      "link": "",
+      "optional": false
+    }
+  },
+  "edges": [
+    [
+      "staff",
+      "router",
+      "network",
+      "Employee VPN transport"
+    ],
+    [
+      "admin",
+      "router",
+      "network",
+      "Administrator VPN transport"
+    ],
+    [
+      "branch",
+      "router",
+      "planned",
+      "Optional site-to-site tunnel"
+    ],
+    [
+      "router",
+      "fw",
+      "network",
+      "WAN transport"
+    ],
+    [
+      "router",
+      "ddns",
+      "network",
+      "Internet / DNS provider"
+    ],
+    [
+      "fw",
+      "prox",
+      "network",
+      "Management routing"
+    ],
+    [
+      "fw",
+      "dc1",
+      "network",
+      "VLAN 20"
+    ],
+    [
+      "fw",
+      "dc2",
+      "network",
+      "VLAN 20"
+    ],
+    [
+      "fw",
+      "files",
+      "network",
+      "VLAN 20"
+    ],
+    [
+      "fw",
+      "client",
+      "network",
+      "VLAN 40"
+    ],
+    [
+      "fw",
+      "ansible",
+      "planned",
+      "MGMT planned"
+    ],
+    [
+      "fw",
+      "mon",
+      "planned",
+      "MGMT planned"
+    ],
+    [
+      "fw",
+      "web",
+      "planned",
+      "APP planned"
+    ],
+    [
+      "fw",
+      "build",
+      "planned",
+      "APP planned"
+    ],
+    [
+      "fw",
+      "rpt",
+      "planned",
+      "APP planned"
+    ],
+    [
+      "fw",
+      "db",
+      "planned",
+      "APP planned"
+    ],
+    [
+      "client",
+      "dc1",
+      "dependency",
+      "Sign-in / DNS"
+    ],
+    [
+      "client",
+      "dc2",
+      "dependency",
+      "Alternate identity / DNS"
+    ],
+    [
+      "client",
+      "files",
+      "dependency",
+      "SMB file access"
+    ],
+    [
+      "dc1",
+      "dc2",
+      "dependency",
+      "AD replication"
+    ],
+    [
+      "files",
+      "dc1",
+      "dependency",
+      "AD authorization / DNS"
+    ],
+    [
+      "staff",
+      "files",
+      "dependency",
+      "Approved remote file access"
+    ],
+    [
+      "admin",
+      "prox",
+      "dependency",
+      "Approved management"
+    ],
+    [
+      "localmon",
+      "prox",
+      "dependency",
+      "Storage checks"
+    ],
+    [
+      "localmon",
+      "files",
+      "dependency",
+      "Service / disk checks"
+    ],
+    [
+      "localmon",
+      "dc1",
+      "dependency",
+      "DNS / AD checks"
+    ],
+    [
+      "localmon",
+      "dc2",
+      "dependency",
+      "DNS / AD checks"
+    ],
+    [
+      "localbackup",
+      "dc1",
+      "dependency",
+      "System State backup"
+    ],
+    [
+      "localbackup",
+      "files",
+      "dependency",
+      "File server backup"
+    ],
+    [
+      "external",
+      "prox",
+      "dependency",
+      "Off-host configuration copy"
+    ],
+    [
+      "external",
+      "fw",
+      "dependency",
+      "Off-host configuration copy"
+    ],
+    [
+      "fw",
+      "ddns",
+      "dependency",
+      "DDNS update"
+    ],
+    [
+      "rpt",
+      "db",
+      "planned",
+      "Planned DB dependency"
+    ],
+    [
+      "sync",
+      "entra",
+      "planned",
+      "Planned sync"
+    ],
+    [
+      "sync",
+      "dc1",
+      "planned",
+      "Planned AD sync"
+    ],
+    [
+      "mon",
+      "jira",
+      "planned",
+      "Planned alert to ticket"
+    ],
+    [
+      "ansible",
+      "web",
+      "planned",
+      "Planned provisioning"
+    ],
+    [
+      "ca",
+      "web",
+      "planned",
+      "Planned certificate trust"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "subnet",
+      "title": "The network that worked in only one direction",
+      "category": "Networking",
+      "kind": "Unexpected incident",
+      "cr": "CR-008",
+      "icon": "network",
+      "problem": "A new file server could reach the domain controllers, yet essential services failed intermittently.",
+      "investigation": "Route tables and packet capture exposed inconsistent subnet masks and an asymmetric return path.",
+      "result": "Restored the intended /24 network and verified AD service connectivity.",
+      "tags": [
+        "TCP/IP",
+        "Routing",
+        "Packet capture"
+      ],
+      "nodes": [
+        "files",
+        "dc1",
+        "dc2",
+        "fw"
+      ],
+      "link": "incidents/fileserver-subnet/"
+    },
+    {
+      "id": "dc-outage",
+      "title": "One controller failed. Employees could still sign in.",
+      "category": "Identity",
+      "kind": "Controlled test",
+      "cr": "CR-013",
+      "icon": "windows",
+      "problem": "The primary domain controller was deliberately taken offline.",
+      "investigation": "Checked authentication and directory service continuity through the remaining controller.",
+      "result": "Identity continuity verified through DC02 in the tested scope.",
+      "tags": [
+        "Active Directory",
+        "DNS",
+        "Replication"
+      ],
+      "nodes": [
+        "dc1",
+        "dc2",
+        "client"
+      ],
+      "link": "incidents/dc01-outage/"
+    },
+    {
+      "id": "acl",
+      "title": "A monitoring script exposed a privilege risk",
+      "category": "Security",
+      "kind": "Unexpected finding",
+      "cr": "CR-016",
+      "icon": "shield",
+      "problem": "Ordinary authenticated users could modify scripts intended to run as SYSTEM.",
+      "investigation": "Traced inherited permissions to the drive root and inspected existing privileged scheduled tasks.",
+      "result": "Protected automation paths, signed scripts and validated scheduled execution. Broader root ACL review remains open.",
+      "tags": [
+        "NTFS ACL",
+        "Authenticode",
+        "SYSTEM"
+      ],
+      "nodes": [
+        "dc1",
+        "dc2",
+        "files",
+        "localmon",
+        "toolkit"
+      ],
+      "link": ""
+    },
+    {
+      "id": "backup",
+      "title": "The backup target disappeared",
+      "category": "Storage & recovery",
+      "kind": "Blind investigation",
+      "cr": "CR-014",
+      "icon": "backup",
+      "problem": "A missing backup target caused the backup operation to fail.",
+      "investigation": "Identified the missing destination and recovered the protected data.",
+      "result": "Restored a file and verified its SHA-256 fingerprint.",
+      "tags": [
+        "Windows Server Backup",
+        "Recovery",
+        "SHA-256"
+      ],
+      "nodes": [
+        "files",
+        "localbackup"
+      ],
+      "link": "incidents/backup-target-unavailable/"
+    },
+    {
+      "id": "automation",
+      "title": "A failed onboarding left half-created accounts",
+      "category": "Automation",
+      "kind": "Unexpected incident",
+      "cr": "CR-011",
+      "icon": "powershell",
+      "problem": "A script reported a password error, but disabled partial accounts remained in AD.",
+      "investigation": "Examined the incomplete transaction and corrected the cleanup behavior.",
+      "result": "Rollback and clean five-user onboarding verified.",
+      "tags": [
+        "PowerShell",
+        "Active Directory",
+        "Rollback"
+      ],
+      "nodes": [
+        "toolkit",
+        "dc1"
+      ],
+      "link": "incidents/bulk-users-partial-rollback/"
+    },
+    {
+      "id": "console",
+      "title": "Recovering the firewall without using the firewall",
+      "category": "System administration",
+      "kind": "Controlled test",
+      "cr": "CR-016",
+      "icon": "proxmox",
+      "problem": "Stopping the virtual firewall removed the normal remote path to Proxmox.",
+      "investigation": "Used the independent physical-host VMware console and Proxmox local shell.",
+      "result": "Firewall and management access restored; employee share access and management denial retested.",
+      "tags": [
+        "pfSense",
+        "Proxmox",
+        "Recovery"
+      ],
+      "nodes": [
+        "fw",
+        "prox",
+        "admin",
+        "client"
+      ],
+      "link": ""
+    }
+  ],
+  "road": [
+    {
+      "id": "CR-001",
+      "title": "Deploy Proxmox Virtual Environment",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-002",
+      "title": "Deploy pfSense firewall and network foundation",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-003",
+      "title": "Deploy Active Directory and enterprise DNS",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-004",
+      "title": "Additional domain controller and high availability",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-005",
+      "title": "AD organisational structure and identity management",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-006",
+      "title": "Group Policy and workstation security",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-007",
+      "title": "Remote access VPN with WireGuard",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-008",
+      "title": "File server deployment",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-009",
+      "title": "Departmental shares and drive mapping",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-010",
+      "title": "DFS and Shadow Copies",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-011",
+      "title": "PowerShell administration toolkit",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-012",
+      "title": "Windows Server Backup and recovery",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-013",
+      "title": "Secondary domain controller and AD resilience",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-014",
+      "title": "Phase incident exercises",
+      "status": "closed",
+      "optional": false
+    },
+    {
+      "id": "CR-015",
+      "title": "Validation and closure",
+      "status": "conditional",
+      "optional": false
+    },
+    {
+      "id": "CR-016",
+      "title": "Privileged admin VPN and management-plane isolation",
+      "status": "conditional",
+      "optional": false
+    },
+    {
+      "id": "CR-017",
+      "title": "Active Directory hardening and tiered admin accounts",
+      "status": "active",
+      "optional": false
+    },
+    {
+      "id": "CR-018",
+      "title": "Windows Server patch management and maintenance rings",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-019",
+      "title": "Automated tests for the PowerShell toolkit",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-020",
+      "title": "Service desk: Jira, SLAs and the hiring wave",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-021",
+      "title": "Linux foundation: intranet and Engineering build server",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-022",
+      "title": "Internal certificate authority (AD CS)",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-023",
+      "title": "Ansible, reproducible provisioning and AD logins on Linux",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-024",
+      "title": "Microsoft 365 and Entra ID hybrid identity",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-025",
+      "title": "Microsoft 365 workloads: Exchange, Teams, SharePoint and OneDrive",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-026",
+      "title": "Intune: managed devices from enrolment to retirement",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-027",
+      "title": "Endpoint security: Defender, BitLocker and the lost laptop",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-028",
+      "title": "Rocky Linux: three-tier Finance reporting and PostgreSQL",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-029",
+      "title": "Monitoring that opens tickets",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-030",
+      "title": "Enterprise backup and disaster recovery",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-031",
+      "title": "Patching at scale and software updates",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-032",
+      "title": "Remote monitoring and management: MSP-style support",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-033",
+      "title": "Leavers, access reviews and lifecycle at scale",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-034",
+      "title": "Branch office and site-to-site VPN",
+      "status": "planned",
+      "optional": true
+    },
+    {
+      "id": "CR-035",
+      "title": "Hyper-V and vSphere familiarisation",
+      "status": "planned",
+      "optional": true
+    },
+    {
+      "id": "CR-036",
+      "title": "Incident campaign and timed rebuild",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "CR-037",
+      "title": "Final validation and handover",
+      "status": "planned",
+      "optional": false
+    }
+  ],
+  "icons": {
+    "windows": "<path fill=\"#00a4ef\" d=\"M2 3h9v9H2zM13 3h9v9h-9zM2 14h9v9H2zM13 14h9v9h-9z\"/>",
+    "microsoft": "<path fill=\"#f25022\" d=\"M2 2h10v10H2z\"/><path fill=\"#7fba00\" d=\"M13 2h10v10H13z\"/><path fill=\"#00a4ef\" d=\"M2 13h10v10H2z\"/><path fill=\"#ffb900\" d=\"M13 13h10v10H13z\"/>",
+    "proxmox": "<path fill=\"#e57000\" d=\"M4.928 1.825c-1.09.553-1.09.64-.07 1.78 5.655 6.295 7.004 7.782 7.107 7.782.139.017 7.971-8.542 8.058-8.801.034-.07-.208-.312-.519-.536-.415-.312-.864-.433-1.712-.467-1.59-.104-2.144.242-4.115 2.455-.899 1.003-1.66 1.833-1.66 1.833-.017 0-.76-.813-1.642-1.798S8.473 2.1 8.127 1.91c-.796-.45-2.421-.484-3.2-.086zM1.297 4.367C.45 4.695 0 5.007 0 5.248c0 .121 1.331 1.678 2.94 3.459 1.625 1.78 2.939 3.268 2.939 3.302 0 .035-1.331 1.522-2.94 3.303C1.314 17.11.017 18.683.035 18.822c.086.467 1.504 1.055 2.541 1.055 1.678-.018 2.058-.312 5.603-4.202 1.78-1.954 3.233-3.614 3.233-3.666 0-.069-1.435-1.694-3.199-3.63-2.3-2.508-3.423-3.632-3.96-3.874-.812-.398-2.126-.467-2.956-.138zm18.467.12c-.502.26-1.764 1.505-3.943 3.891-1.763 1.937-3.199 3.562-3.199 3.631 0 .07 1.453 1.712 3.234 3.666 3.544 3.89 3.925 4.184 5.602 4.202 1.038 0 2.455-.588 2.542-1.055.017-.156-1.28-1.712-2.905-3.493-1.608-1.78-2.94-3.285-2.94-3.32 0-.034 1.332-1.539 2.94-3.32C22.72 6.91 24.017 5.352 24 5.214c-.087-.45-1.366-.968-2.473-1.038-.795-.034-1.21.035-1.763.312zM7.954 16.973c-2.144 2.369-3.908 4.374-3.943 4.46-.034.07.208.312.52.537.414.311.864.432 1.711.467 1.574.103 2.161-.26 4.15-2.508.864-.968 1.608-1.78 1.625-1.78s.761.812 1.643 1.798c2.023 2.248 2.559 2.576 4.132 2.49.848-.035 1.297-.156 1.712-.467.311-.225.553-.467.519-.536-.087-.26-7.92-8.819-8.058-8.801-.069 0-1.867 1.954-4.011 4.34z\"/>",
+    "pfsense": "<path fill=\"#253d57\" d=\"M2.013 0C.898 0 0 .929 0 2.044v17.775L3.252 8.27h3.282L6.1 9.785h.063c.186-.217.433-.403.742-.62.31-.216.62-.402.96-.588.342-.186.713-.31 1.116-.433.402-.124.805-.155 1.208-.155.867 0 1.579.154 2.198.433.62.279 1.084.712 1.455 1.239.31.464.5 1.019.593 1.669.006.06.027.135.027.189.062.712-.031 1.518-.28 2.385a8.571 8.571 0 0 1-1.02 2.322 9.885 9.885 0 0 1-1.58 1.95 8.125 8.125 0 0 1-2.044 1.364 5.536 5.536 0 0 1-2.354.495 5.655 5.655 0 0 1-1.982-.34c-.588-.217-.99-.62-1.238-1.177h-.062L2.353 24h19.603A2.042 2.042 0 0 0 24 21.956V4.706c-.093-.03-.186-.06-.248-.092a2.771 2.771 0 0 0-.557-.062c-.557 0-1.022.124-1.394.372-.34.248-.65.743-.867 1.518l-.526 1.826h2.013l.495 1.58-1.3 1.27h-2.014l-2.446 8.67h-3.53l2.446-8.67h-1.455l.805-2.85h1.425l.557-2.044c.185-.619.403-1.238.681-1.795a4.996 4.996 0 0 1 1.053-1.487c.433-.434.99-.775 1.641-1.022.65-.248 1.487-.372 2.447-.372.248 0 .464 0 .712.031A2.082 2.082 0 0 0 21.988 0zm6.565 11.118c-.898 0-1.672.278-2.323.805-.65.526-1.083 1.239-1.331 2.106-.248.867-.217 1.579.155 2.105.31.557.929.805 1.858.805.898 0 1.672-.278 2.322-.805.65-.526 1.115-1.238 1.363-2.105.247-.867.185-1.58-.155-2.106-.34-.527-.991-.805-1.89-.805Z\"/>",
+    "wireguard": "<path d=\"M12 2 21 6v6c0 5-4 8-9 10C7 20 3 17 3 12V6z\" fill=\"#88171c\"/><path d=\"M7 8c7-4 12 3 7 6-2 2-4 0-3-2m0 0-4 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+    "cloudflare": "<path fill=\"#f48120\" d=\"M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727\"/>",
+    "jira": "<path fill=\"#0052cc\" d=\"M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z\"/>",
+    "entra": "<path fill=\"#1676ce\" d=\"M12 1 23 12 12 23 1 12z\"/><path fill=\"#81d3f5\" d=\"M12 1 16 15 1 12z\"/><path fill=\"#07539c\" d=\"m16 15 7-3-11 11z\"/>",
+    "intune": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"15\" rx=\"2\" fill=\"#1680ce\"/><rect x=\"5\" y=\"6\" width=\"14\" height=\"9\" fill=\"#bce9ff\"/><path d=\"M8 21h8M12 18v3\" stroke=\"#1680ce\" stroke-width=\"2\"/>",
+    "github": "<path fill=\"#24292f\" d=\"M12 2a10 10 0 0 0-3 19v-3c-3 1-3-2-4-2v-1c2 0 2 2 4 2v-2c-4-.5-5-2-5-5 0-1 .4-2 1-3-.3-1-.3-2 0-3 2 0 3 1 4 1a12 12 0 0 1 6 0c1 0 2-1 4-1 .3 1 .3 2 0 3 .6 1 1 2 1 3 0 3-1 4.5-5 5v6a10 10 0 0 0-3-19z\"/>",
+    "ansible": "<path fill=\"#171a20\" d=\"M10.617 11.473l4.686 3.695-3.102-7.662zM12 0C5.371 0 0 5.371 0 12s5.371 12 12 12 12-5.371 12-12S18.629 0 12 0zm5.797 17.305c-.011.471-.403.842-.875.83-.236 0-.416-.09-.664-.293l-6.19-5-2.079 5.203H6.191L11.438 5.44c.124-.314.427-.52.764-.506.326-.014.63.189.742.506l4.774 11.494c.045.111.08.234.08.348-.001.009-.001.009-.001.023z\"/>",
+    "ubuntu": "<path fill=\"#e95420\" d=\"M17.61.455a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zM12.92.8C8.923.777 5.137 2.941 3.148 6.451a4.5 4.5 0 0 1 .26-.007 4.92 4.92 0 0 1 2.585.737A8.316 8.316 0 0 1 12.688 3.6 4.944 4.944 0 0 1 13.723.834 11.008 11.008 0 0 0 12.92.8zm9.226 4.994a4.915 4.915 0 0 1-1.918 2.246 8.36 8.36 0 0 1-.273 8.303 4.89 4.89 0 0 1 1.632 2.54 11.156 11.156 0 0 0 .559-13.089zM3.41 7.932A3.41 3.41 0 0 0 0 11.342a3.41 3.41 0 0 0 3.41 3.409 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zm2.027 7.866a4.908 4.908 0 0 1-2.915.358 11.1 11.1 0 0 0 7.991 6.698 11.234 11.234 0 0 0 2.422.249 4.879 4.879 0 0 1-.999-2.85 8.484 8.484 0 0 1-.836-.136 8.304 8.304 0 0 1-5.663-4.32zm11.405.928a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41z\"/>",
+    "rocky": "<path fill=\"#10b981\" d=\"M23.332 15.957c.433-1.239.668-2.57.668-3.957 0-6.627-5.373-12-12-12S0 5.373 0 12c0 3.28 1.315 6.251 3.447 8.417L15.62 8.245l3.005 3.005zm-2.192 3.819l-5.52-5.52L6.975 22.9c1.528.706 3.23 1.1 5.025 1.1 3.661 0 6.94-1.64 9.14-4.224z\"/>",
+    "postgres": "<path d=\"M5 7c0-6 14-7 15 1 1 4-2 6-4 7v5l-3 2-3-2v-5c-2 1-5 0-5-3-2-1-2-3 0-5z\" fill=\"#336791\"/><path d=\"M10 8v7c0 2 3 3 5 0V8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"8\" cy=\"8\" r=\"1\" fill=\"white\"/><circle cx=\"17\" cy=\"8\" r=\"1\" fill=\"white\"/>",
+    "powershell": "<rect x=\"1\" y=\"3\" width=\"22\" height=\"18\" rx=\"4\" fill=\"#2879d0\"/><path d=\"m6 7 5 5-5 5m7 0h5\" stroke=\"white\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "docker": "<path fill=\"#2496ed\" d=\"M2 13h18l3-3c1 6-3 11-11 11S2 18 2 13zM4 8h4v4H4zM9 8h4v4H9zM14 8h4v4h-4zM9 3h4v4H9z\"/>",
+    "folder": "<path fill=\"#e3ac48\" d=\"M2 5h8l2 3h10v13H2z\"/><path fill=\"#ffd47a\" d=\"M2 9h20v12H2z\"/>",
+    "shield": "<path fill=\"#19786f\" d=\"m12 1 10 4v7c0 6-5 9-10 11C7 21 2 18 2 12V5z\"/><path d=\"m7 12 3 3 6-7\" fill=\"none\" stroke=\"white\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>",
+    "monitor": "<rect x=\"1.5\" y=\"3\" width=\"21\" height=\"18\" rx=\"4\" fill=\"#496ac0\"/><path d=\"M3 13h5l2-5 4 8 2-4h5\" stroke=\"white\" fill=\"none\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>",
+    "backup": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"4\" fill=\"#387e79\"/><path d=\"M3 5v14c0 5 18 5 18 0V5\" fill=\"#387e79\"/><path d=\"M3 10c0 5 18 5 18 0M3 15c0 5 18 5 18 0\" stroke=\"#c6efdf\" fill=\"none\" stroke-width=\"1.4\"/>",
+    "cloud": "<path d=\"M6 20a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5.5 5.5 0 0 1 0 11z\" fill=\"#457fca\"/>",
+    "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"#427b94\" stroke-width=\"2\" fill=\"none\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4.5\" ry=\"10\" stroke=\"#427b94\" stroke-width=\"1.7\" fill=\"none\"/><path d=\"M2 12h20M4 6h16M4 18h16\" stroke=\"#427b94\" stroke-width=\"1.6\"/>",
+    "network": "<path d=\"M12 6v5M5 17v-6h14v6\" fill=\"none\" stroke=\"#327fae\" stroke-width=\"2\"/><rect x=\"8\" y=\"1\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#327fae\"/><rect x=\"1\" y=\"16\" width=\"8\" height=\"7\" rx=\"2\" fill=\"#327fae\"/><rect x=\"15\" y=\"16\" width=\"8\" height=\"7\" rx=\"2\" fill=\"#327fae\"/>"
+  },
+  "asOf": "2026-12-05",
+  "groups": [
+    [
+      "Remote access",
+      "Remote endpoints and optional branch site.",
+      [
+        "staff",
+        "admin",
+        "branch",
+        "router"
+      ]
+    ],
+    [
+      "External and cloud services",
+      "Current DNS service and planned external services.",
+      [
+        "ddns",
+        "jira",
+        "entra",
+        "m365",
+        "intune",
+        "ci"
+      ]
+    ],
+    [
+      "Virtualization and network boundary",
+      "One physical host; all current VMs share it.",
+      [
+        "fw",
+        "prox"
+      ]
+    ],
+    [
+      "Management · VLAN 10",
+      "Planned management services.",
+      [
+        "ansible",
+        "mon"
+      ]
+    ],
+    [
+      "Infrastructure · VLAN 20",
+      "Company identity and files.",
+      [
+        "dc1",
+        "dc2",
+        "files"
+      ]
+    ],
+    [
+      "Applications · VLAN 30",
+      "Configured zone; four planned application VMs.",
+      [
+        "web",
+        "build",
+        "rpt",
+        "db"
+      ]
+    ],
+    [
+      "Employees · VLAN 40",
+      "Company workstation.",
+      [
+        "client"
+      ]
+    ],
+    [
+      "DMZ · VLAN 50",
+      "Reserved network; no workload.",
+      []
+    ],
+    [
+      "Identity and trust",
+      "Related components; planned VM placement not assigned.",
+      [
+        "laps",
+        "ca",
+        "sync"
+      ]
+    ],
+    [
+      "Automation and reliability",
+      "Distributed services across existing hosts.",
+      [
+        "toolkit",
+        "localmon"
+      ]
+    ],
+    [
+      "Recovery",
+      "On-host and independent backup paths.",
+      [
+        "localbackup",
+        "bkp",
+        "external"
+      ]
+    ],
+    [
+      "Endpoint management",
+      "Separate planned pilot device; placement pending.",
+      [
+        "testpc"
+      ]
+    ],
+    [
+      "Isolated support practice",
+      "Planned separate customer environments.",
+      [
+        "customers"
+      ]
+    ]
+  ],
+  "presets": {
+    "employee": {
+      "ids": [
+        "client",
+        "dc1",
+        "dc2",
+        "files",
+        "fw"
+      ],
+      "edges": [
+        [
+          "client",
+          "dc1"
+        ],
+        [
+          "client",
+          "dc2"
+        ],
+        [
+          "client",
+          "files"
+        ],
+        [
+          "files",
+          "dc1"
+        ]
+      ],
+      "text": "The employee uses company DNS and authentication, then the file server checks share and folder permissions. Inter-VLAN traffic crosses pfSense."
+    },
+    "identity": {
+      "ids": [
+        "dc1",
+        "dc2"
+      ],
+      "edges": [
+        [
+          "dc1",
+          "dc2"
+        ]
+      ],
+      "text": "Both controllers hold replicated directory information. DC02 continued serving identity in the tested DC01 outage."
+    },
+    "remote": {
+      "ids": [
+        "admin",
+        "router",
+        "fw",
+        "prox"
+      ],
+      "edges": [
+        [
+          "admin",
+          "router"
+        ],
+        [
+          "router",
+          "fw"
+        ],
+        [
+          "fw",
+          "prox"
+        ]
+      ],
+      "text": "The separate administrative VPN passes through the upstream router and pfSense. Approved traffic reaches Proxmox on MGMT VLAN 10."
+    },
+    "monitor": {
+      "ids": [
+        "localmon",
+        "dc1",
+        "dc2",
+        "files",
+        "prox"
+      ],
+      "edges": [
+        [
+          "localmon",
+          "dc1"
+        ],
+        [
+          "localmon",
+          "dc2"
+        ],
+        [
+          "localmon",
+          "files"
+        ],
+        [
+          "localmon",
+          "prox"
+        ]
+      ],
+      "text": "The existing scheduled checks are distributed on four hosts, not a central server. The arrows identify monitored systems, not remote polling."
+    },
+    "recovery": {
+      "ids": [
+        "localbackup",
+        "dc1",
+        "files",
+        "external",
+        "fw",
+        "prox"
+      ],
+      "edges": [
+        [
+          "localbackup",
+          "dc1"
+        ],
+        [
+          "localbackup",
+          "files"
+        ],
+        [
+          "external",
+          "fw"
+        ],
+        [
+          "external",
+          "prox"
+        ]
+      ],
+      "text": "Windows backup protects server data and System State; an independent encrypted copy protects scoped firewall and Proxmox configuration."
+    },
+    "future": {
+      "ids": [
+        "client",
+        "fw",
+        "rpt",
+        "db"
+      ],
+      "edges": [
+        [
+          "rpt",
+          "db"
+        ],
+        [
+          "fw",
+          "rpt"
+        ]
+      ],
+      "text": "Planned: employees reach the reporting application; the application reaches its separate database. These are intended relationships, not tested traffic.",
+      "planned": true
+    }
+  }
+}
