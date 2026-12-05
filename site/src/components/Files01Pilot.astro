@@ -4,7 +4,6 @@ import FileShare from "./nova/xf/FileShare.astro";
 import FolderAccess from "./nova/xf/FolderAccess.astro";
 import FileService from "./nova/xf/FileService.astro";
 import FileRecovery from "./nova/xf/FileRecovery.astro";
-import EvidencePanel from "./EvidencePanel.astro";
 import {linksForSystem} from "../data/policies";
 const base=import.meta.env.BASE_URL;
 const pdf=(name:string)=>base+"pdf-journals/"+name+".pdf";
@@ -50,7 +49,6 @@ const policies=linksForSystem("nova-files01");
 <FileShare />
 <p><a href={base+"files/"}>Explore the Company File Center →</a> · <a href={base+"learn/dfs/"}>What is DFS?</a></p>
 <Files01DocumentImages ids={["dfs-client-mapped-drive","dfs-targets-online-audit"]}/><details><summary>Show more images · SMB connection</summary><Files01DocumentImages ids={["fileserver-smb-session"]}/></details>
-<EvidencePanel subject="Five department folders in File Explorer" requested="A reviewed Explorer view of all five departmental links is still needed. The original target audit above lists all five."/>
 </div>
 <div class="pilot-story">
 <h3>2. Keeping confidential files in the right hands</h3>
@@ -58,7 +56,6 @@ const policies=linksForSystem("nova-files01");
 <h4 class="story-label solution-label">Solution</h4><p>Nova Corp assigns access through <a href={base+"groups/it-users/"}>department groups</a> and <a href={base+"groups/dl-fs-it-modify/"}>resource groups</a>. When <a href={base+"people/moyo/"}>Moyo</a>, who works in IT, tries to open a Finance or Management folder, Windows checks both the <a href={base+"learn/smb/"}>SMB share permissions</a> and the <a href={base+"learn/ntfs/"}>NTFS folder permissions</a>. She is not on the Finance or Management lists, so Windows refuses. She can still open the IT folder.</p>
 <FolderAccess />
 <Files01DocumentImages ids={["fileserver-client-baseline"]}/><details><summary>Show more images · Separate permission test</summary><Files01DocumentImages ids={["permission-denial-observed"]}/></details>
-<EvidencePanel subject="Moyo's allowed and denied folder access" requested="A clearer workstation screenshot is needed: Moyo opening IT successfully and receiving Access denied when opening Finance or Management."/>
 <p><a href={base+"files/permissions/"}>Compare departmental access →</a> · <a href={base+"incidents/file-permission-denial/"}>Investigate the separate controlled folder denial →</a></p>
 </div>
 <div class="pilot-story">
@@ -72,7 +69,7 @@ const policies=linksForSystem("nova-files01");
 </div>
 </section>
 <section class="content-section"><h2>Inside this server</h2><div class="card-list">{inside.map(([title,description,href])=><a class="system-card" href={base+href}><h3>{title}</h3><p>{description}</p><span class="readmore">Explore →</span></a>)}</div></section>
-<section class="content-section"><h2>How the file server connects to Nova Corp</h2><p>An employee opens a file from their workstation. The firewall passes the request, the domain controllers confirm who they are, and NOVA-FILES01 checks the permissions. Proxmox runs the server.</p>
+<section class="content-section"><h2>How the file server connects to Nova Corp</h2><p>An employee opens a file from their workstation. The domain controllers confirm who they are, and NOVA-FILES01 checks the permissions. If the workstation is on a different network, pfSense controls whether the request can cross. Proxmox runs the server.</p>
 <FileService />
 <p><a href={base+"systems/nova-dc02/"}>Second domain controller</a> · <a href={base+"computers/nova-files01/"}>File server AD computer object</a></p>
 </section>

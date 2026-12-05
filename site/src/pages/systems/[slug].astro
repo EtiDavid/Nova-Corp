@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import InfrastructureProfile from "../../components/InfrastructureProfile.astro";
 import ClientProfile from "../../components/ClientProfile.astro";
 import DC01Profile from "../../components/DC01Profile.astro";
@@ -29,6 +30,7 @@ const statusText = system.status === "observed-running" ? `Running at last check
 ---
 <BaseLayout title={system.name} description={system.summary} breadcrumbs={[{label:"Map",href:"map/"},{label:area?.name||"Systems",href:"map/"},{label:system.name}]}>
   <SystemTop id={system.id} asOf={asOf} />
+  <DetailGuide />
   {system.id==="nova-files01" ? <Files01Pilot/> : ["nova-dc01","nova-dc02"].includes(system.id) ? <DC01Profile secondary={system.id==="nova-dc02"}/> : system.id==="nova-client" ? <ClientProfile/> : ["nova-fw01","nova-prox01"].includes(system.id) ? <InfrastructureProfile firewall={system.id==="nova-fw01"}/> : <section class="section compact"><div class="container grid-main deep-system-profile">
     <div>
       <section class="content-section">

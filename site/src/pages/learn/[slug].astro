@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import GlossaryPilot from "../../components/GlossaryPilot.astro";
 import Files01DocumentImages from "../../components/Files01DocumentImages.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -35,6 +36,7 @@ const realImage=term.slug==="group-policy"?"05-firewall-gpo-configuration.png":t
     <h1>{term.word}</h1>
     <p class="lead">{term.brief}</p>
   </div></section>
+<DetailGuide />
   {isGlossaryPilot?<GlossaryPilot slug={term.slug}/>:<section class="section compact"><div class="container term-layout">
     <article class="term-story">
       <div class="term-block"><span class="term-num">01 / UNDERSTAND IT</span><h2>What does it actually mean?</h2><p>{term.everyday}</p></div>

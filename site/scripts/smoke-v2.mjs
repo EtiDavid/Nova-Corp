@@ -153,6 +153,33 @@ try {
     assert.match(await d.locator("main").innerText(),/CR-016 tested an approved administrator VPN route/);
     assert.match(await d.locator("main").innerText(),/22 November 2026 Phase 2 snapshot/);
   });
+  await step("System and service guides connect identity, file recovery and network evidence", async () => {
+    const phone=await page({viewport:{width:390,height:844},colorScheme:"dark",reducedMotion:"reduce"});
+    for(const view of [d,phone]){
+      await view.goto(host+"/learn/active-directory/");
+      const guide=view.locator(".detail-guide");
+      await guide.getByRole("link",{name:"Moyo’s lab account"}).click();
+      await view.waitForURL(/\/people\/moyo\/$/);
+      await guide.getByRole("link",{name:"IT folder and permissions"}).click();
+      await view.waitForURL(/\/files\/shares\/it\/$/);
+      await guide.getByRole("link",{name:"Recorded SMB and NTFS access entries"}).click();
+      await view.waitForURL(/\/files\/permissions\/technical\/$/);
+      assert(await guide.isVisible());
+      await view.goto(host+"/systems/nova-dc02/");
+      await guide.getByRole("link",{name:"Recorded DC01 outage test"}).click();
+      await view.waitForURL(/\/incidents\/dc01-outage\/$/);
+      await view.goto(host+"/services/nested-virtualization/");
+      assert.equal(await guide.locator("li").count(),4);
+      await view.goto(host+"/network/rules/1795199640/");
+      await guide.getByRole("link",{name:"CR-016 tested management access"}).click();
+      await view.waitForURL(/\/changes\/CR-016\/#access$/);
+      await view.goto(host+"/recovery/");
+      await guide.getByRole("link",{name:"Separate configuration copy verification"}).click();
+      await view.waitForURL(/\/changes\/CR-016\/#backup-copy$/);
+      assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await phone.close();
+  });
   await step("Flagship network and interactive service flow", async () => {
     await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
     assert(await d.locator("[data-capability-example]").isVisible());

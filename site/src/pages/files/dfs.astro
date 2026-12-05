@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import DfsReferral from "../../components/nova/xf/DfsReferral.astro";
 import Files01DocumentImages from "../../components/Files01DocumentImages.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -11,6 +12,7 @@ const base=import.meta.env.BASE_URL;
   <h1>Company file addresses (DFS)</h1>
   <p class="lead" style="margin-top:18px">One path, \\nova.corp\shares, leads to all five department folders, so nobody has to remember a server name. DFS only points to the folder; it does not give anyone access to it.</p>
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container grid-main">
 <div>
   <section class="content-section">

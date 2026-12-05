@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { companyPolicies, policySourceIndex } from "../../data/policies";
 const base=import.meta.env.BASE_URL;
@@ -8,13 +9,14 @@ const empty=companyPolicies.find(p=>!p.link);
 <BaseLayout title="Company policies & Group Policy" description="Seven Group Policy objects in Nova Corp: what each one sets, where it is linked, and what I tested." breadcrumbs={[{label:"Map",href:"map/"},{label:"Workstation rules"}]}>
 <section class="page-head"><div class="container">
 <div class="eyebrow">Identity / Group Policy</div>
-<h1>I set a rule once. Did it reach the right person?</h1>
+<h1>Company policies and Group Policy</h1>
 <p class="lead" style="margin-top:18px">Nova Corp sets passwords, workstation security, wallpaper and mapped drives with Group Policy. Each policy is linked to a part of the directory. Open one to see what it sets and what I tested.</p>
 <div class="button-row" style="margin-top:24px">
 <a class="btn" href={base+"policies/contractor-usb/"}>Follow the contractor restriction →</a>
 <a class="btn ghost" href={base+"directory/"}>Open the directory</a>
 </div>
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container">
 <div class="stats-strip" style="margin-bottom:32px">
 <div class="stat"><b>{companyPolicies.length}</b><span>Policies in the lab</span></div>

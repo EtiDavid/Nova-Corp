@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import AccountGroups from "../../components/nova/xf/AccountGroups.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { accessGroups, groupPeople, groupResources, findGroupByName, accessSources, type AccessGroup } from "../../data/groups";
@@ -16,6 +17,7 @@ const directShare=shares.find(share=>share.id===group.folder);
   <div class="eyebrow">{group.scope} security group / {group.kind}</div>
   <h1>{group.name}</h1><p class="lead" style="margin-top:17px">{group.description}</p>
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container"><AccountGroups /></div></section>
 <section class="section compact"><div class="container grid-main"><div>
   <section class="content-section">

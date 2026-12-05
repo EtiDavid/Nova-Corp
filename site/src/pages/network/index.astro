@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../components/project/DetailGuide.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import VlanTags from "../../components/nova/xf/VlanTags.astro";
 import { managementNetwork, zones, rules, aliases, networkEvidence } from "../../data/network";
@@ -13,6 +14,7 @@ const segments=zones.filter(z=>z.kind==="VLAN");
  <p class="lead" style="margin-top:18px">pfSense sits between Nova Corp's networks. The VLANs say where each system lives, and the firewall rules, read in order, decide which connections cross. The saved rules below show how policy was documented before CR-016.</p>
  <div class="button-row" style="margin-top:25px"><a class="btn" href={base+"network/zones/client/"}>Follow an employee request →</a><a class="btn ghost" href={base+"network/rules/"}>Read the firewall rules in order</a></div>
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container">
 <VlanTags />
  <div class="stats-strip" style="margin:0 0 36px"><div class="stat"><b>{segments.length}</b><span>VLANs</span></div><div class="stat"><b>{rules.length}</b><span>Saved firewall rules</span></div><div class="stat"><b>{aliases.length}</b><span>Saved rule aliases</span></div></div>

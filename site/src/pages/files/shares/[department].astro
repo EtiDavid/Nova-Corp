@@ -1,8 +1,8 @@
 ---
+import DetailGuide from "../../../components/project/DetailGuide.astro";
 import FolderAccess from "../../../components/nova/xf/FolderAccess.astro";
 import Files01DocumentImages from "../../../components/Files01DocumentImages.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import EvidencePanel from "../../../components/EvidencePanel.astro";
 import { shares, type Share } from "../../../data/fileCentre";
 import { findGroupByName } from "../../../data/groups";
 import { identities } from "../../../data/directory";
@@ -34,6 +34,7 @@ const encode=(slug:string)=>base+"groups/"+slug+"/";
 <p class="lead" style="margin-top:17px">The shared folder for documents belonging to the {share.name} department.</p>
 
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container"><FolderAccess /></div></section>
 <section class="section compact"><div class="container grid-main share-page">
 <div>
@@ -77,7 +78,6 @@ const encode=(slug:string)=>base+"groups/"+slug+"/";
 {share.id==="it"&&<><Files01DocumentImages ids={["fileserver-client-baseline"]}/><h3>Controlled incidents</h3><div class="card-list">{controlled.map(([title,description,slug])=><a class="system-card" href={base+"incidents/"+slug+"/"}><h4>{title}</h4><p>{description}</p><span class="readmore">Read investigation →</span></a>)}</div><Files01DocumentImages ids={["permission-denial-observed","permission-explicit-deny"]}/></>}
 {(share.id==="it"||share.id==="finance")&&<><h3>Unexpected incidents</h3><div class="card-list">{unexpected.map(([title,description,slug])=><a class="system-card" href={base+"incidents/"+slug+"/"}><h4>{title}</h4><p>{description}</p><span class="readmore">Read investigation →</span></a>)}</div></>}
 {share.id!=="it"&&<p><a href={base+"incidents/file-permission-denial/"}>Related learning: how an IT child-folder denial was diagnosed →</a> (not a test of this department).</p>}
-<EvidencePanel subject={share.name+" workstation access"} requested="A clearer reviewed screenshot of department-specific access is needed."/>
 </section><section class="content-section"><h2>Engineering journals</h2><p><a href={base+"reference/explore/files/"+share.id+"/"}>Original folder configuration →</a></p><p><a href={base+"pdf-journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping.pdf"}>CR-009 · Departmental shares and drive mapping →</a></p><p><a href={base+"pdf-journals/NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED.pdf"}>CR-010 · DFS and Shadow Copies →</a></p>{(share.id==="it"||share.id==="finance")&&<><p><a href={base+"reference/Documentation/Change-Requests/CR-011_PowerShell_Administration_Toolkit/"}>CR-011 · PowerShell administration toolkit →</a></p><p><a href={base+"pdf-journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence.pdf"}>CR-014 · Incident exercises →</a></p></>}</section>
 </div>
 <aside>

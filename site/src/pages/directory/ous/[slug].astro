@@ -1,4 +1,5 @@
 ---
+import DetailGuide from "../../../components/project/DetailGuide.astro";
 import AccountGroups from "../../../components/nova/xf/AccountGroups.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { organizationalUnits, identities, type Ou, directorySource } from "../../../data/directory";
@@ -24,6 +25,7 @@ const computerEntries=computersForOu(ou.slug);
 <div class="eyebrow">Active Directory / Organizational Unit</div>
 <h1>{ou.name}</h1><p class="lead" style="margin-top:17px">{ou.meaning}</p>
 </div></section>
+<DetailGuide />
 <section class="section compact"><div class="container"><AccountGroups /></div></section>
 <section class="section compact"><div class="container grid-main"><div>
   {parent && <div class="note" style="margin-bottom:24px">This OU is inside <a href={base+"directory/ous/"+parent.slug+"/"}>{parent.name}</a>. Parent location is part of the directory hierarchy, not automatic membership in a resource group.</div>}
