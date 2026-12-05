@@ -93,7 +93,7 @@ export function evaluateNetwork(state){
 }
 export function evaluateIdentity(model,state){
  const person=model.people.find(p=>p.slug===state.employee);
- const grants=departmentGrants(model,state.employee),dc=state.dc1?"dc1":"dc2";
+ const grants=departmentGrants(model,state.employee),dc=state.dc1&&state.preferredDC!=="dc2"?"dc1":"dc2";
  const account=person?.enabled?person.logon:"No enabled selected account";
  const n={...state,target:dc,service:"kerberos"},auth=networkDecision(n);
  if(state.action==="management"){const x=evaluateNetwork({...state,target:"prox",service:"prox"});const business=networkDecision({...state,target:"files",service:"smb"});return {...x,grants:grants.map(g=>({...g,status:business.status!=="allowed"?business.status:g.granted?"allowed":"nogrant"})),identity:account,person,activeDC:dc};}
@@ -102,7 +102,7 @@ export function evaluateIdentity(model,state){
  steps.push(step(src.node,"Employee and device",account+" · "+(person?.location??"Directory record unavailable")+". The device and the AD account are different identities."));
  if(src.remote){steps.push(step(src.tunnel,state.vpn?"Establish approved VPN":"VPN disconnected",state.vpn?"WireGuard authenticates the registered device peer; the employee's AD identity is checked separately.":"No private route to company services. A cached Windows sign-in may still work; the laptop's pre-logon VPN was not tested."));}
  if(auth.status!=="allowed"||!person?.enabled){const decision=auth.status==="allowed"?result("unknown","Account not available","No enabled employee account was selected."):auth;return {...decision,path:authPath,paths:[authPath],steps:[...steps,step(src.node,"Domain service unavailable",decision.reason)],target:dc,grants:grants.map(g=>({...g,status:"unreachable"})),identity:account,person,activeDC:dc};}
- steps.push(step(dc,"1 · DNS service discovery","DNS locates the domain controller using directory service records. "+(dc==="dc2"?"DC02 is the available controller in this scenario.":"DC01 is selected as an illustrative available controller.")));
+ steps.push(step(dc,"1 · DNS service discovery","DNS locates the domain controller using directory service records. "+(dc==="dc2"?"DC02 responds in this example.":"DC01 responds in this example.")));
  steps.push(step(dc,"2 · Authenticate with Kerberos","The KDC validates an account's credentials and can issue a ticket-granting ticket (TGT). No password or real sign-in is evaluated here."));
  if(state.action==="signin"){const decision=result("allowed","Directory reachability model",dc==="dc2"?"DC02 is available in this scenario; office continuity was tested in CR-013. Remote failover for every account was not tested.":"The directory service is reachable in the model. Successful sign-in requires valid credentials.","incidents/dc01-outage/");return {...decision,path:authPath,paths:[authPath],steps,target:dc,grants:grants.map(g=>({...g,status:g.granted?"allowed":"nogrant"})),identity:account,person,activeDC:dc};}
  const fs=evaluateNetwork({...state,target:"files",service:"smb"});
@@ -115,3 +115,12 @@ export function evaluateIdentity(model,state){
  return {...decision,path:unique([...authPath,...fs.path]),paths:[authPath,fs.path],steps,target:"files",grants:grants.map(g=>({...g,status:fs.status!=="allowed"?fs.status:g.granted?"allowed":"nogrant"})),identity:account,person,activeDC:dc};
 }
 export const evaluate=(mode,model,state)=>mode==="identity"?evaluateIdentity(model,state):evaluateNetwork(state);
+
+export function evaluateIdentityMap(model, state) {
+ if (state.source==="admin") return evaluateNetwork({...state,target:"prox",service:"prox"});
+ if (!state.employee) {
+  const path=route({...state,target:"files"},{status:"unknown"});
+  return {path,paths:[path],steps:[],grants:[]};
+ }
+ return evaluateIdentity(model,state);
+}

@@ -32,44 +32,98 @@ export const topology=[
  ["fw","ddns","dns"],["vpnStaff","ddns","dns"],["vpnAdmin","ddns","dns"]
 ];
 const rowsNetwork=[["staff","admin","ddns"],["vpnStaff","vpnAdmin"],["router","wan","fw"],["trunk"],["mgmt","infra","clientVlan","app","dmz"],["prox","dc1","dc2","files","client"]];
-const rowsIdentity=[["staff","client"],["vpnStaff","clientVlan"],["router","wan","fw"],["trunk"],["mgmt","infra"],["prox","dc1","dc2","files"]];
+const rowsIdentity=[["staff","client","admin"],["vpnStaff","clientVlan","vpnAdmin"],["router","wan","fw"],["trunk"],["infra","mgmt"],["dc1","dc2","files","prox"]];
 const nodeData=id=>({...D.nodes[id],...extra[id],...overrides[id]});
 const name=id=>nodeData(id).title||id;
 const statusText={allowed:"Permitted",blocked:"Denied",unreachable:"Unavailable",unknown:"Not established",nogrant:"No recorded grant"};
-function tile(id,state,outcome,base){
+function tile(id,state,outcome,base,identity=false){
  const n=nodeData(id);const active=outcome.path.includes(id);
  const unavailable=(id==="dc1"&&!state.dc1)||(id==="vpnStaff"&&state.source==="staff"&&!state.vpn)||(id==="vpnAdmin"&&state.source==="admin"&&!state.vpn);
  const selected=outcome.target===id;
  const folderDenial=selected&&id==="files"&&outcome.status==="nogrant";
  const decisionPoint=outcome.status==="blocked"&&id===(state.target==="public"?"router":"fw");
- const current=unavailable?"unreachable":decisionPoint?"blocked":folderDenial?"active":selected?outcome.status:active?"active":"idle";
+ const current=identity&&!active?"idle":unavailable?"unreachable":decisionPoint?"blocked":folderDenial?"active":selected?outcome.status:active?"active":"idle";
  let detail=n.net;
  if(id==="staff"&&state.source==="staff"&&!state.vpn)detail="External network · tunnel IP unavailable";
  if(id==="admin"&&state.source==="admin"&&!state.vpn)detail="External network · tunnel IP unavailable";
- const label=unavailable?"Offline in scenario":decisionPoint?"Selected request denied here":folderDenial?"SMB reachable · folder grant missing":selected?(statusText[outcome.status]||"Selected"):active?"Selected route":"Other documented component";
+ if(identity&&id==="files")detail="10.10.20.20 · SMB TCP 445";
+ if(identity&&id===outcome.activeDC)detail=detail.replace("53 / 88 / 389","DNS UDP 53 · Kerberos TCP 88");
+ if(identity&&id==="prox"&&active)detail="10.10.10.2 · HTTPS TCP 8006";
+ if(identity&&id==="fw")detail="Allows only approved destination services";
+ const label=identity&&id==="mgmt"&&state.source!=="admin"?"Administrator route only":unavailable?"Offline in scenario":decisionPoint?"Selected request denied here":folderDenial?"SMB reachable · folder grant missing":selected?(statusText[outcome.status]||"Selected"):active?"Selected route":"Other documented component";
  return '<a class="node sim-node" data-sim-node="'+e(id)+'" data-sim-state="'+e(current)+'" href="'+e(base+n.href)+'"><span class="icon">'+icon(n.icon)+'</span><span class="text"><span class="label">'+e(n.title)+'</span><span class="sub">'+e(n.sub)+'</span><span class="net">'+e(detail)+'</span><span class="sim-node-state">'+e(label)+'</span></span></a>';
 }
-function renderTopology(mode,state,outcome,base){
- const rows=mode==="network"?rowsNetwork:rowsIdentity;
+function renderTopology(mode,state,outcome,base,model){
+ const identity=mode==="identity";
+ const rows=identity?rowsIdentity:rowsNetwork;
  const ids=rows.flat(),edges=topology.filter(([a,b])=>ids.includes(a)&&ids.includes(b));
  if(state.target==="public"&&mode==="network")edges.push([sources[state.source].node,"router","direct"]);
- const pathEdges=new Set((outcome.paths??[outcome.path]).flatMap(path=>path.slice(1).map((b,i)=>[path[i],b].sort().join(":"))));
+ const pathEdges=new Set((outcome.paths??[outcome.path]).flatMap(path=>path.slice(1).map((b,i)=>path[i]+":"+b)));
  // A denied endpoint is not traversed. Highlight the ingress decision, not a fictional downstream packet.
- const rendered=edges.map(([a,b,k])=>({a,b,k,active:pathEdges.has([a,b].sort().join(":")),status:k==="direct"&&outcome.status==="blocked"?"blocked":"route"}));
- const physical=mode==="network"?"Single Windows host → VMware Workstation → Proxmox · vmbr0 / vmbr1 and virtual guests share this failure domain.":"Office workstation, firewall, controllers and file server are virtual guests on one physical host. The remote laptop is separate.";
- return '<figure class="sim-map cap-focus-map" aria-label="Interactive '+e(mode)+' topology"><figcaption><h3>'+ (mode==="network"?"Network paths and trust boundaries":"Company systems and identity access")+'</h3><p>'+e(physical)+'</p></figcaption><div class="sim-map-canvas" data-sim-canvas><svg data-sim-lines aria-hidden="true"></svg>'+rows.map((r,i)=>'<div class="sim-map-row" style="--columns:'+r.length+'">'+r.map(id=>tile(id,state,outcome,base)).join("")+'</div>').join("")+'</div><script type="application/json" data-sim-edges>'+JSON.stringify(rendered)+'</script><div class="sim-legend"><span><i class="sim-line route"></i> Selected route</span><span><i class="sim-line idle"></i> Other connection</span><span><i class="sim-line dns"></i> DNS control path</span><span><i class="sim-line blocked"></i> Denied direct probe</span><a href="'+e(base+'infrastructure/?view=network')+'">Full architecture →</a></div><div class="sim-mobile-path"><b>Selected path'+(outcome.paths?.length>1?"s":"")+'</b>'+ (outcome.paths??[outcome.path]).map((path,i)=>'<div>'+((outcome.paths?.length??0)>1?'<span class="sim-mobile-route-label">'+(i===0?"Directory request":"File-service request")+'</span>':"")+'<ol>'+path.map(id=>'<li>'+e(name(id))+'</li>').join("")+'</ol></div>').join("")+'<details><summary>All relevant systems and networks</summary><div class="sim-mobile-nodes">'+rows.flat().map(id=>tile(id,state,outcome,base)).join("")+'</div></details></div><p class="sim-map-note">Highlighted connections are an educational path, not live packets. Encrypted outer transport and the inner service request are different layers.</p></figure>';
+ const rendered=edges.map(([a,b,k])=>{
+  const forward=pathEdges.has(a+":"+b),reverse=pathEdges.has(b+":"+a);
+  return {a:identity&&!forward&&reverse?b:a,b:identity&&!forward&&reverse?a:b,k,active:forward||reverse,status:k==="direct"&&outcome.status==="blocked"?"blocked":"route"};
+ });
+ const physical="Single Windows host → VMware Workstation → Proxmox · vmbr0 / vmbr1 and virtual guests share this failure domain.";
+ if(identity)return renderIdentityMap(model,state,outcome,base,rows,rendered);
+ return '<figure class="sim-map cap-focus-map" aria-label="Interactive '+e(mode)+' topology"><figcaption><h3>'+ (mode==="network"?"Network paths and trust boundaries":"Company systems and identity access")+'</h3><p>'+e(physical)+'</p></figcaption><div class="sim-map-canvas" data-sim-canvas><svg data-sim-lines aria-hidden="true"></svg>'+rows.map(r=>'<div class="sim-map-row" style="--columns:'+r.length+'">'+r.map(id=>tile(id,state,outcome,base)).join("")+'</div>').join("")+'</div><script type="application/json" data-sim-edges>'+JSON.stringify(rendered)+'</script><div class="sim-legend"><span><i class="sim-line route"></i> Selected route</span><span><i class="sim-line idle"></i> Other connection</span><span><i class="sim-line dns"></i> DNS control path</span><span><i class="sim-line blocked"></i> Denied direct probe</span><a href="'+e(base+'infrastructure/?view=network')+'">Full architecture →</a></div><div class="sim-mobile-path"><b>Selected path'+(outcome.paths?.length>1?"s":"")+'</b>'+ (outcome.paths??[outcome.path]).map((path,i)=>'<div>'+((outcome.paths?.length??0)>1?'<span class="sim-mobile-route-label">'+(i===0?"Directory request":"File-service request")+'</span>':"")+'<ol>'+path.map(id=>'<li>'+e(name(id))+'</li>').join("")+'</ol></div>').join("")+'<details><summary>All relevant systems and networks</summary><div class="sim-mobile-nodes">'+rows.flat().map(id=>tile(id,state,outcome,base)).join("")+'</div></details></div><p class="sim-map-note">Highlighted connections are an educational path, not live packets. Encrypted outer transport and the inner service request are different layers.</p></figure>';
 }
-function renderPerson(model,state,outcome,base){
- const p=outcome.person;
- if(!p)return "";
- return '<div class="sim-person"><div><span class="sim-kicker">Selected directory identity</span><h3>'+e(p.name)+'</h3><p><code>'+e(p.logon)+'</code> · '+e(p.location)+'</p><a href="'+e(base+"people/"+p.slug+"/")+'">Directory record →</a></div><div><span class="sim-kicker">Account → global group → resource group</span><p>'+e(p.directGroups.join(", ")||"No departmental group recorded")+'</p><p>'+e(outcome.grants.filter(g=>g.granted).map(g=>g.group).join(", ")||"No matching resource group")+'</p></div></div>';
+function renderIdentityMap(model,state,outcome,base,rows,edges){
+ const person=outcome.person;
+ const endpoints=[
+  ["staff","Employee laptop","NOVA-LAP01 · Windows 11 Pro","Physical laptop outside the Proxmox host"],
+  ["office","Office workstation","NOVA-CLIENT · Windows 11","Internal employee network · VLAN 40"],
+  ["admin","Management laptop","Approved administrator device","Separate administrator VPN"]
+ ];
+ const choices=endpoints.map(([id,title,device,description])=>{
+  const selected=state.source===id;
+  const heading=selected&&person?person.name.split(" ")[0]+" / "+person.location.split(" / ").at(-1):title;
+  return `<div class="sim-endpoint" data-selected="${selected}"><label><input type="radio" name="identity-device" value="${id}" data-map-device ${selected?"checked":""}><span><strong>${e(heading)}</strong><small>${e(device)}</small><small>${e(description)}</small></span></label>${
+   selected&&id!=="admin"?`<label class="sim-user-choice">Employee<select data-map-employee><option value="">Choose an employee</option>${model.people.map(p=>`<option value="${e(p.slug)}" ${p.slug===state.employee?"selected":""}>${e(p.name)}</option>`).join("")}</select></label>`:""
+  }</div>`;
+ }).join("");
+ const folders=renderFolders(outcome,state);
+ const drawing=rows.map((row,index)=>`<div class="sim-map-row" style="--columns:${row.length}">${row.map(id=>{
+  if(index===0)return `<div class="sim-endpoint-anchor" data-sim-node="${id}" aria-hidden="true"></div>`;
+  const card=tile(id,state,outcome,base,true);
+  return id==="files"?'<div class="sim-file-stack">'+card+folders+'</div>':card;
+ }).join("")}</div>`).join("");
+ const mobile=(outcome.paths??[]).map((path,i)=>`<div><strong>${state.source==="admin"?"Management route":i===1?"File service · SMB TCP 445":person?"Directory discovery and authentication":"Connection to the lab"}</strong><ol>${path.map(id=>`<li>${e(name(id))}${id===outcome.activeDC?" · DNS UDP 53 / Kerberos TCP 88":id==="files"?" · SMB TCP 445":id==="prox"?" · HTTPS TCP 8006":id==="vpnStaff"?" · UDP 51820":id==="vpnAdmin"?" · UDP 51821":""}</li>`).join("")}</ol></div>`).join("");
+ return `<figure class="sim-map cap-focus-map sim-identity-map" aria-label="Interactive identity topology">
+  <figcaption><h2>How employee access works</h2><p>Choose a device and an employee to follow the connection and see which folders they can open.</p></figcaption>
+  <div class="sim-map-devices" role="group" aria-label="Starting device">${choices}</div>
+  <div class="sim-map-canvas" data-sim-canvas><svg data-sim-lines aria-hidden="true"></svg>${drawing}</div>
+  <script type="application/json" data-sim-edges>${JSON.stringify(edges)}</script>
+  <div class="sim-mobile-path">${mobile}${folders}</div>
+  <div class="sim-legend"><span><i class="sim-line route"></i> Selected route</span><span><i class="sim-line idle"></i> Other connection</span><button type="button" class="btn" data-map-motion aria-pressed="false">Pause flow</button></div>
+  <p class="sim-map-note">Illustrated traffic. Each highlighted branch leads to a specific service.</p>
+ </figure>`;
 }
-function renderFolders(outcome,state,base){
+function renderFolders(outcome,state){
  if(!outcome.grants.length)return "";
- return '<section class="sim-folders" aria-label="Departmental folder access"><div class="sim-file-origin"><span>FILES01 · 10.10.20.20 · SMB TCP 445</span><span aria-hidden="true">↓</span></div><h3>Which folders can this employee open?</h3><p>Folder rights come from recorded department groups and share/NTFS grants. Select a folder to inspect its access path.</p><div class="sim-folder-grid">'+outcome.grants.map(g=>'<div class="sim-folder-card" data-folder-card="'+e(g.id)+'" data-folder-state="'+e(g.status)+'"><button type="button" class="sim-folder-choice" data-sim-folder="'+e(g.id)+'" aria-pressed="'+(state.action==="folder"&&state.folder===g.id)+'"><span class="sim-folder-icon">'+icon("folder")+'</span><strong>'+e(g.name)+'</strong><span class="sim-folder-status">'+e(g.status==="allowed"?(g.ntfsRight==="FullControl"?"Full Control":"Modify"):statusText[g.status]||"Not established")+'</span></button><span class="sim-folder-path">'+e(g.dfs)+'</span><span class="sim-folder-grant">'+e(g.granted?"Share: "+g.shareRight+" · NTFS: "+g.ntfsRight:"No matching departmental group")+'</span><a href="'+e(base+"files/shares/"+g.id+"/")+'">Folder record →</a></div>').join("")+'</div></section>';
+ return `<section class="sim-map-folders" aria-label="Departmental folder access"><strong>Department folders</strong>${outcome.grants.map(g=>{
+  const right=g.status==="allowed"?(g.ntfsRight==="FullControl"?"Full Control":"Modify"):statusText[g.status];
+  const reason=g.granted?`${g.group}: share ${g.shareRight}, NTFS ${right}.`:"No matching grant in the recorded group membership.";
+  return `<div class="sim-map-folder" data-folder-card="${e(g.id)}" data-folder-state="${e(g.status)}"><button type="button" data-map-folder="${e(g.id)}" aria-pressed="${state.folder===g.id}">${e(g.name)} <small>${e(right)}</small></button><details class="sim-permission"><summary aria-label="${e(g.name)} permission details">i</summary><span>${e(reason)}</span></details></div>`;
+ }).join("")}</section>`;
+}
+function renderIdentityDetails(model,state,outcome,base){
+ if(!outcome.steps.length)return "";
+ const p=outcome.person;
+ const groupLink=name=>{
+  const group=model.groups.find(g=>g.name===name);
+  return group?`<a href="${e(base+"groups/"+group.slug+"/")}">${e(name)}</a>`:e(name);
+ };
+ const direct=p?.directGroups.map(groupLink)??[];
+ const grant=outcome.grants.find(g=>g.id===state.folder);
+ const identity=p?`<h3><a href="${e(base+"people/"+p.slug+"/")}">${e(p.name)}</a></h3><p>${direct.join(", ")||"No departmental group recorded"}${grant?.group?" → "+groupLink(grant.group):""}</p>`:"<h3>Management connection</h3>";
+ const intro=p?"Windows discovers an available domain controller. This example varies the controller when you select an employee. The domain controller authenticates the account, and FILES01 checks folder permissions.":"The administrator tunnel permits a scoped connection to the Proxmox interface. Proxmox still requires an authorized account.";
+ const routeNote=p?(state.source==="office"?"NOVA-CLIENT uses the internal employee network and pfSense routes its approved service requests.":"The upstream router forwards WireGuard UDP 51820 through the WAN bridge to pfSense. After decryption, pfSense applies the policy for the requested internal service."):"";
+ return `<section class="sim-explanation sim-identity-details" aria-label="Selected identity and walkthrough">${identity}<p data-map-outcome="${e(outcome.status)}">${e(p&&grant?.granted?`${grant.name} · ${grant.ntfsRight==="FullControl"?"Full Control":grant.ntfsRight}`:labels[outcome.status])}</p><details data-map-steps><summary>Show all steps</summary><p>${e(intro)}</p>${routeNote?`<p>${e(routeNote)}</p>`:""}<ol>${outcome.steps.map(s=>`<li><strong>${e(s.title.replace(/^\d+ · /,""))}</strong><p>${e(s.text)}</p></li>`).join("")}</ol><a href="${e(base+outcome.record)}">Engineering record</a></details></section>`;
 }
 export function renderResult(mode,model,state,outcome,base){
+ if(mode==="identity")return renderTopology(mode,state,outcome,base,model)+renderIdentityDetails(model,state,outcome,base);
  const src=sources[state.source];const endpoint=src.remote&&!state.vpn?"External network · VPN off":src.address+(src.remote?" · tunnel address":" · VLAN 40");
  const requested=mode==="network"?targets[state.target].label+" · "+services[state.service].port:state.action==="folder"?"FILES01 · "+(model.shares.find(x=>x.id===state.folder)?.name||state.folder)+" · SMB TCP 445":state.action==="signin"?"Directory discovery / Kerberos":"Proxmox · TCP 8006";
- return '<div class="sim-summary" data-outcome="'+e(outcome.status)+'"><span class="sim-decision">'+e(labels[outcome.status])+'</span><div><h3>'+e(outcome.basis)+'</h3><p>'+e(outcome.reason)+'</p><span class="sim-address">Source: '+e(endpoint)+'</span><br><span class="sim-address">Request: '+e(requested)+'</span> <a href="'+e(base+outcome.record)+'">Engineering record →</a></div></div>'+ (mode==="identity"?renderPerson(model,state,outcome,base):"")+'<section class="sim-explanation" aria-label="Step-by-step explanation"><div class="sim-step-head"><span class="sim-kicker" data-sim-step-count>Step 1 of '+outcome.steps.length+'</span><h3 data-sim-step-title>'+e(outcome.steps[0]?.title||"Select a scenario")+'</h3><p data-sim-step-copy>'+e(outcome.steps[0]?.text||"")+'</p></div><details><summary>Read all steps</summary><ol>'+outcome.steps.map(s=>'<li><b>'+e(s.title)+'</b><p>'+e(s.text)+'</p></li>').join("")+'</ol></details></section>'+renderTopology(mode,state,outcome,base)+(mode==="identity"?renderFolders(outcome,state,base):"");
+ return '<div class="sim-summary" data-outcome="'+e(outcome.status)+'"><span class="sim-decision">'+e(labels[outcome.status])+'</span><div><h3>'+e(outcome.basis)+'</h3><p>'+e(outcome.reason)+'</p><span class="sim-address">Source: '+e(endpoint)+'</span><br><span class="sim-address">Request: '+e(requested)+'</span> <a href="'+e(base+outcome.record)+'">Engineering record →</a></div></div>'+'<section class="sim-explanation" aria-label="Step-by-step explanation"><div class="sim-step-head"><span class="sim-kicker" data-sim-step-count>Step 1 of '+outcome.steps.length+'</span><h3 data-sim-step-title>'+e(outcome.steps[0]?.title||"Select a scenario")+'</h3><p data-sim-step-copy>'+e(outcome.steps[0]?.text||"")+'</p></div><details><summary>Read all steps</summary><ol>'+outcome.steps.map(s=>'<li><b>'+e(s.title)+'</b><p>'+e(s.text)+'</p></li>').join("")+'</ol></details></section>'+renderTopology(mode,state,outcome,base);
 }

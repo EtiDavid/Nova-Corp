@@ -19,12 +19,9 @@
 .nv .project-first .sim-summary h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
 .nv .project-first .sim-summary p{margin:0 0 8px;color:var(--ink);max-width:85ch}
 .nv .project-first .sim-decision{font-weight:600;align-self:start;color:var(--ink)}
-.nv .project-first .sim-summary a,.nv .project-first .sim-person a,.nv .project-first .sim-folders a,.nv .project-first .sim-source-note a{color:var(--c-blue);text-decoration:underline}
+.nv .project-first .sim-summary a,.nv .project-first .sim-source-note a{color:var(--c-blue);text-decoration:underline}
 .nv .project-first .sim-address{font-family:var(--font-mono);font-size:12px;overflow-wrap:anywhere}
 .nv .project-first .sim-kicker{display:block;color:var(--c-blue);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.nv .project-first .sim-person{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:16px;border:1px solid var(--rule);background:var(--paper);margin:16px 0}
-.nv .project-first .sim-person h3{margin:6px 0;font-size:21px}
-.nv .project-first .sim-person p{margin:6px 0;overflow-wrap:anywhere}
 .nv .project-first .sim-map{padding:clamp(14px,2vw,22px);margin:18px 0}
 .nv .project-first .sim-map h3{color:#f4f4f4;margin:0 0 6px;font-size:22px}
 .nv .project-first .sim-map figcaption p,.nv .project-first .sim-map-note{font-size:13px;color:#e0e0e0}
@@ -57,28 +54,48 @@
 .nv .project-first .sim-line.dns{border-color:#78a9ff;border-top-style:dotted}
 .nv .project-first .sim-line.blocked{border-color:#fa4d56;border-top-style:dashed}
 .nv .project-first .sim-mobile-path{display:none}
-.nv .project-first .sim-folders{margin:24px 0;min-width:0}
-.nv .project-first .sim-folders p{color:var(--muted);max-width:80ch}
-.nv .project-first .sim-folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
-.nv .project-first .sim-folder-card{min-width:0;border:1px solid var(--rule);border-top:4px solid var(--muted);padding:10px;background:var(--paper)}
-.nv .project-first .sim-folder-card[data-folder-state=allowed]{border-top-color:var(--c-green)}
-.nv .project-first .sim-folder-card[data-folder-state=nogrant]{border-top-color:var(--c-red)}
-.nv .project-first .sim-folder-card[data-folder-state=unknown]{border-top-color:var(--c-amber)}
-.nv .project-first .sim-folder-choice{display:grid;gap:5px;width:100%;text-align:left;min-height:76px;padding:8px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);font:inherit;cursor:pointer}
-.nv .project-first .sim-folder-choice[aria-pressed=true]{border:2px solid var(--accent)}
-.nv .project-first .sim-folder-icon{width:28px;height:28px;color:var(--accent)}
-.nv .project-first .sim-folder-icon svg{width:100%;height:100%}
-.nv .project-first .sim-folder-status{font-size:12px;color:var(--ink);font-weight:600}
-.nv .project-first .sim-folder-path,.nv .project-first .sim-folder-grant{display:block;overflow-wrap:anywhere;font-size:12px;margin:6px 0;color:var(--muted)}
-.nv .project-first .sim-folder-path{font-family:var(--font-mono)}
-.nv .project-first .sim-folder-card a{font-size:12px}
 .nv .project-first .sim-explanation{border:1px solid var(--rule);padding:16px;background:var(--paper);margin:18px 0}
 .nv .project-first .sim-explanation h3{margin:6px 0}
 .nv .project-first .sim-explanation p{max-width:85ch;margin:6px 0}
 .nv .project-first .sim-explanation summary{cursor:pointer;font-weight:600;margin-top:12px}
 .nv .project-first .sim-source-note{font-size:13px;margin:12px 0 0}
-@media(max-width:759px){.nv .project-first .sim-map-canvas{display:none}.nv .project-first .sim-mobile-path{display:block;margin:16px 0;color:#f4f4f4}.nv .project-first .sim-mobile-path ol{margin:6px 0 14px;padding-left:22px}.nv .project-first .sim-mobile-nodes{display:grid;gap:8px;margin:12px 0}.nv .project-first .sim-map .sim-node{min-height:68px}.nv .project-first .sim-summary,.nv .project-first .sim-person{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:759px){.nv .project-first .sim-map-canvas{display:none}.nv .project-first .sim-mobile-path{display:block;margin:16px 0;color:#f4f4f4}.nv .project-first .sim-mobile-path ol{margin:6px 0 14px;padding-left:22px}.nv .project-first .sim-mobile-nodes{display:grid;gap:8px;margin:12px 0}.nv .project-first .sim-map .sim-node{min-height:68px}.nv .project-first .sim-summary{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.nv .project-first .sim-playing .sim-edge.current{animation:none!important}}
 
-.nv .project-first .sim-file-origin{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0;color:var(--ink);font:500 13px/1.5 var(--font-mono)}
-.nv .project-first .sim-file-origin span:first-child{padding:10px 14px;border:1px solid var(--rule);background:var(--soft);text-align:center}
+
+.nv .project-first .access-simulator[data-mode=identity]{padding:0;border:0;background:transparent;margin-top:12px}
+.nv .project-first .sim-identity-map{margin-top:0}
+.nv .project-first .sim-identity-map h2{color:#f4f4f4;margin:0;font-size:clamp(20px,2.4vw,27px)}
+.nv .project-first .sim-map-devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 4px 0}
+.nv .project-first .sim-endpoint{min-width:0;background:#e0e0e0;color:#393939;border:2px solid #8d8d8d;border-radius:4px;padding:10px}
+.nv .project-first .sim-endpoint[data-selected=true]{background:#f0fff2;color:#161616;border-color:#24a148}
+.nv .project-first .sim-endpoint label{display:flex;align-items:start;gap:8px;cursor:pointer}
+.nv .project-first .sim-endpoint small{display:block;color:#525252;font-size:13px}
+.nv .project-first .sim-endpoint .sim-user-choice{display:block;margin-top:8px;font-size:14px}
+.nv .project-first .sim-user-choice select{display:block;width:100%;min-height:44px;background:white;color:#161616;font:inherit;border:1px solid #8d8d8d;border-radius:3px;padding:6px}
+.nv .project-first .sim-identity-map .sim-map-canvas{margin-top:0;padding-top:0}
+.nv .project-first .sim-identity-map .sim-map-row{align-items:start}
+.nv .project-first .sim-identity-map .sim-node[data-sim-state=idle]{background:#e0e0e0;color:#393939}
+.nv .project-first .sim-identity-map .sim-node[data-sim-state=idle] .net{color:#525252}
+.nv .project-first .sim-identity-map .sim-edge.selected{stroke-dasharray:8 6;animation:sim-flow 1.4s linear infinite}
+.nv .project-first .sim-flow-paused .sim-identity-map .sim-edge.selected{animation-play-state:paused}
+.nv .project-first .sim-file-stack{min-width:0}
+.nv .project-first .sim-map-folders{display:grid;gap:5px;margin:8px 0;color:#f4f4f4;font-size:13px}
+.nv .project-first .sim-map-folder{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;gap:4px;background:#393939;border:1px solid #8d8d8d;border-radius:4px;color:#e0e0e0}
+.nv .project-first .sim-map-folder[data-folder-state=allowed]{background:#0e3525;color:#f0fff2;border-color:#42be65}
+.nv .project-first .sim-map-folder button{border:0;background:transparent;color:inherit;text-align:left;font:inherit;padding:5px 8px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.nv .project-first .sim-map-folder button[aria-pressed=true]{box-shadow:inset 3px 0 #78a9ff}
+.nv .project-first .sim-map-folder small{display:block;font:inherit;font-size:12px}
+.nv .project-first .sim-permission summary{display:grid;place-items:center;width:25px;height:25px;border:1px solid currentColor;border-radius:50%;font-weight:600;cursor:pointer}
+.nv .project-first .sim-permission span{display:none;position:absolute;z-index:3;inset:auto 0 auto 0;padding:8px;background:#161616;color:#fff;border:1px solid #8d8d8d;overflow-wrap:anywhere}
+.nv .project-first .sim-permission:is(:hover,:focus-within,[open]) span{display:block}
+.nv .project-first .sim-identity-details a{color:var(--c-blue);text-decoration:underline}
+@media(max-width:759px){.nv .project-first .sim-map-devices{grid-template-columns:minmax(0,1fr);margin-inline:0}.nv .project-first .sim-identity-map [data-map-motion]{display:none}}
+@media(prefers-reduced-motion:reduce){.nv .project-first .sim-identity-map .sim-edge.selected{animation:none}.nv .project-first .sim-identity-map [data-map-motion]{display:none}}
+
+.nv .project-first .sim-permission:is(:hover,:focus-within)::details-content{content-visibility:visible}
+@media(max-width:759px){
+ .nv .project-first .sim-identity-map .sim-mobile-path ol{list-style:none;margin:8px 0 16px 6px;padding:0 0 0 16px;border-left:2px solid #42be65}
+ .nv .project-first .sim-identity-map .sim-mobile-path li{position:relative;padding:4px 0;font-size:14px}
+ .nv .project-first .sim-identity-map .sim-mobile-path li::before{content:"";position:absolute;left:-21px;top:11px;width:8px;height:8px;border-radius:50%;background:#42be65}
+}
