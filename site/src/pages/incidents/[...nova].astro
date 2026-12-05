@@ -78,7 +78,7 @@ const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticl
         {entry.id === "proxmox-default-gateway" && <GatewayFix />}
         {entry.id === "proxmox-webgui-outage" && <ServiceStopped />}
         {entry.id === "bulk-users-partial-rollback" && <Rollback />}
-        {entry.id === "dc02-cannot-reach-dc01" && <Cr004Rollback />}
+        {entry.id === "dc02-cannot-reach-dc01" && <><Cr004Rollback /><div class="boxnote"><strong>The investigation continued in CR-008.</strong> I encountered the same kind of failure on FILES01. This time I proved an inconsistent subnet prefix and asymmetric return path. I never proved that the earlier CR-004 failure had the same cause. <a href={base+"incidents/fileserver-subnet/"}>Read the second investigation →</a></div></>}
         {legacy ? <IncidentNarrative slug={entry.id} /> : <Content />}
         {d.limits && <><h2 style="margin-top:32px">What this doesn't prove</h2><p class="boxnote" style="margin-top:10px">{d.limits}</p></>}
         {(legacy ? journalOnSite : journal?.href) && <><h2 style="margin-top:32px">The full record</h2>

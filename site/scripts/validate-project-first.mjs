@@ -10,6 +10,7 @@ for(const [a,b] of D.edges){has(a);has(b);}
 for(const p of Object.values(D.presets)){p.ids.forEach(has);for(const [a,b] of p.edges){has(a);has(b);assert(p.ids.includes(a)&&p.ids.includes(b));}}
 for(const c of D.cases){c.nodes.forEach(has);}
 assert.equal(new Set(D.cases.map(c=>c.id)).size,D.cases.length);
+assert.equal(D.featuredCaseIds.length,6);assert.equal(new Set(D.featuredCaseIds).size,6);assert(D.featuredCaseIds.every(id=>D.cases.some(c=>c.id===id)));
 assert.deepEqual(D.road.map(r=>r.id).sort(),Array.from({length:37},(_,i)=>"CR-"+String(i+1).padStart(3,"0")));
 for(const r of D.road){const legacy=read("src/content/nova/changes/"+r.id+".json");assert.equal(legacy.status,["closed","conditional"].includes(r.status)?"done":r.status==="active"?"next":"planned","Roadmap status drift: "+r.id);}
 assert.equal(D.road.find(r=>r.status==="active")?.id,facts.nextChange);

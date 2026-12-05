@@ -3,7 +3,7 @@
     "identity": {
       "id": "identity",
       "title": "Identity & employee management",
-      "desc": "Give employees one company identity and control what they can access.",
+      "desc": "I use a central identity service so employees can sign in once and access only their approved company resources.",
       "icon": "windows",
       "built": [
         "Active Directory",
@@ -20,7 +20,7 @@
     "network": {
       "id": "network",
       "title": "Networking & connectivity",
-      "desc": "Connect people and services while restricting sensitive network paths.",
+      "desc": "I connect employees and services through segmented networks, with a separate protected route for infrastructure administration.",
       "icon": "pfsense",
       "built": [
         "pfSense",
@@ -37,7 +37,7 @@
     "virtualization": {
       "id": "virtualization",
       "title": "Virtualization & infrastructure",
-      "desc": "Host company servers on a shared platform with isolated virtual networks.",
+      "desc": "I host company servers on a shared platform with isolated virtual networks.",
       "icon": "proxmox",
       "built": [
         "Proxmox",
@@ -52,7 +52,7 @@
     "files": {
       "id": "files",
       "title": "Enterprise file services",
-      "desc": "Give each department a secure shared workspace and recover previous files.",
+      "desc": "I give each department a secure shared workspace and a way to recover previous files.",
       "icon": "folder",
       "built": [
         "SMB",
@@ -66,7 +66,7 @@
     "security": {
       "id": "security",
       "title": "Security & access management",
-      "desc": "Protect administrative access, credentials, scripts and business resources.",
+      "desc": "I protect administrative access, credentials, scripts and business resources through layered controls.",
       "icon": "shield",
       "built": [
         "Firewall",
@@ -83,7 +83,7 @@
     "automation": {
       "id": "automation",
       "title": "Infrastructure automation",
-      "desc": "Make administration repeatable with scripts rather than manual repetition.",
+      "desc": "I make administration repeatable with PowerShell and Bash instead of manual repetition.",
       "icon": "powershell",
       "built": [
         "PowerShell",
@@ -98,7 +98,7 @@
     "monitoring": {
       "id": "monitoring",
       "title": "Monitoring & reliability",
-      "desc": "Detect failing services, storage problems and stale backups before they become bigger issues.",
+      "desc": "I check service health, storage and backup freshness to detect problems before they grow.",
       "icon": "monitor",
       "built": [
         "Task Scheduler",
@@ -114,7 +114,7 @@
     "recovery": {
       "id": "recovery",
       "title": "Backup & disaster recovery",
-      "desc": "Protect configurations and data, and verify recovery using independent copies.",
+      "desc": "I protect configurations and data, and verify recovery using independent copies.",
       "icon": "backup",
       "built": [
         "Windows Server Backup",
@@ -129,7 +129,7 @@
     "operations": {
       "id": "operations",
       "title": "Enterprise IT operations",
-      "desc": "Manage changes, requests, maintenance and the employee lifecycle.",
+      "desc": "I manage changes and runbooks today, with ticketing, maintenance and the employee lifecycle planned.",
       "icon": "jira",
       "built": [
         "Change records",
@@ -145,7 +145,7 @@
     "devops": {
       "id": "devops",
       "title": "Containers & DevOps",
-      "desc": "Support engineering builds and repeatable application delivery.",
+      "desc": "I plan to support engineering builds and repeatable application delivery.",
       "icon": "docker",
       "built": [],
       "future": [
@@ -158,7 +158,7 @@
     "cloud": {
       "id": "cloud",
       "title": "Cloud & hybrid infrastructure",
-      "desc": "Extend the company identity and collaboration services into Microsoft cloud services.",
+      "desc": "I plan to extend company identity and collaboration into Microsoft cloud services.",
       "icon": "cloud",
       "built": [],
       "future": [
@@ -820,18 +820,19 @@
   "cases": [
     {
       "id": "subnet",
-      "title": "The network that worked in only one direction",
+      "title": "The same network failure returned — this time I found the cause",
       "category": "Networking",
       "kind": "Unexpected incident",
       "cr": "CR-008",
       "icon": "network",
-      "problem": "A new file server could reach the domain controllers, yet essential services failed intermittently.",
-      "investigation": "Route tables and packet capture exposed inconsistent subnet masks and an asymmetric return path.",
-      "result": "Restored the intended /24 network and verified AD service connectivity.",
+      "problem": "During the file-server build, I again saw working ping and failing application ports.",
+      "investigation": "I compared routing tables and captured packets. DC01 and DC02 used /32, while FILES01 used /24; replies went through the firewall instead of directly back.",
+      "result": "I restored /24 on all three servers and verified AD connectivity, domain trust and TCP 445.",
       "tags": [
         "TCP/IP",
-        "Routing",
-        "Packet capture"
+        "Subnet prefixes",
+        "Packet capture",
+        "Routing"
       ],
       "nodes": [
         "files",
@@ -848,9 +849,9 @@
       "kind": "Controlled test",
       "cr": "CR-013",
       "icon": "windows",
-      "problem": "The primary domain controller was deliberately taken offline.",
-      "investigation": "Checked authentication and directory service continuity through the remaining controller.",
-      "result": "Identity continuity verified through DC02 in the tested scope.",
+      "problem": "I deliberately stopped the primary domain controller to test identity continuity.",
+      "investigation": "I checked authentication and directory service continuity through the remaining controller.",
+      "result": "I verified identity continuity through DC02 in the tested scope.",
       "tags": [
         "Active Directory",
         "DNS",
@@ -870,9 +871,9 @@
       "kind": "Unexpected finding",
       "cr": "CR-016",
       "icon": "shield",
-      "problem": "Ordinary authenticated users could modify scripts intended to run as SYSTEM.",
-      "investigation": "Traced inherited permissions to the drive root and inspected existing privileged scheduled tasks.",
-      "result": "Protected automation paths, signed scripts and validated scheduled execution. Broader root ACL review remains open.",
+      "problem": "While deploying monitoring, I discovered ordinary authenticated users could modify scripts intended to run as SYSTEM.",
+      "investigation": "I traced inherited permissions to the drive root and inspected privileged scheduled tasks.",
+      "result": "I protected the scoped automation paths, signed scripts and validated scheduled execution. Broader root ACL review remains open.",
       "tags": [
         "NTFS ACL",
         "Authenticode",
@@ -889,14 +890,14 @@
     },
     {
       "id": "backup",
-      "title": "The backup target disappeared",
+      "title": "The backup disk disappeared. I recovered the file.",
       "category": "Storage & recovery",
-      "kind": "Blind investigation",
+      "kind": "Controlled test",
       "cr": "CR-014",
       "icon": "backup",
-      "problem": "A missing backup target caused the backup operation to fail.",
-      "investigation": "Identified the missing destination and recovered the protected data.",
-      "result": "Restored a file and verified its SHA-256 fingerprint.",
+      "problem": "I deliberately tested a missing backup destination; the backup operation failed.",
+      "investigation": "I identified and restored the destination, ran a fresh backup and tested file recovery.",
+      "result": "I restored a deleted file and verified its SHA-256 fingerprint matched the original.",
       "tags": [
         "Windows Server Backup",
         "Recovery",
@@ -915,9 +916,9 @@
       "kind": "Unexpected incident",
       "cr": "CR-011",
       "icon": "powershell",
-      "problem": "A script reported a password error, but disabled partial accounts remained in AD.",
-      "investigation": "Examined the incomplete transaction and corrected the cleanup behavior.",
-      "result": "Rollback and clean five-user onboarding verified.",
+      "problem": "I found a script could leave disabled partial AD accounts after a password error.",
+      "investigation": "I traced the incomplete transaction and corrected its cleanup behavior.",
+      "result": "I verified rollback and a clean five-user onboarding.",
       "tags": [
         "PowerShell",
         "Active Directory",
@@ -936,9 +937,9 @@
       "kind": "Controlled test",
       "cr": "CR-016",
       "icon": "proxmox",
-      "problem": "Stopping the virtual firewall removed the normal remote path to Proxmox.",
-      "investigation": "Used the independent physical-host VMware console and Proxmox local shell.",
-      "result": "Firewall and management access restored; employee share access and management denial retested.",
+      "problem": "I stopped the virtual firewall in a controlled exercise; my normal remote path to Proxmox disappeared.",
+      "investigation": "I used the independent physical-host VMware console and Proxmox local shell.",
+      "result": "I restored firewall and management access, and retested employee share access and management denial.",
       "tags": [
         "pfSense",
         "Proxmox",
@@ -951,6 +952,53 @@
         "client"
       ],
       "link": ""
+    },
+    {
+      "id": "dc02-tcp",
+      "title": "Ping worked, but DC02 could not connect to DC01",
+      "category": "Networking",
+      "kind": "Unexpected incident",
+      "cr": "CR-004",
+      "icon": "network",
+      "problem": "I could ping both domain controllers, but TCP 445 and 135 failed from DC02 to DC01. The domain join and promotion could not continue.",
+      "investigation": "I traced the SYN/SYN-ACK through Windows, Wireshark and the Proxmox bridge. I isolated multiple possibilities without proving the cause.",
+      "result": "I restored the known-good snapshots and verified the domain join, promotion and replication. CR-008 later revealed a similar subnet fault; the CR-004 cause remains unproven.",
+      "tags": [
+        "SMB 445",
+        "RPC 135",
+        "Wireshark",
+        "tcpdump"
+      ],
+      "nodes": [
+        "dc1",
+        "dc2",
+        "prox"
+      ],
+      "link": "incidents/dc02-cannot-reach-dc01/"
+    },
+    {
+      "id": "two-faults",
+      "title": "One failed file share hid two separate faults",
+      "category": "Identity",
+      "kind": "Blind investigation",
+      "cr": "CR-014",
+      "icon": "windows",
+      "problem": "I had to diagnose why the IT shared folder looked as if it did not exist, without knowing the injected faults.",
+      "investigation": "I corrected the wrong replicated DNS record first. Then I investigated a separate access denial and found the missing IT group membership.",
+      "result": "I restored DNS and authorization, refreshed the employee session and confirmed the share opened with a CIFS ticket.",
+      "tags": [
+        "DNS",
+        "Kerberos",
+        "AD groups",
+        "SMB"
+      ],
+      "nodes": [
+        "client",
+        "dc1",
+        "dc2",
+        "files"
+      ],
+      "link": "incidents/two-faults-one-symptom/"
     }
   ],
   "road": [
@@ -1456,5 +1504,13 @@
       "text": "Planned: employees reach the reporting application; the application reaches its separate database. These are intended relationships, not tested traffic.",
       "planned": true
     }
-  }
+  },
+  "featuredCaseIds": [
+    "dc02-tcp",
+    "subnet",
+    "two-faults",
+    "acl",
+    "automation",
+    "backup"
+  ]
 }

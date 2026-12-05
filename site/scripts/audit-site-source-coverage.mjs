@@ -44,7 +44,7 @@ auditSection("16 full incident analyses",
  ["incident-source-document","incident-master-journal"],"Short case overview is NOT the full original journal");
 const contentPages=all.length;
 if(contentPages<320)errors.push("Expected >=320 generated HTML pages; got "+contentPages);
-auditSection("Project-first and recruiter entry points",[""],["An enterprise IT lab,","Download CV","What broke. How it was fixed.","id=\"map-panel\"","id=\"cap-cards\"","/glossary/","/about/","16 / 37"]);
+auditSection("Project-first and recruiter entry points",[""],["An enterprise IT lab,","Download CV","What broke. How I worked it out.","id=\"map-panel\"","id=\"cap-cards\"","/glossary/","/about/","16 / 37"]);
  auditSection("Project-first technical capability routes",["identity","network","virtualization","files","security","automation","monitoring","recovery","operations","devops","cloud"].map(x=>"capabilities/"+x),["How everything connects","Technical details and evidence","Related investigations","/journals/"]);
 auditSection("Change pages link the full journals",["changes/CR-004","changes/CR-008"],["Full journal","What I built"]);
 const ad=pageAt("learn/active-directory");

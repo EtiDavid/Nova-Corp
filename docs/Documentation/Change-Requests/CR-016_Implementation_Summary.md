@@ -1,7 +1,7 @@
 # CR-016 — Privileged administrator access and management-plane isolation
 **Sanitized implementation summary · 3–4 December 2026 · Conditional closure.**
 
-This is a public summary, not the complete illustrated engineering journal. The implementation and evidence were recorded in the private engineering journal. The full sanitized publication package has been prepared separately; integration of the original public journal and screenshot assets is still pending.
+This is a public summary, not the complete illustrated engineering journal. I recorded the implementation and evidence in my engineering journal. This summary focuses on the design, validation and remaining limitations.
 
 ## Why this change was needed
 The earlier employee VPN and VLAN foundation gave employees access to approved company services, but administrators needed a distinct management path. Recovery must remain possible if the firewall itself is unavailable. The change also introduced early local health checks and protected privileged automation.

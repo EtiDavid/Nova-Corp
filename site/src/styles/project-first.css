@@ -417,3 +417,6 @@
 .nv .project-first .node.planned:hover{background:#e0e0e0}
 .nv .project-first .node.active:hover{background:#fff1c7}
 .nv .project-first .map-panel .node.planned,.nv .project-first .focus-map .node.planned,.nv .project-first .routecard .node.planned{color:#525252}
+
+/* On a gray planned card, a darker light-theme accent is needed for normal-text contrast. */
+.nv .project-first .cap-card.planned .cap-foot{color:var(--c-blue)}
