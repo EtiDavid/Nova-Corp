@@ -1,0 +1,13 @@
+{
+  "id": "systemd",
+  "term": "systemd",
+  "aliases": [
+    "systemd timer"
+  ],
+  "short": "A Linux service manager that starts and supervises services and can schedule recurring jobs with timers.",
+  "inNova": "CR-016 deployed a Proxmox storage health script as a oneshot service with a recurring timer. Local alerting was tested.",
+  "seeAlso": [
+    "nova-prox01"
+  ],
+  "copyStatus": "rewritten"
+}
