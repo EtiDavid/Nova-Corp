@@ -1,5 +1,5 @@
 /* Project-first presentation; Carbon-inspired neutral surfaces, IBM Plex, Blue 60. */
-.project-first{--ink:#161616;--muted:#525252;--line:#e0e0e0;--paper:#f4f4f4;--blue:#0f62fe;--accent:#0f62fe;--navy:#262626;--green:#10785c;--amber:#9a5800;--map:#161616;--mapline:#a8a8a8;--pl:#d5dde3;--shadow:0 12px 40px #24384810;--max:1450px}
+.project-first{--line:var(--rule);--blue:var(--accent);--navy:#262626;--green:#10785c;--amber:#9a5800;--map:#161616;--mapline:#a8a8a8;--pl:#d5dde3;--shadow:0 12px 40px #24384810;--max:1450px}
 .project-first *{box-sizing:border-box}
 .project-first{scroll-behavior:smooth;scroll-padding-top:80px}
 .project-first{margin:0;color:var(--ink);background:var(--paper);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;font-size:15px}
@@ -326,7 +326,7 @@
 }
 
 
-.nv .project-first { --ink:#161616; --muted:#525252; --paper:#f4f4f4; --blue:#0f62fe; color:#161616; background:#f4f4f4; font-family:var(--font-sans); font-size:16px; }
+.nv .project-first { color:var(--ink); background:var(--paper); font-family:var(--font-sans); font-size:16px; }
 .nv .project-first .wrap { width:100%;max-width:1450px;padding-inline:clamp(16px,4vw,56px); }
 .nv .project-first h1,.nv .project-first h2,.nv .project-first h3 { max-width:none; font-weight:600;letter-spacing:-.01em;line-height:1.2; }
 .nv .project-first .hero h1 { font-size:clamp(36px,4vw,54px);font-weight:600; }
@@ -377,14 +377,6 @@
 .project-first [id]{scroll-margin-top:88px}
 .nv .project-first .routegrid aside{max-height:calc(100vh - 105px);overflow:auto}
 @media(max-width:850px){.nv .project-first .routegrid aside{max-height:none;overflow:visible}}
-:root[data-theme="dark"] .nv .project-first{--ink:#f4f4f4;--muted:#c6c6c6;--paper:#161616;--blue:#78a9ff;--line:#525252;color:#f4f4f4;background:#161616}
-:root[data-theme="dark"] .nv .project-first :is(.case,.cap-card,.routecard,.road-item,.scope-note,.focus-details){background:#262626;border-color:#525252;color:#f4f4f4}
-:root[data-theme="dark"] .nv .project-first :is(.hero .lead,.summary .kicker,.progress-head span,.metric-strip,.metric-strip b,.cap-card p,.case p,.crumb){color:#c6c6c6}
-:root[data-theme="dark"] .nv .project-first :is(.more-link,.cap-foot,.case-foot a,.routecard a.textlink,.crumb a){color:#78a9ff}
-:root[data-theme="dark"] .nv .project-first .summary .now{color:#f1c21b}
-:root[data-theme="dark"] .nv .project-first .btn:not(.primary){background:#393939;color:#f4f4f4;border-color:#8d8d8d}
-:root[data-theme="dark"] .nv .project-first .routecard pre{background:#161616;color:#f4f4f4}
-:root[data-theme="dark"] .nv .project-first .case .result{background:#393939;color:#f4f4f4}
 
 /* Standalone routes retain the same map heading and accessible direct records. */
 .nv .project-first .section-head h1{font-size:clamp(26px,3vw,36px)}
@@ -396,3 +388,32 @@
 .nv .project-first .dep-bar p{min-width:0}
 .nv .project-first .map-panel{min-width:0;max-width:100%}
 @media(max-width:850px){.nv .project-first .routegrid{grid-template-columns:minmax(0,1fr)}}
+
+/* Follow NovaLayout's resolved Carbon-inspired theme tokens, including OS preference.
+   The architecture canvas deliberately retains a fixed dark background and light nodes. */
+.nv .project-first .cases-sec{background:var(--surface);color:var(--ink)}
+.nv .project-first .section,.nv .project-first .summary,.nv .project-first .case-foot,.nv .project-first .cap-card .cap-foot{border-color:var(--rule)}
+.nv .project-first :is(.hero .lead,.summary .kicker,.progress-head span,.metric-strip,.cap-card p,.case p,.crumb){color:var(--muted)}
+.nv .project-first :is(.metric-strip b,.case p b){color:var(--ink)}
+.nv .project-first :is(.case,.cap-card,.routecard,.road-item,.scope-note){background:var(--surface);border-color:var(--rule);color:var(--ink)}
+.nv .project-first .cap-card.planned,.nv .project-first .routecard .focus-details{background:var(--soft);border-color:var(--rule);color:var(--ink)}
+.nv .project-first :is(.category,.eyebrow,.more-link,.cap-card .cap-foot,.case-foot a,.routecard a.textlink,.crumb a){color:var(--accent)}
+.nv .project-first .summary .now{color:var(--c-amber)}
+.nv .project-first .progress-track{background:var(--soft);border:1px solid var(--rule)}
+.nv .project-first .progress-track span{background:var(--accent)}
+.nv .project-first .btn:not(.primary){background:var(--surface);color:var(--ink);border-color:var(--rule)}
+.nv .project-first .btn:not(.primary):hover{background:var(--soft)}
+.nv .project-first :is(.case-type,.tag,.factrow span){background:var(--soft);color:var(--ink);border-color:var(--rule)}
+.nv .project-first :is(.tag.planned,.badge.planned){background:var(--soft);color:var(--muted);border-color:var(--rule)}
+.nv .project-first :is(.tag.active,.badge.active){background:var(--tint-amber);color:var(--c-amber);border-color:var(--rule)}
+.nv .project-first .badge.built,.nv .project-first .result{background:var(--tint-green);color:var(--c-green);border-color:var(--rule)}
+.nv .project-first .result{border-left-color:var(--ok)}
+.nv .project-first .routecard pre{background:var(--paper);color:var(--ink)}
+.nv .project-first .scope-note{border-left-color:var(--c-amber)}
+.nv .project-first .route-note{background:var(--tint-blue);color:var(--c-blue);border-color:var(--rule)}
+.nv .project-first :is(input[type=search],select.filter){background:var(--surface);color:var(--ink);border-color:var(--rule)}
+.nv .project-first :is(input[type=search])::placeholder{color:var(--muted)}
+.nv .project-first .map-panel .node,.nv .project-first .focus-map .node,.nv .project-first .routecard .node{color:#161616}
+.nv .project-first .node.planned:hover{background:#e0e0e0}
+.nv .project-first .node.active:hover{background:#fff1c7}
+.nv .project-first .map-panel .node.planned,.nv .project-first .focus-map .node.planned,.nv .project-first .routecard .node.planned{color:#525252}

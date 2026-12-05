@@ -39,6 +39,39 @@ try {
     await d.waitForURL(/\/capabilities\/automation\/#ansible$/);
     assert.match(await d.locator("#ansible").innerText(),/Planned/i);
   });
+  await step("Project-first incident contrast in explicit and system light/dark themes", async () => {
+    for (const [scheme, explicit] of [["light","light"],["dark","dark"],["dark",null],["dark","light"],["light","dark"]]) {
+      const ctx = await browser.newContext({viewport:{width:1440,height:900},colorScheme:scheme});
+      const p=await ctx.newPage();
+      if(explicit) await p.addInitScript(theme=>localStorage.setItem("nova-theme",theme),explicit);
+      const dark=(explicit??scheme)==="dark";
+      for(const path of ["/","/incidents/","/capabilities/identity/","/case-studies/acl/","/roadmap/","/glossary/"]){
+        await p.goto(host+path,{waitUntil:"networkidle"});
+        const issues=await p.evaluate(({path,dark})=>{
+          const rgb=c=>c.match(/[\\d.]+/g).map(Number);
+          const lum=c=>rgb(c).slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+          const bg=e=>{for(let n=e;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor,m=rgb(c);if(m.length===3||m[3]>=.99)return c;}return "rgb(255,255,255)";};
+          const root=document.querySelector(".project-first")||document.body, bad=[];
+          const expected=dark?"rgb(22, 22, 22)":"rgb(244, 244, 244)";
+          if(bg(root)!==expected)bad.push("page surface "+bg(root)+" expected "+expected);
+          if(path==="/"){
+            const sec=document.querySelector(".cases-sec"), card=sec.querySelector(".case");
+            const surface=dark?"rgb(38, 38, 38)":"rgb(255, 255, 255)";
+            if(bg(sec)!==surface||bg(card)!==surface)bad.push("incident surface mismatch: "+bg(sec)+", "+bg(card));
+          }
+          const selector=".project-first :is(h1,h2,h3,p,.category,.eyebrow,.case-type,.case p b,.result,.tag,.badge,.case-foot a,.cap-foot,.more-link,.factrow span,.summary .now,.metric-strip b,.btn,.road-item a),.gloss dt,.gloss dd";
+          for(const el of document.querySelectorAll(selector)){
+            if(el.closest(".map-panel,.focus-map,.node,[hidden]")||!el.innerText?.trim()||!el.getBoundingClientRect().width||!el.getBoundingClientRect().height)continue;
+            const fg=getComputedStyle(el).color,b=bg(el),l1=lum(fg),l2=lum(b),ratio=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+            if(ratio<4.5)bad.push(el.tagName+" "+el.innerText.trim().slice(0,65)+" contrast "+ratio.toFixed(2)+" ("+fg+" on "+b+")");
+          }
+          return bad;
+        },{path,dark});
+        assert.deepEqual(issues,[],path+" theme "+(explicit??"system "+scheme));
+      }
+      await ctx.close();
+    }
+  });
   await step("Dark theme works on new and archive pages (text stays visible)", async () => {
     for (const path of ["/incidents/dns-client-outage/", "/systems/nova-fw01/", "/people/moyo/", "/files/"]) {
       await d.goto(host + path, { waitUntil: "networkidle" });
