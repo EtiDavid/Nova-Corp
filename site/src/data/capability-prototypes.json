@@ -1,0 +1,216 @@
+{
+  "identity": {
+    "intro": "A company needs one place to manage its employees, computers and access to shared resources. Active Directory provides that central directory for Nova Corp.",
+    "status": "Two domain controllers, centrally managed accounts, departmental groups and Group Policy are in place. Administrative tiering and Windows LAPS are not yet deployed.",
+    "map": {
+      "title": "One identity, many company resources",
+      "description": "The workstation uses the directory to sign in. The file server uses the same identities to decide who can open a folder. A second controller provides directory redundancy.",
+      "rows": [
+        [
+          "client"
+        ],
+        [
+          "dc1",
+          "dc2"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "kind": "dependency",
+      "nodes": [
+        "client",
+        "dc1",
+        "dc2",
+        "files"
+      ]
+    },
+    "topics": [
+      {
+        "title": "1. How does an employee sign in?",
+        "copy": "An employee uses a company account instead of creating a separate account on every computer. DNS helps the computer find a domain controller; Active Directory verifies the identity.",
+        "flows": [
+          "employee-login"
+        ]
+      },
+      {
+        "title": "2. Who can access company files?",
+        "copy": "Employees belong to groups for their departments. The file server checks those groups before allowing access. Organizational units organize accounts and help apply policies; they do not grant file access by themselves.",
+        "flows": [
+          "employee-onboarding"
+        ]
+      },
+      {
+        "title": "3. How are company rules applied?",
+        "copy": "Group Policy lets an administrator manage settings centrally, such as workstation restrictions and mapped drives. The computer or user receives the settings that apply to it.",
+        "flows": [
+          "gpo"
+        ]
+      },
+      {
+        "title": "4. What if a domain controller fails?",
+        "copy": "Two domain controllers hold synchronized copies of the directory. I tested sign-in continuity when DC01 was stopped. Both servers still depend on the same physical host.",
+        "flows": [
+          "directory-replication"
+        ]
+      },
+      {
+        "title": "5. What is being improved?",
+        "copy": "Separate administrative identities and automatic local administrator password rotation are the next security improvements. CR-017 is at preflight; these controls are not yet implemented.",
+        "flows": [
+          "tiering"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "Directory and organizational units",
+        "directory/"
+      ],
+      [
+        "Security groups",
+        "groups/"
+      ],
+      [
+        "Group Policy records",
+        "policies/"
+      ],
+      [
+        "DC01 outage investigation",
+        "incidents/dc01-outage/"
+      ],
+      [
+        "Account-creation automation",
+        "incidents/bulk-users-partial-rollback/"
+      ]
+    ],
+    "evidence": [
+      [
+        "CR-003 — Active Directory foundation",
+        "changes/CR-003/"
+      ],
+      [
+        "CR-006 — Group Policy",
+        "changes/CR-006/"
+      ],
+      [
+        "CR-011 — PowerShell administration",
+        "changes/CR-011/"
+      ],
+      [
+        "CR-013 — Directory resilience",
+        "changes/CR-013/"
+      ]
+    ]
+  },
+  "network": {
+    "intro": "A company needs its employees, servers and administrators to communicate safely. Nova Corp uses separate networks and controlled access paths rather than letting every device reach everything.",
+    "status": "Five VLANs, pfSense routing, employee and administrator VPNs, and dynamic DNS are in place. CR-016 is conditionally closed; its test scope and remaining limitations are documented.",
+    "map": {
+      "title": "How the company network connects",
+      "description": "Remote connections arrive through the upstream router. pfSense routes and filters traffic to the internal networks. The management path is separate from ordinary employee traffic.",
+      "rows": [
+        [
+          "staff",
+          "admin",
+          "ddns"
+        ],
+        [
+          "router"
+        ],
+        [
+          "fw"
+        ],
+        [
+          "prox",
+          "dc1",
+          "files",
+          "client"
+        ]
+      ],
+      "kind": "network",
+      "nodes": [
+        "staff",
+        "admin",
+        "ddns",
+        "router",
+        "fw",
+        "prox",
+        "dc1",
+        "files",
+        "client"
+      ]
+    },
+    "topics": [
+      {
+        "title": "1. Why separate the networks?",
+        "copy": "Five VLANs divide the lab into management, infrastructure, applications, employee devices and a reserved DMZ. Devices within a subnet normally communicate directly; pfSense controls traffic that needs to cross between networks.",
+        "flows": [
+          "vlan"
+        ]
+      },
+      {
+        "title": "2. How do employees connect remotely?",
+        "copy": "A WireGuard employee tunnel gives an authorized laptop access to approved business services, including authentication and files. It does not grant access to infrastructure administration.",
+        "flows": [
+          "remote-employee",
+          "employee-denied"
+        ]
+      },
+      {
+        "title": "3. How is administrative access protected?",
+        "copy": "A separate administrator tunnel reaches the approved management network. The firewall, host rules and administrator account each provide a separate security check. CR-016 validated the permitted and denied paths within the tested scope.",
+        "flows": [
+          "remote-admin"
+        ]
+      },
+      {
+        "title": "4. How does remote access survive a changing internet address?",
+        "copy": "A stable DNS name points to the current public internet address. pfSense can update the DNS record through Cloudflare; encrypted VPN traffic connects directly through the router, not through Cloudflare's web proxy.",
+        "flows": [
+          "ddns"
+        ]
+      }
+    ],
+    "links": [
+      [
+        "CR-016: securing remote access",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Network zones and firewall rules",
+        "network/"
+      ],
+      [
+        "CR-004: DC02 connection failure",
+        "incidents/dc02-cannot-reach-dc01/"
+      ],
+      [
+        "CR-008: file-server subnet diagnosis",
+        "incidents/fileserver-subnet/"
+      ],
+      [
+        "Security & access management",
+        "capabilities/security/"
+      ]
+    ],
+    "evidence": [
+      [
+        "CR-002 — Network foundation",
+        "changes/CR-002/"
+      ],
+      [
+        "CR-007 — Employee remote access",
+        "changes/CR-007/"
+      ],
+      [
+        "CR-016 — Administrator access and recovery",
+        "changes/CR-016/"
+      ],
+      [
+        "Full illustrated CR-016 journal",
+        "pdf-journals/Journal-CR-016.pdf"
+      ]
+    ]
+  }
+}

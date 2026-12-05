@@ -42,6 +42,8 @@ try {
   });
   await step("Flagship network and interactive service flow", async () => {
     await d.goto(host+"/capabilities/network/",{waitUntil:"networkidle"});
+    assert(await d.locator("[data-cap-focus]").isVisible());
+    await d.locator(".cap-topic .flow-detail summary").first().click();
     const flow=d.locator("[data-service-flow]").first();
     await flow.locator("[data-flow-action=next]").click();
     assert.match(await flow.locator("[data-flow-position]").innerText(),/Step 2 of/);
@@ -60,7 +62,7 @@ try {
       const p=await ctx.newPage();
       if(explicit) await p.addInitScript(theme=>localStorage.setItem("nova-theme",theme),explicit);
       const dark=(explicit??scheme)==="dark";
-      for(const path of ["/","/incidents/","/capabilities/identity/","/case-studies/acl/","/roadmap/","/glossary/"]){
+      for(const path of ["/","/incidents/","/capabilities/identity/","/capabilities/network/","/case-studies/acl/","/roadmap/","/glossary/"]){
         await p.goto(host+path,{waitUntil:"networkidle"});
         const issues=await p.evaluate(({path,dark})=>{
           const rgb=c=>c.match(/[\d.]+/g).map(Number);

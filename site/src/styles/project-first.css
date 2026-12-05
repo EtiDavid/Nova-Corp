@@ -451,3 +451,33 @@
 .nv .project-first .focus-relationships small{color:#c6c6c6}
 @media(max-width:850px){.nv .project-first .explain-grid{grid-template-columns:1fr}.nv .project-first .capability-sections{position:static}}
 @media(max-width:560px){.nv .project-first .flow-step{grid-template-columns:1fr}.nv .project-first .service-flow{padding:9px}.nv .project-first .flow-detail{padding:6px}}
+
+/* Simpler flagship capability template: diagram, concise topics, optional engineering depth. */
+.nv .project-first .cap-current{max-width:85ch;margin:12px 0 20px;color:var(--muted)}
+.nv .project-first .cap-focus-map{margin:18px 0 24px;padding:22px;background:#262626;color:#f4f4f4;border:1px solid #525252;border-radius:4px}
+.nv .project-first .cap-focus-map h2{color:#f4f4f4;margin:0 0 8px}
+.nv .project-first .cap-focus-map p{color:#e0e0e0;max-width:84ch}
+.nv .project-first .cap-focus-map a:not(.node){color:#a6c8ff}
+.nv .project-first .cap-focus-canvas{position:relative;display:grid;gap:46px;padding:16px 0;margin:16px 0}
+.nv .project-first .cap-focus-canvas svg[data-focus-lines]{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nv .project-first .cap-focus-edge{stroke:#78a9ff;stroke-width:2;fill:none;stroke-opacity:.9}
+.nv .project-first .cap-focus-edge.dependency{stroke:#42be65;stroke-dasharray:6 4}
+.nv .project-first .cap-focus-row{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,230px));justify-content:center;gap:24px;position:relative}
+.nv .project-first .cap-focus-item{min-width:0}
+.nv .project-first .cap-focus-item .node{min-height:76px}
+.nv .project-first .cap-focus-item .node .label{font-size:14px}
+.nv .project-first .cap-focus-item .node .sub{font-size:11px}
+.nv .project-first .cap-focus-caption{font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nv .project-first .cap-focus-key{width:24px;border-top:2px solid #78a9ff}
+.nv .project-first .cap-focus-relationships{font-size:14px;color:#e0e0e0}
+.nv .project-first .cap-focus-relationships small{color:#c6c6c6}
+.nv .project-first .cap-simple-content{max-width:100%}
+.nv .project-first .cap-simple-content .routecard{padding:clamp(16px,3vw,28px)}
+.nv .project-first .cap-simple-content .routecard>p,.nv .project-first .cap-topic>p{font-size:16px;max-width:76ch;line-height:1.65}
+.nv .project-first .cap-topic{padding:16px 0;border-top:1px solid var(--rule)}
+.nv .project-first .cap-topic h3{margin:0 0 8px;font-size:21px}
+.nv .project-first .cap-topic .flow-detail{max-width:920px;margin:10px 0}
+.nv .project-first .cap-tech-detail summary{font-weight:600;cursor:pointer;padding:12px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);margin:10px 0}
+.nv .project-first .cap-evidence-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:12px 0}
+.nv .project-first .cap-evidence-links a{border:1px solid var(--rule);padding:12px;color:var(--accent);background:var(--surface)}
+@media(max-width:679px){.nv .project-first .cap-focus-map{padding:14px}.nv .project-first .cap-focus-canvas{gap:10px}.nv .project-first .cap-focus-row{grid-template-columns:1fr;gap:8px}.nv .project-first .cap-focus-canvas svg[data-focus-lines]{display:none}.nv .project-first .cap-focus-relationships{display:block}.nv .project-first .cap-focus-relationships summary{padding:8px 0}}
