@@ -62,7 +62,7 @@ try {
     for (const w of [360, 390, 768, 1024, 1440, 1920]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }); const p = await ctx.newPage();
       for (const u of urls) { await p.goto(host + u); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, `${u} overflows by ${over}px at ${w}`); }
-      await p.goto(host + "/map/"); const svgBox = await p.locator("main svg").first().boundingBox(); if (svgBox) assert.ok(svgBox.x + svgBox.width <= w + 1, "map svg not clipped at " + w);
+      await p.goto(host + "/map/"); const frame = await p.locator("#map-panel").boundingBox(); assert.ok(frame && frame.x >= -1 && frame.x + frame.width <= w + 1, "map frame fits viewport at " + w); if(w<650)assert(await p.locator("#mobile-list").isVisible(), "readable map list at "+w); else {const scroll = await p.locator("#map-scroll").boundingBox(); assert.ok(scroll && scroll.x + scroll.width <= w + 1, "wide map scroll is contained at "+w);}
       await ctx.close();
     }
   });

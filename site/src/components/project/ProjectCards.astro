@@ -1,8 +1,9 @@
 ---
 import {caseHtml,capHtml} from "../../lib/project-first.mjs";
-interface Props {kind:"cases"|"capabilities"}
-const {kind}=Astro.props;const base=import.meta.env.BASE_URL;
+interface Props {kind:"cases"|"capabilities"; standalone?:boolean}
+const {kind,standalone=false}=Astro.props;const base=import.meta.env.BASE_URL;
 let markup=kind==="cases"?"<section class=\"section cases-sec\" id=\"incidents\"><div class=\"wrap\"><div class=\"section-head\"><div><div class=\"eyebrow\">02 / Engineering investigations</div><h2>What broke. How it was fixed.</h2><p>Selected real lab investigations and deliberate fault exercises. See the symptom, reasoning, fix and evidence — not just the result.</p></div><a class=\"btn\" href=\"__BASE__incidents/\">All documented incidents ↗</a></div><div class=\"cards\" id=\"case-cards\"></div></div></section>":"<section class=\"section\" id=\"capabilities\"><div class=\"wrap\"><div class=\"section-head\"><div><div class=\"eyebrow\">03 / Explore the capabilities</div><h2>What we have built</h2><p>Explore the company services by purpose. Each capability connects to the same systems, implementations and supporting evidence. Planned additions stay within the capability they extend.</p></div></div><div class=\"cap-grid\" id=\"cap-cards\"></div></div></section>";
 markup=markup.replaceAll("__BASE__",base).replace(kind==="cases"?'<div class="cards" id="case-cards"></div>':'<div class="cap-grid" id="cap-cards"></div>',kind==="cases"?'<div class="cards" id="case-cards">'+caseHtml(base)+'</div>':'<div class="cap-grid" id="cap-cards">'+capHtml(base)+'</div>');
+if(standalone&&kind==="capabilities")markup=markup.replace('<h2>What we have built</h2>','<h1>What we have built</h1>');
 ---
 <Fragment set:html={markup}/>

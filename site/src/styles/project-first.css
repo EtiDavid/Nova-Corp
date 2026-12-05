@@ -385,3 +385,14 @@
 :root[data-theme="dark"] .nv .project-first .btn:not(.primary){background:#393939;color:#f4f4f4;border-color:#8d8d8d}
 :root[data-theme="dark"] .nv .project-first .routecard pre{background:#161616;color:#f4f4f4}
 :root[data-theme="dark"] .nv .project-first .case .result{background:#393939;color:#f4f4f4}
+
+/* Standalone routes retain the same map heading and accessible direct records. */
+.nv .project-first .section-head h1{font-size:clamp(26px,3vw,36px)}
+.nv .project-first .system-profile-links{padding-bottom:32px}
+.nv .project-first .system-profile-links ul{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:18px}
+.nv .project-first .system-profile-links a{text-decoration:underline;color:var(--blue)}
+.nv .project-first .routegrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.nv .project-first .routegrid>*{min-width:0}
+.nv .project-first .dep-bar p{min-width:0}
+.nv .project-first .map-panel{min-width:0;max-width:100%}
+@media(max-width:850px){.nv .project-first .routegrid{grid-template-columns:minmax(0,1fr)}}
