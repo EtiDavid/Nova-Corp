@@ -1,0 +1,672 @@
+{
+  "identity": [
+    {
+      "id": "employee-login",
+      "title": "Employee sign-in and file access",
+      "kind": "Logical service journey",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Locate identity services",
+          "text": "The workstation asks the internal DNS servers for domain-controller service records."
+        },
+        {
+          "node": "dc1",
+          "title": "Authenticate",
+          "text": "The KDC authenticates the user and supplies a ticket-granting ticket. The client obtains a service ticket for the file service."
+        },
+        {
+          "node": "files",
+          "title": "Authorize the request",
+          "text": "The server checks the authenticated identity against group-based share and NTFS permissions."
+        },
+        {
+          "node": "client",
+          "title": "Open the approved folder",
+          "text": "I verified departmental access and denial of unrelated resources.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "Illustration of the service dependencies; authentication exchanges and SMB are separate conversations."
+    },
+    {
+      "id": "directory-replication",
+      "title": "Two domain controllers, one directory",
+      "kind": "Replication and resilience",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Directory change",
+          "text": "A change to the domain directory is recorded on a writable controller."
+        },
+        {
+          "node": "dc2",
+          "title": "Replicate",
+          "text": "AD replication synchronizes directory naming contexts. SYSVOL policy files replicate separately."
+        },
+        {
+          "node": "client",
+          "title": "Discover another DC",
+          "text": "During the controlled DC01 outage, the client could discover DC02 through internal DNS."
+        },
+        {
+          "node": "dc1",
+          "title": "Recover and verify",
+          "text": "I checked replication after the first controller returned.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/dc01-outage/",
+      "scope": "DC redundancy is not physical-host redundancy."
+    },
+    {
+      "id": "employee-onboarding",
+      "title": "Create a new employee account",
+      "kind": "Administrative workflow",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Create a user",
+          "text": "I use a PowerShell toolkit to automate account creation. A failed password operation once left partial accounts."
+        },
+        {
+          "node": "dc1",
+          "title": "Organize and delegate",
+          "text": "An organizational unit (OU) organizes the account. Global department groups are nested into domain-local resource groups."
+        },
+        {
+          "node": "client",
+          "title": "Apply company settings",
+          "text": "Group Policy is evaluated according to user/computer scope; domain users get the applicable workstation and drive-mapping settings."
+        },
+        {
+          "node": "files",
+          "title": "Use the assigned resources",
+          "text": "The file server evaluates the actual permissions, not the OU name. I tested a clean five-user onboarding and rollback.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/bulk-users-partial-rollback/",
+      "scope": "The automated account-creation toolkit is implemented; end-to-end ticket-driven lifecycle is planned."
+    },
+    {
+      "id": "gpo",
+      "title": "Apply a company policy",
+      "kind": "Policy distribution",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Define settings",
+          "text": "I create and link a GPO to the relevant domain or OU. Directory permissions and filters decide applicability."
+        },
+        {
+          "node": "dc2",
+          "title": "Replicate policy",
+          "text": "AD holds GPO metadata; SYSVOL stores policy files."
+        },
+        {
+          "node": "client",
+          "title": "Process policy",
+          "text": "The client reads the applicable settings and processes them at startup, logon or refresh. I use gpresult to verify actual application.",
+          "state": "ok"
+        }
+      ],
+      "link": "services/group-policy/",
+      "scope": "Linking a GPO is not proof every device applied it."
+    },
+    {
+      "id": "tiering",
+      "title": "Separate administrator accounts and local passwords",
+      "kind": "Planned identity hardening",
+      "steps": [
+        {
+          "node": "laps",
+          "title": "Separate privileges",
+          "text": "I plan to implement separate daily and tiered admin identities with scoped logon rights.",
+          "state": "planned"
+        },
+        {
+          "node": "dc1",
+          "title": "Protect password retrieval",
+          "text": "Windows LAPS will manage unique local administrator passwords with delegated retrieval and rotation.",
+          "state": "planned"
+        },
+        {
+          "node": "client",
+          "title": "Verify least privilege",
+          "text": "Authorized retrieval, rotation and ordinary employee denial must be demonstrated before claiming completion.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "CR-017 preflight initiated; tiering/LAPS implementation not claimed."
+    }
+  ],
+  "network": [
+    {
+      "id": "remote-admin",
+      "title": "Administrator connects from outside the lab",
+      "kind": "Packet journey (illustrative)",
+      "steps": [
+        {
+          "node": "admin",
+          "title": "Resolve the VPN endpoint",
+          "text": "The administrator resolves the DNS-only VPN hostname to the current public IPv4 address."
+        },
+        {
+          "node": "router",
+          "title": "Forward the encrypted UDP traffic",
+          "text": "The upstream router forwards the configured administrator WireGuard UDP port to the private pfSense WAN. This is destination NAT, not direct forwarding of management ports."
+        },
+        {
+          "node": "fw",
+          "title": "Authenticate and filter",
+          "text": "WireGuard validates the peer key. The decrypted traffic enters the separate administrator VPN interface and the scoped firewall policy."
+        },
+        {
+          "node": "prox",
+          "title": "Reach management VLAN 10",
+          "text": "pfSense routes approved TCP 8006/22 to 10.10.10.2. The Proxmox host firewall checks the source/interface, and the service still requires account authentication.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "I verified an external administrator handshake and approved management connectivity. Direct public IPv4 management probes failed as intended."
+    },
+    {
+      "id": "remote-employee",
+      "title": "Remote employee opens a shared folder",
+      "kind": "Approved service path",
+      "steps": [
+        {
+          "node": "staff",
+          "title": "Connect over VPN_REMOTE",
+          "text": "The physical domain-joined laptop authenticates to the employee WireGuard tunnel, not the admin tunnel."
+        },
+        {
+          "node": "router",
+          "title": "Forward VPN transport",
+          "text": "The upstream router forwards employee VPN UDP to pfSense."
+        },
+        {
+          "node": "fw",
+          "title": "Permit business traffic",
+          "text": "The employee policy permits the approved business destinations; management services remain restricted."
+        },
+        {
+          "node": "dc1",
+          "title": "Resolve and authenticate",
+          "text": "The client locates AD/DNS and obtains authentication tickets."
+        },
+        {
+          "node": "files",
+          "title": "Enforce departmental access",
+          "text": "SMB and NTFS apply the employee's actual group membership.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "Logical journey: DNS, Kerberos and file access are separate flows, not a single packet passing through the DC."
+    },
+    {
+      "id": "employee-denied",
+      "title": "Employee attempts to reach Proxmox management",
+      "kind": "Denied path",
+      "steps": [
+        {
+          "node": "staff",
+          "title": "Attempt management access",
+          "text": "An ordinary employee VPN account does not have a business reason to manage the hypervisor."
+        },
+        {
+          "node": "fw",
+          "title": "Evaluate the ingress rule",
+          "text": "The employee and management policies are separated. I tested employee denial of management access.",
+          "state": "blocked"
+        },
+        {
+          "node": "prox",
+          "title": "Management stays protected",
+          "text": "A denied connection does not reach the protected web/API service; this is a policy outcome, not a machine outage.",
+          "state": "blocked"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "The tested paths were denied; this does not establish a comprehensive audit of every protocol or IPv6."
+    },
+    {
+      "id": "ddns",
+      "title": "Dynamic DNS keeps the VPN name usable",
+      "kind": "Control-plane update (not VPN packet path)",
+      "steps": [
+        {
+          "node": "fw",
+          "title": "Detect external address",
+          "text": "The pfSense DDNS client determines the public IPv4 address even though its WAN address is private."
+        },
+        {
+          "node": "ddns",
+          "title": "Update DNS-only record",
+          "text": "The scoped Cloudflare API update changes the A record when required. I verified a forced update and resolution."
+        },
+        {
+          "node": "admin",
+          "title": "Resolve the stable name",
+          "text": "The client can resolve the hostname before connecting directly through the router to pfSense.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "The VPN does not transit Cloudflare's HTTP proxy. A real ISP address change and live client re-resolution were not tested."
+    },
+    {
+      "id": "vlan",
+      "title": "Traffic crosses a virtual VLAN trunk",
+      "kind": "Layer 2 / Layer 3 distinction",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Send a frame",
+          "text": "An access-style virtual port associates the workstation with VLAN 40; the guest does not need to add the trunk tag."
+        },
+        {
+          "node": "fw",
+          "title": "Route between subnets",
+          "text": "vmbr1 carries VLAN tags to the pfSense internal NIC. An inter-VLAN request is routed and filtered by pfSense."
+        },
+        {
+          "node": "files",
+          "title": "Deliver to VLAN 20",
+          "text": "The destination guest receives traffic on its access-style port. Same-VLAN peers normally switch directly without pfSense.",
+          "state": "ok"
+        }
+      ],
+      "link": "services/vlan-segmentation/",
+      "scope": "Illustrates intended design; CR-008 demonstrated why inconsistent prefix lengths can defeat direct same-subnet behavior."
+    }
+  ],
+  "security": [
+    {
+      "id": "defense",
+      "title": "Layered administrator access",
+      "kind": "Defense in depth",
+      "steps": [
+        {
+          "node": "admin",
+          "title": "Authenticate a peer",
+          "text": "The separate WireGuard network restricts which cryptographic peers can establish the tunnel."
+        },
+        {
+          "node": "fw",
+          "title": "Authorize the network route",
+          "text": "The firewall permits approved management destinations from the administrator interface."
+        },
+        {
+          "node": "prox",
+          "title": "Enforce host policy",
+          "text": "The Proxmox firewall restricts management access even when traffic is local to the host."
+        },
+        {
+          "node": "prox",
+          "title": "Authenticate the account",
+          "text": "Network reachability is not administrative privilege. I still need an authorized management account.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "Scoped tests, not comprehensive certification; identity tiering remains a separate change."
+    },
+    {
+      "id": "script-acl",
+      "title": "Prevent tampering with privileged monitoring code",
+      "kind": "Privilege boundary",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Find inherited write permissions",
+          "text": "I found that ordinary authenticated users had Modify permissions on selected privileged paths."
+        },
+        {
+          "node": "localmon",
+          "title": "Contain and sign",
+          "text": "I restricted the automation directories to SYSTEM and Administrators and signed the PowerShell scripts."
+        },
+        {
+          "node": "dc1",
+          "title": "Validate privileged execution",
+          "text": "I verified signed scheduled execution and recorded the remaining drive-root ACL issue.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/acl/",
+      "scope": "Scoped remediation; no exploitation or whole-host hardening claim."
+    }
+  ],
+  "files": [
+    {
+      "id": "share",
+      "title": "Open a departmental folder",
+      "kind": "Logical access journey",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Find the file server",
+          "text": "The employee resolves the server name through internal DNS."
+        },
+        {
+          "node": "dc1",
+          "title": "Obtain identity ticket",
+          "text": "The KDC supplies the service ticket and group information."
+        },
+        {
+          "node": "files",
+          "title": "Evaluate permissions",
+          "text": "SMB share permissions and NTFS permissions both apply. Group membership must match the requested resource.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "The tested user could open IT resources and was denied unrelated department resources."
+    },
+    {
+      "id": "file-faults",
+      "title": "One symptom, two causes",
+      "kind": "Blind diagnostic exercise",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Observe failed share access",
+          "text": "The IT shared folder looked unavailable."
+        },
+        {
+          "node": "dc1",
+          "title": "Repair DNS",
+          "text": "I corrected the wrong replicated DNS record."
+        },
+        {
+          "node": "files",
+          "title": "Find a separate access denial",
+          "text": "I discovered the missing IT group membership, restored it, refreshed the session and verified the share.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/two-faults-one-symptom/",
+      "scope": "Two deliberately introduced faults; the cause was hidden during the exercise."
+    }
+  ],
+  "virtualization": [
+    {
+      "id": "host",
+      "title": "One host runs the lab",
+      "kind": "Hosting relationships, not packets",
+      "steps": [
+        {
+          "node": "prox",
+          "title": "Nested virtualization",
+          "text": "A physical Windows host runs VMware Workstation, which hosts Proxmox."
+        },
+        {
+          "node": "fw",
+          "title": "Virtual network gateway",
+          "text": "Proxmox hosts pfSense with a WAN bridge and VLAN-aware internal bridge."
+        },
+        {
+          "node": "dc1",
+          "title": "Guest systems",
+          "text": "DCs, the file server and domain workstation are guests of the same Proxmox host."
+        },
+        {
+          "node": "prox",
+          "title": "Independent console",
+          "text": "A failure of the physical host affects its guests. A VMware console provides an independent path when the virtual firewall is offline."
+        }
+      ],
+      "link": "systems/nova-prox01/",
+      "scope": "Logical DC redundancy does not imply host redundancy."
+    }
+  ],
+  "automation": [
+    {
+      "id": "partial",
+      "title": "Rollback a failed account creation",
+      "kind": "Administrative workflow",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Process account creation",
+          "text": "I automated account creation with PowerShell."
+        },
+        {
+          "node": "dc1",
+          "title": "Detect partial changes",
+          "text": "A failed password assignment left disabled partial accounts."
+        },
+        {
+          "node": "toolkit",
+          "title": "Clean up and retest",
+          "text": "I corrected the cleanup behavior and verified a clean five-user onboarding and rollback.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/bulk-users-partial-rollback/",
+      "scope": "Pester and CI checks are planned."
+    },
+    {
+      "id": "signed",
+      "title": "Sign and execute health scripts",
+      "kind": "Code trust",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Review and sign",
+          "text": "I signed the approved scripts using a lab code-signing certificate and distributed only its public certificate."
+        },
+        {
+          "node": "localmon",
+          "title": "Verify trust",
+          "text": "I pinned signer/hash, protected the script paths and used AllSigned scheduled tasks."
+        },
+        {
+          "node": "dc1",
+          "title": "Check actual output",
+          "text": "I verified task results, local Application events and CSV reports.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/acl/",
+      "scope": "Local trust foundation, not enterprise PKI."
+    }
+  ],
+  "monitoring": [
+    {
+      "id": "health",
+      "title": "Detect a stale backup",
+      "kind": "Local health workflow",
+      "steps": [
+        {
+          "node": "localmon",
+          "title": "Run periodic checks",
+          "text": "Signed Windows PowerShell tasks and a Linux systemd timer run on the relevant hosts."
+        },
+        {
+          "node": "dc1",
+          "title": "Report actual failure",
+          "text": "The DC backup monitor reported stale backup age and insufficient recovery versions.",
+          "state": "blocked"
+        },
+        {
+          "node": "localbackup",
+          "title": "Allow the backup to complete",
+          "text": "I confirmed a successful backup event and an additional System State-capable catalogue entry."
+        },
+        {
+          "node": "dc1",
+          "title": "Track remaining risk",
+          "text": "Freshness recovered; three versions remained below the target of seven.",
+          "state": "ok"
+        }
+      ],
+      "link": "changes/CR-016/",
+      "scope": "Local events and reports, not central alerting or offline detection."
+    }
+  ],
+  "recovery": [
+    {
+      "id": "console",
+      "title": "Recover when the firewall is unavailable",
+      "kind": "Controlled recovery",
+      "steps": [
+        {
+          "node": "fw",
+          "title": "Stop firewall",
+          "text": "I gracefully stopped the firewall VM in a controlled exercise.",
+          "state": "blocked"
+        },
+        {
+          "node": "admin",
+          "title": "Lose the normal route",
+          "text": "The administrative VPN path to Proxmox TCP 8006 failed as expected.",
+          "state": "blocked"
+        },
+        {
+          "node": "prox",
+          "title": "Use independent console",
+          "text": "I reached the nested hypervisor through the physical host's VMware console and restored the firewall."
+        },
+        {
+          "node": "fw",
+          "title": "Verify management and business access",
+          "text": "The approved admin path returned; employee file access and management denial were retested.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/console/",
+      "scope": "No exact RTO or full physical-host recovery claim."
+    },
+    {
+      "id": "copy",
+      "title": "Verify off-host configuration backup",
+      "kind": "Integrity check",
+      "steps": [
+        {
+          "node": "prox",
+          "title": "Create protected archive",
+          "text": "I archived the relevant network, firewall, VM and storage-health configuration."
+        },
+        {
+          "node": "external",
+          "title": "Copy outside the host",
+          "text": "I saved the archive and pfSense export on the independent recovery medium."
+        },
+        {
+          "node": "external",
+          "title": "Compare SHA-256",
+          "text": "The destination Proxmox archive hash matched the source.",
+          "state": "ok"
+        }
+      ],
+      "link": "changes/CR-016/",
+      "scope": "Integrity is not proof of a full restore."
+    }
+  ],
+  "operations": [
+    {
+      "id": "ticket",
+      "title": "Track a service request",
+      "kind": "Planned ticket-driven workflow",
+      "steps": [
+        {
+          "node": "jira",
+          "title": "Record a request",
+          "text": "I plan to use Jira Service Management for the service desk.",
+          "state": "planned"
+        },
+        {
+          "node": "toolkit",
+          "title": "Approve and execute",
+          "text": "An approved change uses the relevant runbook and automation.",
+          "state": "planned"
+        },
+        {
+          "node": "client",
+          "title": "Verify the result",
+          "text": "User acceptance and the change record close the request.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "Change records and runbooks already exist; service desk remains planned."
+    }
+  ],
+  "devops": [
+    {
+      "id": "application",
+      "title": "Finance reporting application",
+      "kind": "Planned service flow",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Request report",
+          "text": "The employee will access the planned reporting application over HTTPS.",
+          "state": "planned"
+        },
+        {
+          "node": "fw",
+          "title": "Route allowed application traffic",
+          "text": "The intended policy permits the application path, not direct database access.",
+          "state": "planned"
+        },
+        {
+          "node": "rpt",
+          "title": "Process the report",
+          "text": "The application uses a separate PostgreSQL database.",
+          "state": "planned"
+        },
+        {
+          "node": "db",
+          "title": "Restrict data access",
+          "text": "Host/database controls will restrict same-VLAN connections.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "No deployed application or acceptance claim."
+    }
+  ],
+  "cloud": [
+    {
+      "id": "hybrid",
+      "title": "Extend the company identity to cloud services",
+      "kind": "Planned integration",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Select staff accounts",
+          "text": "I plan to synchronize approved accounts only.",
+          "state": "planned"
+        },
+        {
+          "node": "sync",
+          "title": "Synchronize identity",
+          "text": "A supported member-server agent will provide the directory integration.",
+          "state": "planned"
+        },
+        {
+          "node": "entra",
+          "title": "Authenticate cloud users",
+          "text": "Microsoft Entra ID will provide cloud identity and MFA subject to licensing.",
+          "state": "planned"
+        },
+        {
+          "node": "m365",
+          "title": "Use cloud services",
+          "text": "Microsoft 365 and device management remain planned.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "No implemented synchronization or cloud workload claimed."
+    }
+  ]
+}

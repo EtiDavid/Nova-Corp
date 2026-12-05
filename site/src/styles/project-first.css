@@ -420,3 +420,34 @@
 
 /* On a gray planned card, a darker light-theme accent is needed for normal-text contrast. */
 .nv .project-first .cap-card.planned .cap-foot{color:var(--c-blue)}
+
+/* Shared instructional flow: reuse master node cards, with an explicit logical sequence. */
+.nv .project-first .capability-sections{position:sticky;top:64px;z-index:5;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--rule)}
+.nv .project-first .explain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.nv .project-first .explain-grid article{min-width:0;border-top:1px solid var(--rule);padding:10px 0}
+.nv .project-first .flow-detail{border:1px solid var(--rule);margin:14px 0;border-radius:4px;padding:12px}
+.nv .project-first .flow-detail summary{cursor:pointer;color:var(--ink);padding:5px}
+.nv .project-first .service-flow{margin:12px 0;padding:12px;background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+.nv .project-first .flow-kind{display:inline-block;font-size:12px;font-weight:600;color:var(--c-blue);margin-bottom:4px}
+.nv .project-first .flow-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.nv .project-first .flow-controls[hidden]{display:none}
+.nv .project-first .flow-controls button:disabled{opacity:.55;cursor:not-allowed}
+.nv .project-first .flow-controls [role=status]{font-size:12px;color:var(--muted)}
+.nv .project-first .flow-sequence{list-style:none;padding:0;margin:12px 0}
+.nv .project-first .flow-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:start;position:relative;padding:14px 8px;border-left:3px solid var(--rule);border-bottom:1px solid var(--rule)}
+.nv .project-first .flow-step:not(:last-child) .flow-node:after{content:"↓";display:block;color:var(--muted);font-weight:600;text-align:center;margin-top:8px}
+.nv .project-first .flow-number{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-bottom:5px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);font-size:12px;font-weight:600}
+.nv .project-first .flow-copy h4{margin:0 0 4px;font-size:15px;color:var(--ink)}
+.nv .project-first .flow-copy p{margin:4px 0;font-size:14px}
+.nv .project-first .flow-step.current{border-left-color:var(--accent);background:var(--tint-blue)}
+.nv .project-first .flow-step.current .flow-number{background:var(--accent);color:var(--accent-ink)}
+.nv .project-first .flow-step.blocked{border-left-color:var(--c-red)}
+.nv .project-first .flow-state{font-size:11px;font-weight:600;color:var(--c-green)}
+.nv .project-first .flow-state.blocked{color:var(--c-red)}
+.nv .project-first .flow-state.planned{color:var(--muted)}
+.nv .project-first .service-flow .node{min-width:0;color:#161616}
+.nv .project-first .service-flow .node.planned{color:#525252}
+.nv .project-first .focus-relationships{font-size:12px;line-height:1.55;padding-left:16px;margin:6px 0;color:#f4f4f4}
+.nv .project-first .focus-relationships small{color:#c6c6c6}
+@media(max-width:850px){.nv .project-first .explain-grid{grid-template-columns:1fr}.nv .project-first .capability-sections{position:static}}
+@media(max-width:560px){.nv .project-first .flow-step{grid-template-columns:1fr}.nv .project-first .service-flow{padding:9px}.nv .project-first .flow-detail{padding:6px}}

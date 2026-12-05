@@ -1,0 +1,32 @@
+---
+import NovaLayout from "../../layouts/NovaLayout.astro";
+import ServiceFlow from "../../components/project/ServiceFlow.astro";
+import flows from "../../data/capability-flows.json";
+import {focusHtml} from "../../lib/project-first.mjs";
+import "../../styles/project-first.css";
+const base=import.meta.env.BASE_URL;
+const title="Securing remote access to an enterprise network";
+const tests=[
+["Authorized administrator on an external network","WireGuard handshake and approved management TCP connections succeeded."],
+["Employee attempts management access","The tested Proxmox management path was denied; approved IT file access remained available."],
+["Unauthorized peer","No handshake; management connection failed."],
+["Direct public IPv4 management probes","Five direct TCP management probes failed as intended."],
+["DDNS update and hostname resolution","Forced API update and resolution succeeded; actual ISP change not tested."],
+["Firewall VM unavailable","The normal admin route failed; I restored it using the independent console."],
+["Off-host configuration backup","The destination Proxmox SHA-256 hash matched the source."]
+];
+---
+<NovaLayout title={title} description="CR-016: how I separated employee and administrative remote access, protected the management plane and validated recovery." current="capabilities">
+<div class="project-first"><section class="route"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"capabilities/network/"}>Networking &amp; connectivity</a> / CR-016</nav>
+<div class="eyebrow">Engineering implementation · CR-016 · Conditional closure</div><h1>{title}</h1>
+<p class="lead">Employees need company files and authentication. Administrators need infrastructure consoles. I designed a separate privileged path so remote business access does not automatically grant access to the systems that control the company network.</p>
+<div class="routecard"><h2>Before and after</h2><div class="explain-grid"><article><h3>Before</h3><p>I already had five configured VLANs, pfSense, employee WireGuard access and Active Directory. Administrative services were reachable on the legacy home-facing network. The existing policy needed stronger separation.</p></article><article><h3>After</h3><p>I deployed a separate administrator VPN, moved the approved Proxmox management path onto VLAN 10, added host filtering and verified approved external access and employee denial. The legacy home address/default gateway remains, protected in the tested scope.</p></article></div></div>
+<div class="routegrid"><div>
+<div class="routecard"><h2>Design decisions</h2><p>I retained the independent physical-host VMware console because the firewall is a guest of the Proxmox host it protects. If the firewall fails, I must be able to recover it without using it.</p><p>I use vmbr0 for the WAN connection, vmbr1 for the VLAN-aware virtual switch and vmbr1.10 for Proxmox management. pfSense routes between permitted networks. The hypervisor host firewall is a separate control for local management traffic.</p><p>I configured a specific return route for the administrator VPN instead of replacing the host's default gateway. I verified the management path before restricting legacy access.</p><p><a class="textlink" href={base+"infrastructure/?view=network"}>Inspect the network architecture →</a></p></div>
+<div class="routecard"><h2>Three access journeys</h2>{flows.network.filter(f=>["remote-admin","remote-employee","employee-denied","ddns"].includes(f.id)).map(f=><ServiceFlow flow={f}/>)}</div>
+<div class="routecard"><h2>How I validated the design</h2><table style="width:100%;border-collapse:collapse"><thead><tr><th scope="col">Test</th><th scope="col">Recorded outcome</th></tr></thead><tbody>{tests.map(([test,result])=><tr><td style="padding:8px;border-bottom:1px solid var(--rule);vertical-align:top">{test}</td><td style="padding:8px;border-bottom:1px solid var(--rule)">{result}</td></tr>)}</tbody></table><h3>Representative diagnostic checks</h3><p>I used route and bridge inspection on Proxmox, then actual service-port checks from the permitted and denied client contexts.</p><pre><code>{'ip -br addr\nip route\nbridge vlan show\npve-firewall status'}</code></pre><pre><code>{'Test-NetConnection 10.10.10.2 -Port 8006\nTest-NetConnection 10.10.10.2 -Port 22'}</code></pre><p>The same destination has different outcomes depending on the source, firewall policy and credentials. A successful TCP probe alone is not a successful administrative sign-in.</p></div>
+<div class="routecard"><h2>Recovery, monitoring and security</h2><p>I recovered a controlled firewall outage using a separate console path, created an off-host configuration baseline and verified its integrity. While deploying scheduled monitoring, I discovered unsafe inherited write permissions on privileged Windows scripts, contained the scoped directories and signed the approved scripts. I also deployed Windows and Proxmox health checks.</p><p><a class="textlink" href={base+"case-studies/console/"}>Independent console recovery</a> · <a class="textlink" href={base+"case-studies/acl/"}>Privileged script risk</a> · <a class="textlink" href={base+"capabilities/monitoring/"}>Monitoring and reliability</a></p></div>
+<div class="routecard"><h2>Scope and lessons</h2><p>CR-016 was conditionally closed. I deferred the isolated excessive-rule exercise to operational practice. Backup depth, retention, wider root ACL review and earlier peer-key verification remain open. I have not measured full host recovery, comprehensive IPv6 exposure, or real ISP address-change behavior. The physical host remains a single failure domain.</p><p><strong>Lesson:</strong> network reachability, cryptographic peer authentication, firewall policy and account authorization are different controls. Recovery access must remain independent of the systems being changed.</p><a class="textlink" href={base+"changes/CR-016/"}>CR-016 implementation record and evidence →</a></div>
+</div><aside><Fragment set:html={focusHtml(["staff","admin","router","ddns","fw","prox","dc1","files","external","localmon"],base)}/></aside></div>
+</div></section></div></NovaLayout>

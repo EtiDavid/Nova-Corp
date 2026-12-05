@@ -1,0 +1,100 @@
+{
+  "identity": {
+    "title": "One identity for the whole company",
+    "intro": "Without a domain, every computer would need a separate user account and local rules. I built Active Directory to organize identities centrally, apply company policy and authorize access to departmental resources.",
+    "sections": [
+      [
+        "The directory and its organizational structure",
+        "I created the nova.corp domain and two writable domain controllers. OUs organize department users, administrative objects, servers and workstations. OUs determine management and policy scope; they do not automatically grant folder access.",
+        "learn/active-directory/"
+      ],
+      [
+        "Groups and permission assignment",
+        "I use AGDLP: accounts belong to global groups (for example IT_Users), which belong to domain-local resource groups such as DL_FS_IT_Modify, which receive permissions. This keeps individual users out of folder ACLs and makes changes repeatable.",
+        "groups/it-users/"
+      ],
+      [
+        "DNS, Kerberos and LDAP",
+        "DNS locates a controller and its services. Kerberos authenticates identities with tickets; LDAP provides directory queries. SYSVOL and NETLOGON make policy and logon material available. These services work together, but each has a different purpose.",
+        "learn/kerberos/"
+      ],
+      [
+        "Group Policy",
+        "I implemented centrally managed user/computer settings, including drive mapping and workstation restrictions. A GPO link alone is not proof of effective policy; I use gpresult and actual allowed/denied actions.",
+        "services/group-policy/"
+      ],
+      [
+        "Replication and resilience",
+        "DC01 and DC02 replicate the directory. I deliberately stopped DC01 and verified client continuity through DC02, then checked recovery and replication. Both controllers share one physical host, so this is not physical redundancy.",
+        "incidents/dc01-outage/"
+      ],
+      [
+        "Employee lifecycle and privileged access",
+        "I implemented account-creation automation and group-based permissions. Ticket-driven onboarding/offboarding, administrative tiers and Windows LAPS are planned or in progress according to the roadmap. I do not count them as delivered before validation.",
+        "roadmap/"
+      ]
+    ]
+  },
+  "network": {
+    "title": "One connected network, different trust boundaries",
+    "intro": "I built a segmented virtual network so employees, servers and administrators can communicate only through the appropriate paths. The most significant security change was CR-016: separate remote administration from ordinary employee traffic.",
+    "sections": [
+      [
+        "Physical host and virtual switching",
+        "Windows runs VMware Workstation; Proxmox is nested within it. vmbr0 connects the pfSense WAN NIC to the upstream home network. vmbr1 is an isolated VLAN-aware bridge, with a trunk to pfSense and access-style ports for guest VMs. The Proxmox vmbr1.10 subinterface provides the management IP; it is not another router.",
+        "systems/nova-prox01/"
+      ],
+      [
+        "VLANs and subnets",
+        "Five configured VLANs separate MGMT (10), INFRA (20), APP (30), CLIENT (40) and DMZ (50). A VLAN separates Layer 2 broadcast traffic; a subnet defines Layer 3 addressing and routes. The employee and administrator VPN networks are tunnels, not extra VLANs.",
+        "services/vlan-segmentation/"
+      ],
+      [
+        "Routing and firewall decisions",
+        "pfSense routes and filters inter-subnet traffic. Same-subnet guests may communicate directly through the bridge without passing through pfSense. CR-008 taught me to inspect prefix lengths and return routes before assuming a firewall or service is broken.",
+        "incidents/fileserver-subnet/"
+      ],
+      [
+        "Remote employees versus administrators",
+        "I use two separate WireGuard networks. VPN_REMOTE is for approved employee services; VPN_ADMIN is for approved infrastructure management. WireGuard peer identity and firewall reachability do not grant AD or local administrator privileges.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Internet access, NAT and DDNS",
+        "The upstream router forwards only the required WireGuard UDP transport to the pfSense private WAN. A DNS-only Cloudflare record gives the VPN client a stable name; pfSense updates the current public IPv4 address. The VPN traffic is not proxied through Cloudflare.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Management path and host firewall",
+        "I moved approved Proxmox management to VLAN 10, with a specific return route for the administrator VPN and host filtering. The legacy home address/default gateway was retained. I validated scoped access and denial, not universal network security.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Troubleshooting by observing traffic",
+        "In CR-004 I spent about a day investigating one-way SMB/RPC failure and recovered by rollback, without proving root cause. In CR-008 a similar symptom returned; route tables and captures proved a /32 versus /24 mismatch. I document both cases as separate investigations.",
+        "incidents/dc02-cannot-reach-dc01/"
+      ]
+    ]
+  },
+  "security": {
+    "title": "Access is more than network connectivity",
+    "intro": "I use separate network, host and account controls to protect the services that manage the lab. The goal is to permit business work without turning an employee connection into an administrative connection.",
+    "sections": [
+      [
+        "Separate management and employee networks",
+        "I implemented a dedicated administrator VPN and scoped management-plane filtering in CR-016. The approved remote access path is distinct from employee access.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Privilege and code trust",
+        "I identified inherited write permissions on privileged automation paths, restricted the scoped directories, signed scripts and validated SYSTEM execution. The broader drive-root ACL finding remains open.",
+        "case-studies/acl/"
+      ],
+      [
+        "Identity and endpoint hardening",
+        "I am building tiered identities, managed local administrator passwords and endpoint controls in later roadmap work. I distinguish the existing network boundary from those planned controls.",
+        "capabilities/identity/"
+      ]
+    ]
+  }
+}

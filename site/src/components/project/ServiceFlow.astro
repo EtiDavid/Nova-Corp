@@ -1,0 +1,28 @@
+---
+import {nodeHtml} from "../../lib/project-first.mjs";
+import "../../styles/project-first.css";
+interface Step {node:string; title:string; text:string; state?:string}
+interface Props {flow:{id:string;title:string;kind:string;steps:Step[];link?:string;scope:string}}
+const {flow}=Astro.props;
+const base=import.meta.env.BASE_URL;
+---
+<figure class="service-flow" data-service-flow aria-label={flow.title}>
+  <figcaption><span class="flow-kind">{flow.kind}</span><h3>{flow.title}</h3><p>{flow.scope}</p></figcaption>
+  <div class="flow-controls" data-flow-controls hidden role="group" aria-label="Illustration controls">
+    <button class="btn" type="button" data-flow-action="back">← Previous</button>
+    <button class="btn primary" type="button" data-flow-action="next">Next step →</button>
+    <button class="btn" type="button" data-flow-action="play">Play</button>
+    <button class="btn" type="button" data-flow-action="reset">Reset</button>
+    <span role="status" aria-live="polite" data-flow-position></span>
+  </div>
+  <ol class="flow-sequence">
+    {flow.steps.map((step,i)=><li class={"flow-step "+(step.state||"")} data-flow-step={i}>
+      <div class="flow-node"><span class="flow-number">{i+1}</span><Fragment set:html={nodeHtml(step.node,base)}/></div>
+      <div class="flow-copy"><h4>{step.title}</h4>{step.state&&<span class={"flow-state "+step.state}>{step.state==="blocked"?"Blocked / failed":step.state==="planned"?"Planned":"Verified scope"}</span>}<p>{step.text}</p></div>
+    </li>)}
+  </ol>
+  {flow.link&&<p><a class="textlink" href={base+flow.link}>Explore the related engineering record →</a></p>}
+</figure>
+<script>
+  import "../../scripts/service-flow.js";
+</script>
