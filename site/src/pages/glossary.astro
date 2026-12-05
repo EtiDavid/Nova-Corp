@@ -3,6 +3,7 @@ import NovaLayout from "../layouts/NovaLayout.astro";
 import { loadNova } from "../lib/nova";
 const nova = await loadNova();
 const base = import.meta.env.BASE_URL;
+const newTerms:Record<string,string>={ddns:"network/#ddns",authenticode:"security/#toolkit","management-plane":"security/#admin",laps:"identity/#laps",systemd:"monitoring/#localmon"};
 const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b.term));
 ---
 <NovaLayout title="Glossary" description="Terms used on this site, explained through the Nova Corp lab." current="glossary">
@@ -14,7 +15,7 @@ const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b
     <dl class="gloss">
       {terms.map((g: any) => (
         <div id={g.id} data-glossary-entry data-search={[g.term,...(g.aliases??[]),g.short,g.inNova].join(" ").toLowerCase()}><dt>{g.term}</dt><dd>{g.short}</dd><dd><b>In Nova Corp:</b> {g.inNova}</dd>
-          <dd class="tiny"><a href={base + "learn/" + g.id + "/"}>Full explanation with sources →</a></dd>
+          <dd class="tiny"><a href={newTerms[g.id]?base+"capabilities/"+newTerms[g.id]:base+"learn/"+g.id+"/"}>{newTerms[g.id]?"Explore this capability":"Full explanation with sources"} →</a></dd>
           {g.seeAlso.length > 0 && <dd class="tiny">See also: {g.seeAlso.map((x: string, n: number) => { const sys = nova.stationById(x), svc = nova.services.find((v: any) => v.id === x), t = nova.glossary.find((y: any) => y.id === x);
             const href = sys ? base + "systems/" + x + "/" : svc ? base + "services/" + x + "/" : "#" + x; const label = sys?.name ?? svc?.name ?? t?.term ?? x; return <>{n ? ", " : ""}<a href={href}>{label}</a></>; })}</dd>}
         </div>))}
