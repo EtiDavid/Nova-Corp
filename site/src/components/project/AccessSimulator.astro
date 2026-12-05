@@ -1,0 +1,33 @@
+---
+import {simulatorModel as model} from "../../data/simulator-model";
+import {defaultState,evaluate,sources,targets,services} from "../../lib/access-simulator.mjs";
+import {renderResult} from "../../lib/simulator-view.mjs";
+import "../../styles/simulator.css";
+interface Props{mode:"identity"|"network"}
+const {mode}=Astro.props;const base=import.meta.env.BASE_URL;
+const state=defaultState(mode);
+const output=renderResult(mode,model,state,evaluate(mode,model,state),base);
+---
+<section class="access-simulator" data-access-simulator data-cap-focus data-mode={mode} data-base={base} aria-label={mode==="identity"?"Employee access simulator":"Network access simulator"}>
+<div class="sim-intro"><div class="eyebrow">Explore the infrastructure</div><h2>{mode==="identity"?"How employee access works":"Follow a connection through the network"}</h2><p>{mode==="identity"?"Choose a recorded lab employee and location. Explore identity, network access and departmental permissions.":"Choose a source, destination and service. See the transport, routing and security decision."} This educational model uses documented configurations and tests; it never connects to the live lab.</p></div>
+<div class="sim-controls" data-sim-controls>
+{mode==="identity"?<>
+<label>Employee<select data-sim-control="employee">{model.people.map(p=><option value={p.slug} selected={p.slug===state.employee}>{p.name}</option>)}</select></label>
+<label>Location<select data-sim-control="source"><option value="office" selected>Office · NOVA-CLIENT</option><option value="staff">Remote · NOVA-LAP01</option></select></label>
+<label>Action<select data-sim-control="action"><option value="folder" selected>Open a departmental folder</option><option value="signin">Find and authenticate to AD</option><option value="management">Reach Proxmox management</option></select></label>
+<label>Folder<select data-sim-control="folder">{model.shares.map(s=><option value={s.id} selected={s.id===state.folder}>{s.name}</option>)}</select></label>
+</>:<>
+<label>Source<select data-sim-control="source">{Object.entries(sources).map(([id,s])=><option value={id} selected={id===state.source}>{s.label}</option>)}</select></label>
+<label>Destination<select data-sim-control="target">{Object.entries(targets).map(([id,t])=><option value={id} selected={id===state.target}>{t.label}</option>)}</select></label>
+<label>Service<select data-sim-control="service">{targets.files.services.map(id=><option value={id} selected={id===state.service}>{services[id as keyof typeof services].label} · {services[id as keyof typeof services].port}</option>)}</select></label>
+</>}
+<label>WireGuard connection<select data-sim-control="vpn" disabled={mode==="identity"}><option value="on" selected>Connected</option><option value="off">Disconnected</option></select><small data-sim-vpn-note>{mode==="identity"?"Not required in the office":"Registered peer assumed"}</small></label>
+<label>DC01 availability<select data-sim-control="dc1"><option value="on" selected>Available</option><option value="off">Offline (scenario)</option></select></label>
+</div>
+<div class="sim-toolbar"><button type="button" class="btn primary" data-sim-action="test">{mode==="identity"?"Run access scenario":"Test connection"}</button><button type="button" class="btn" data-sim-action="back">← Previous</button><button type="button" class="btn" data-sim-action="next">Next step →</button><button type="button" class="btn" data-sim-action="play" aria-pressed="false">Play</button><button type="button" class="btn" data-sim-action="reset">Reset</button><span data-sim-live role="status" aria-live="polite"></span></div>
+<div data-sim-result><Fragment set:html={output}/></div>
+<p class="sim-source-note">Directory/group/permission snapshot: {model.snapshot}. Network validation: {model.networkEvidence}. Configured access is not a full effective-access audit or a fresh test. Actual public IP and operational DNS name are withheld. <a href={base+"directory/"}>Directory records</a> · <a href={base+"files/permissions/technical/"}>Permission records</a> · <a href={base+"changes/CR-016/"}>Network evidence</a>.</p>
+<script type="application/json" data-sim-model set:html={JSON.stringify(model).replace(/</g,"\\u003c")}/>
+<noscript><p>The default documented scenario is shown above. JavaScript is needed to change the selection; the technical records remain accessible.</p></noscript>
+</section>
+<script>import "../../scripts/access-simulator.js";</script>

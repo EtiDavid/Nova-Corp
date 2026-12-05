@@ -3,7 +3,7 @@ import NovaLayout from "../../layouts/NovaLayout.astro";
 import {D,nodeHtml,badge,focusHtml,caseHref} from "../../lib/project-first.mjs";
 import {loadNova} from "../../lib/nova";
 import ServiceFlow from "../../components/project/ServiceFlow.astro";
-import FocusedCapabilityMap from "../../components/project/FocusedCapabilityMap.astro";
+import AccessSimulator from "../../components/project/AccessSimulator.astro";
 import prototypes from "../../data/capability-prototypes.json";
 import allFlows from "../../data/capability-flows.json";
 import explanations from "../../data/capability-explanations.json";
@@ -26,7 +26,7 @@ const related=D.cases.filter(c=>c.nodes.some(n=>ids.includes(n)));
 {simple&&<p class="cap-current">{simple.status}</p>}
 {cap.status==="planned"&&<p class="scope-note">This capability is part of my planned design; I have not deployed or validated it yet.</p>}
 <nav class="crumb capability-sections" aria-label="Page sections"><a href="#how">How it works</a><a href="#components">Components</a><a href="#technical">Technical evidence</a><a href="#related">Investigations</a></nav>
-{simple?<FocusedCapabilityMap map={simple.map}/>:<>{deep&&<div class="routecard capability-overview"><h2>{deep.title}</h2><p>{deep.intro}</p><div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details →</a></article>)}</div></div>}</>}
+{simple?<AccessSimulator mode={id==="identity"?"identity":"network"}/>:<>{deep&&<div class="routecard capability-overview"><h2>{deep.title}</h2><p>{deep.intro}</p><div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details →</a></article>)}</div></div>}</>}
 <div class={simple?"cap-simple-content":"routegrid"}><div>
 <div class="routecard" id="how"><h2>How everything connects</h2>
 {simple?<div class="cap-topics">{simple.topics.map(topic=><article class="cap-topic"><h3>{topic.title}</h3><p>{topic.copy}</p>{topic.flows.map(flowId=>{const f=flows.find(f=>f.id===flowId);return f&&<details class="flow-detail"><summary>See how it works: {f.title}</summary><ServiceFlow flow={f}/></details>})}</article>)}</div>:<>{flows.map((f,i)=><details class="flow-detail" open={i===0}><summary><strong>{f.title}</strong></summary><ServiceFlow flow={f}/></details>)}</>}
