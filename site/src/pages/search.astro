@@ -1,5 +1,6 @@
 ---
 import NovaLayout from "../layouts/NovaLayout.astro";
+import { journalTitle } from "../lib/journal-title.mjs";
 import "../styles/project-first.css";
 import { systems } from "../data/model";
 import { areas } from "../data/areas";
@@ -19,7 +20,7 @@ const index=[
 ...incidents.map((doc:CollectionEntry<"incidents">)=>({name:doc.data.title,kind:"Investigation",description:doc.data.summary+" · "+doc.data.outcome,url:base+"incidents/"+doc.id+"/"})),
 ...techTerms.map(term=>({name:term.word,kind:"Technical explanation with full original source",description:term.brief,url:base+"learn/"+term.slug+"/"})),
 ...originalDocs.map((doc: CollectionEntry<"reference">)=>({name:doc.data.title,kind:"Original engineering Markdown",description:doc.data.sourcePath,url:base+"reference/"+doc.id+"/"})),
-...pdfDocs.map((doc: CollectionEntry<"pdfJournals">)=>({name:doc.data.title,kind:"Original full PDF journal",description:doc.data.pageCount+" pages, including original screenshots and native text · "+doc.data.originalName,url:base+"journals/"+doc.id+"/"})),
+...pdfDocs.map((doc: CollectionEntry<"pdfJournals">)=>({name:journalTitle(doc.data).title,kind:"Original full PDF journal",description:doc.data.pageCount+" pages, including original screenshots and native text · "+doc.data.originalName,url:base+"journals/"+doc.id+"/"})),
 ...areas.map(item=>({name:item.name,kind:"Company area",description:item.description,url:base+"map/"})),
 ...systems.map(item=>({name:item.name,kind:item.category,description:item.summary,url:base+"systems/"+item.slug+"/"})),
 ...shares.map(item=>({name:item.name+" department share",kind:"Shared folder",description:item.purpose,url:base+"files/shares/"+item.id+"/"})),

@@ -22,12 +22,12 @@ const original=(path:string)=>docs+path.split("/").map(encodeURIComponent).join(
 <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / Engineering evidence</nav>
 <h1>Engineering evidence</h1>
 <p class="lead">Start with a recorded test or open the original system documentation. Each record links to the source behind the result.</p>
-<p><a href={base+"reference/"}>Browse Markdown records</a> · <a href={base+"journals/"}>Browse PDF journals</a></p>
+<p><a href={base+"reference/"}>Browse Markdown records</a> · <a href={base+"journals/"}>Browse engineering journals</a></p>
  <h2 style="margin-bottom:22px">Investigations and full journals</h2>
  <div class="card-list">{records.map(r=><article class="system-card">
    <small>PUBLIC LAB SOURCE / {r.kind==="PDF"?"PDF JOURNAL":"FULL MARKDOWN JOURNAL"}</small>
    <h3>{r.name}</h3><p>{r.why}</p>
-   <p><a href={internalArticle(r.source,base)}>Read the source record</a></p>
+   <p><a href={internalArticle(r.source,base)}>Read the evidence record</a></p>
    <p><a href={r.kind==="PDF"?base+"journals/"+r.journal.split("/").at(-1)?.replace(/\.pdf$/i,"")+"/":internalArticle(r.journal,base)}>Open the {r.kind==="PDF"?"PDF journal reader":"Markdown journal"}</a></p>
    <p><a href={original(r.journal)} target="_blank" rel="noopener noreferrer">View original {r.kind} on GitHub</a></p>
  </article>)}</div>

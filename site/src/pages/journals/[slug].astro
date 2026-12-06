@@ -3,7 +3,7 @@ import NovaLayout from "../../layouts/NovaLayout.astro";
 import "../../styles/project-first.css";
 import "../../styles/reference-library.css";
 import {getCollection,render,type CollectionEntry} from "astro:content";
-import {D} from "../../lib/project-first.mjs";
+import { journalTitle } from "../../lib/journal-title.mjs";
 export async function getStaticPaths(){
   return (await getCollection("pdfJournals")).map((entry:CollectionEntry<"pdfJournals">)=>({params:{slug:entry.id},props:{entry}}));
 }
@@ -12,34 +12,34 @@ const {entry}=Astro.props;
 const {Content}=await render(entry);
 const base=import.meta.env.BASE_URL;
 const pdf=base+"pdf-journals/"+entry.data.originalName;
-const cr=entry.data.originalName.match(/(?:^|[_-])cr[-_ ]?(\d{3})/i)?.[1];
-const change=cr&&D.road.find(c=>c.id==="CR-"+cr&&["closed","conditional"].includes(c.status));
+const { title, change } = journalTitle(entry.data);
 const stage16=entry.data.originalName==="Journal-CR-016.pdf";
 const illustrated=base+"journal-archive/cr-016/Journal-CR-016.html";
 const step=entry.data.pageCount>45?8:5;
 const jumps=Array.from({length:Math.ceil(entry.data.pageCount/step)},(_,i)=>1+i*step);
 ---
-<NovaLayout title={entry.data.title} description={"Original PDF and searchable transcript of "+entry.data.title} current="changes">
+<NovaLayout title={title} description={"Original PDF and searchable transcript of "+title}>
 <div class="project-first"><section class="route"><div class="wrap">
   <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"journals/"}>Engineering journals</a></nav>
-  <h1>{entry.data.title}</h1>
+  <h1>{title}</h1>
   <p class="lead">{entry.data.pageCount} original pages. Use the PDF for the original layout and screenshots, or search and read the text below.</p>
   <nav class="pdf-source-actions" aria-label="Journal formats">
     {stage16&&<a href="#illustrated-journal">Read the illustrated journal</a>}
     <a class="btn" href={pdf} download>Download the original PDF</a>
     <a href="#page-transcription">Read the searchable text</a>
-    {change&&<a href={base+"changes/"+change.id+"/"}>Back to {change.id} change summary</a>}
+    {change&&["closed","conditional"].includes(change.status)&&<a href={base+"changes/"+change.id+"/"}>Back to {change.id} change summary</a>}
   </nav>
   {stage16&&<section class="routecard" aria-labelledby="journal-evidence"><h2 id="journal-evidence">Jump to evidence</h2><ul>
     <li><a href={pdf+"#page=24"}>Console recovery diagram and exercise, PDF page 24</a></li>
     <li><a href={pdf+"#page=26"}>Remote access outage and recovery, PDF page 26</a></li>
     <li><a href={pdf+"#page=46"}>Separate backup copy verification, PDF page 46</a></li>
   </ul><details id="illustrated-journal" data-journal-illustrated><summary>Read the illustrated archive here</summary>
+    <p>The illustrated archive preserves the original diagrams and section links. Use the change summary for the short version.</p>
     <p><a href={illustrated} target="_blank" rel="noopener noreferrer">Open the original illustrated archive in a new tab</a></p>
     <iframe data-journal-archive={illustrated} title="Illustrated CR-016 engineering journal" class="journal-archive-frame"></iframe>
   </details></section>}
   <section class="routecard"><h2>Original PDF</h2>
-   <object data={pdf+"#toolbar=1"} type="application/pdf" class="pdf-document-viewer" aria-label={"Original PDF: "+entry.data.title}>
+   <object data={pdf+"#toolbar=1"} type="application/pdf" class="pdf-document-viewer" aria-label={"Original PDF: "+title}>
     <p><a href={pdf} target="_blank" rel="noopener noreferrer">Open the original PDF</a></p>
    </object>
   </section>

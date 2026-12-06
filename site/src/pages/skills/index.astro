@@ -22,9 +22,9 @@ for (const s of skills) {
         <article class="icard" id={s.id}>
           <h2 style="font-size:1.15rem">{s.name}</h2>
           <dl>
-            <dt>What I built</dt><dd>{s.built}</dd>
-            <dt>What I tested</dt><dd>{s.tested}</dd>
-            <dt>What this does not prove</dt><dd>{s.notProven}</dd>
+            <dt>Lab implementation</dt><dd>{s.built}</dd>
+            <dt>Recorded checks</dt><dd>{s.tested}</dd>
+            <dt>Test scope</dt><dd>{s.notProven}</dd>
           </dl>
           <p class="tiny">Changes: {s.changes.map((c, n) => <>{n ? ", " : ""}<a href={base + "changes/" + c + "/"}>{c}</a></>)}</p>
           <ul class="plainlist">{s.cases.map((i) => { const x: any = nova.incidents.find((n: any) => n.slug === i); return <li><span class={"type " + x.type} style="margin-right:8px">{typeLabel[x.type]}</span><a href={base + "incidents/" + i + "/"}>{x.shortTitle ?? x.title}</a></li>; })}</ul>

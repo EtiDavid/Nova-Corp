@@ -9,15 +9,14 @@ const nav = [
   { label: "Capabilities", href: "capabilities/", key: "capabilities" },
   { label: "Incidents", href: "incidents/", key: "incidents" },
   { label: "Roadmap", href: "roadmap/", key: "changes" },
-  { label: "Documentation", href: "journals/", key: "documentation" },
+  { label: "About me", href: "about/", key: "about" },
   { label: "Glossary", href: "glossary/", key: "glossary" },
   { label: "Search", href: "search/", key: "search" }
 ];
 const routeRoot = path.split("/")[1];
 const activeByRoute:Record<string,string> = {
   incidents:"incidents", "case-studies":"incidents",
-  changes:"changes", roadmap:"changes",
-  journals:"documentation", reference:"documentation", sources:"documentation",
+  changes:"changes", roadmap:"changes", about:"about",
   glossary:"glossary", learn:"glossary", search:"search",
   capabilities:"capabilities", skills:"capabilities", services:"capabilities",
   infrastructure:"map", map:"map", systems:"map", network:"map", directory:"map",

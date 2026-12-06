@@ -112,10 +112,34 @@ try {
   const sizes=await desktop.evaluate(()=>({inner:innerWidth,width:document.documentElement.scrollWidth}));
   assert(sizes.width<=sizes.inner+3,"engineering library overflow "+JSON.stringify(sizes));
  });
+ await step("About me and the journal list are reachable from desktop and mobile navigation",async()=>{
+  for(const width of [1440,320]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   await page.goto(host+"/",{waitUntil:"domcontentloaded"});
+   if(width===320)await page.locator(".nv-menu summary").click();
+   await page.locator("header").getByRole("link",{name:"About me",exact:true}).click();
+   await page.waitForURL(host+"/about/");
+   assert(await page.getByRole("heading",{name:"David Eti",exact:true}).isVisible());
+   assert(await page.getByRole("link",{name:"Download CV",exact:true}).last().isVisible());
+   await page.locator("footer").getByRole("link",{name:"Engineering journals"}).click();
+   await page.waitForURL(host+"/journals/");
+   assert(await page.getByRole("heading",{name:"Engineering journals",exact:true}).isVisible());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));
+   await page.close();
+  }
+ });
  await step("All 15 original PDF journals: full pages, native text, exact visual file and source links",async()=>{
   await desktop.goto(host+"/journals/",{waitUntil:"domcontentloaded"});
-  assert.equal(await desktop.locator(".pdf-journal-card").count(),15);
-  assert.match(await desktop.locator(".page-head .lead").innerText(),/595 original pages/);
+  assert.equal(await desktop.locator("[data-journal-text]").count(),15);
+  assert.match(await desktop.locator(".journal-index .lead").innerText(),/595 original pages/);
+  const journalSearch=desktop.locator("#journal-search");
+  await journalSearch.waitFor();
+  await journalSearch.fill("CR 013");
+  assert.equal(await desktop.locator("[data-journal-text]:visible").count(),1);
+  await journalSearch.fill("no matching journal");
+  assert(await desktop.locator("[data-journal-empty]").isVisible());
+  await journalSearch.fill("Active Directory");
+  assert(await desktop.getByRole("link",{name:"Deploy Active Directory and enterprise DNS",exact:true}).isVisible());
   await desktop.goto(host+"/journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence/",{waitUntil:"domcontentloaded"});
   assert.equal(await desktop.locator("details.native-pdf-page").count(),46);
   const exact=desktop.locator(".pdf-document-viewer");
@@ -273,6 +297,11 @@ try {
   const response=await desktop.goto(host+"/404.html",{waitUntil:"domcontentloaded"});
   assert.equal(response?.status(),200);
   assert.match((await desktop.locator("h1").innerText()),/Page not found/i);
+  await desktop.locator("#missing-page-search").fill("CR-013");
+  await desktop.locator("form[role=search]").getByRole("button",{name:"Search"}).click();
+  await desktop.waitForURL(host+"/search/?q=CR-013");
+  await desktop.waitForFunction(()=>document.querySelector("#atlas-search")?.value==="CR-013");
+  assert.equal(await desktop.locator("#atlas-search").inputValue(),"CR-013");
  });
  assert.equal(errors.length,0,"Client-side JavaScript page errors: "+errors.join("; "));
  console.log("All release smoke tests PASS. This is an automated preview check, not human accessibility or production HTTPS sign-off.");

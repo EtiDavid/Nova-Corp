@@ -20,7 +20,7 @@ try {
   await step("Project-first home, shared architecture and capability navigation", async () => {
     await d.goto(host + "/", {waitUntil:"networkidle"});
     assert.match(await d.locator("h1").innerText(), /An enterprise IT lab,\s*built from scratch/);
-    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Home","Infrastructure","Capabilities","Incidents","Roadmap","Documentation","Glossary","Search"]);
+    assert.deepEqual(await d.locator(".nv-nav a:not(.nv-btn)").allInnerTexts(), ["Home","Infrastructure","Capabilities","Incidents","Roadmap","About me","Glossary","Search"]);
     assert.equal(await d.locator(".project-first > section").count(),4);
     assert.equal(await d.locator("#diagram [data-node]").count(),32);
     assert.equal(await d.locator("#case-cards .case").count(),6);
