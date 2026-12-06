@@ -39,7 +39,7 @@ const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id
   </div></section>
 <DetailGuide />
   <div class="wrap prose-narrow" style="padding-bottom:40px">
-    <details><summary>Implementation details</summary><p>{v.inNova}</p></details>
+    <details><summary>In Nova Corp · Implementation details</summary><p>{v.inNova}</p></details>
     {concept&&<p><a href={base+"learn/"+concept+"/"}>Read the concept guide</a>{id==="smb-ntfs"&&<> · <a href={base+"learn/ntfs/"}>Learn NTFS folder permissions</a></>}</p>}
     <details data-service-walkthrough><summary>Open the interactive walkthrough</summary>
     {id === "dns" && <DnsClient />}
