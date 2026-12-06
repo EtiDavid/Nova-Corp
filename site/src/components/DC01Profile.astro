@@ -69,9 +69,32 @@ const journals = [
 ];
 ---
 <div class="nv"><article class="project-first dc-profile"><section class="route"><div class="wrap">
+  <div class="dc-layout">
+  <div class="dc-main">
   <h1>{name}</h1>
   <p class="lead">{secondary ? "Nova Corp’s second directory server keeps a copy of the company’s accounts and helps employees sign in when DC01 is unavailable." : "Nova Corp’s first directory server keeps company accounts in one place and helps employees sign in and find services."} Both servers can answer requests and accept account changes.</p>
   <p><a href={base+"systems/"+partner.toLowerCase()+"/"}>Meet {partner}</a> · <a href={base+"capabilities/identity/"}>How employee access works</a> · <a href={base+"map/?focus="+name.toLowerCase()}>Show on the map</a></p>
+
+  <section class="dc-section" aria-labelledby="dc-ad">
+    <h2 id="dc-ad">What Active Directory does</h2>
+    <p><a href={base+"learn/active-directory/"}>Active Directory</a> is the lab’s shared directory of user accounts, computers and groups. When Moyo signs in to NOVA-CLIENT, Windows contacts an available domain controller to check her company account. Both DC01 and DC02 run Active Directory for the same domain, <code>nova.corp</code>.</p>
+    <figure class="dc-lab">
+      <figcaption><h3>Where DC01 and DC02 fit in the home lab</h3></figcaption>
+      <div class="dc-lab-host">
+        <p><a href={base+"systems/nova-prox01/"}>NOVA-PROX01</a> · Proxmox host</p>
+        <div class="dc-lab-node"><a href={base+"systems/nova-client/"}>NOVA-CLIENT</a><span>Employee workstation · Client network</span></div>
+        <div class="dc-lab-route"><span aria-hidden="true">↓</span> Sign-in request can reach either server through pfSense</div>
+        <div class="dc-lab-domain">
+          <p>Infrastructure network · <code>nova.corp</code></p>
+          <div class="dc-lab-pair">
+            <div class="dc-lab-node">{secondary ? <a href={base+"systems/nova-dc01/"}>NOVA-DC01</a> : <strong>NOVA-DC01</strong>}<span>Active Directory and DNS</span></div>
+            <div class="dc-lab-node">{secondary ? <strong>NOVA-DC02</strong> : <a href={base+"systems/nova-dc02/"}>NOVA-DC02</a>}<span>Active Directory and DNS</span></div>
+          </div>
+        </div>
+      </div>
+      <p>The workstation and both servers are virtual machines on the same Proxmox host. Each server can handle sign-ins if the other goes offline.</p>
+    </figure>
+  </section>
 
   <section class="dc-section" aria-label="Directory replication">
     <CapabilityExample example={replication} planned={false} />
@@ -94,16 +117,18 @@ const journals = [
     </details>
   </section>
 
-  <section class="dc-section" aria-labelledby="dc-technical">
+  </div>
+  <aside class="dc-sidebar" aria-labelledby="dc-technical">
     <h2 id="dc-technical">Technical Profile</h2>
     <dl class="dc-facts">
-      {specFacts.filter(([label])=>["Hostname","Operating system","IP address","Network"].includes(label)).map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}
+      {specFacts.map(([label,value])=><div><dt>{label}</dt><dd>{label === "Hypervisor" ? <a href={base+"systems/nova-prox01/"}>{value}</a> : value}</dd></div>)}
     </dl>
+  </aside>
+  <div class="dc-main">
+  <section class="dc-section" aria-labelledby="dc-checks">
+    <h2 id="dc-checks">Technical checks</h2>
     <details>
-      <summary>Server configuration and technical checks</summary>
-      <dl class="dc-facts">
-        {specFacts.filter(([label])=>!["Hostname","Operating system","IP address","Network"].includes(label)).map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>
+      <summary>Server configuration checks</summary>
       {checks.map(([label,command,expected])=><div class="dc-check"><h3>{label}</h3><pre><code>{command}</code></pre><p>{expected}</p></div>)}
       <p>{secondary ? "The published inventory has no recorded Proxmox archive for DC02." : "DC01 has a daily System State backup at 23:00. A complete System State restoration remains untested."} The saved DC policy sets LDAP signing to None. Effective signing needs a separate check.</p>
     </details>
@@ -130,10 +155,13 @@ const journals = [
       <li><a href={base+"incidents/dns-client-outage/"}>Workstation DNS investigation</a></li>
     </ul>
   </section>
+  </div>
+
+  </div>
 </div></section></article></div>
 
 <style>
-.dc-profile .wrap { width: min(100% - 40px, 930px); margin-inline: auto; padding: 48px 0 64px; }
+.dc-profile .wrap { width: min(100% - 40px, 1200px); margin-inline: auto; padding: 48px 0 64px; }
 .dc-profile h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin-block: 0 12px; }
 .dc-profile .lead { max-width: 73ch; font-size: 1.12rem; margin-bottom: 20px; }
 .dc-profile :global(.cap-example) { margin: 0 0 18px; padding: clamp(16px, 3vw, 24px); background: #262626; color: #f4f4f4; border: 1px solid #525252; border-radius: 4px; }
@@ -160,9 +188,33 @@ const journals = [
 .dc-section details { margin-block: 12px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
 .dc-section summary { cursor: pointer; font-weight: 600; }
 .dc-section details > :last-child { margin-bottom: 0; }
-.dc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr)); gap: 12px; }
-.dc-facts div { min-width: 0; padding: 10px 12px; border-inline-start: 2px solid var(--accent); background: var(--surface); }
-.dc-facts dt { font-weight: 600; }
+.dc-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 27vw, 330px); gap: 32px; align-items: start; }
+.dc-main { min-width: 0; }
+.dc-sidebar { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 88px; max-height: calc(100dvh - 112px); overflow: auto; padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
+.dc-sidebar h2 { font-size: 1.25rem; }
+.dc-facts { margin: 12px 0 0; }
+.dc-facts div { padding: 12px 0; border-block-end: 1px solid var(--rule); }
+.dc-facts div:last-child { border: 0; }
+.dc-facts dt { font-weight: 600; font-size: .88rem; color: var(--c-blue); }
+.dc-lab { margin: 16px 0 0; padding: 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+.dc-lab figcaption h3 { font-size: 1.15rem; }
+.dc-lab-host, .dc-lab-domain { border: 1px solid var(--rule); padding: 12px; border-radius: 4px; }
+.dc-lab-host { margin-block: 12px; }
+.dc-lab-domain { background: var(--soft); }
+.dc-lab-host p, .dc-lab-domain p { margin: 0 0 8px; }
+.dc-lab-node { display: grid; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; overflow-wrap: anywhere; }
+.dc-lab-node span { font-size: .88rem; color: var(--muted); }
+.dc-lab-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dc-lab-route { padding: 8px; font-size: .9rem; }
+.dc-lab-route span { color: var(--accent); font-weight: 700; }
+.dc-lab > p { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .dc-layout { grid-template-columns: minmax(0, 1fr); }
+  .dc-sidebar { grid-column: auto; grid-row: auto; position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 400px) {
+  .dc-lab-pair { grid-template-columns: 1fr; }
+}
 .dc-facts dd { margin: 0; overflow-wrap: anywhere; }
 .dc-check { margin-block: 16px; }
 .dc-check pre { overflow: auto; }

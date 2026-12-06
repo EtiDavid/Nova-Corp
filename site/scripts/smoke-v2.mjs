@@ -320,6 +320,12 @@ try {
         assert.match(await panel.getByRole("link", { name: /Original journal/ }).getAttribute("href"), source);
       }
       assert(await view.getByRole("heading", { name: "Technical Profile" }).isVisible());
+      assert(await view.getByRole("heading", { name: "What Active Directory does", exact: true }).isVisible());
+      assert(await view.getByRole("heading", { name: "Where DC01 and DC02 fit in the home lab" }).isVisible());
+      const content = await view.locator(".dc-main").first().boundingBox();
+      const sidebar = await view.locator(".dc-sidebar").boundingBox();
+      assert(view === phone ? sidebar.y >= content.y + content.height : sidebar.x >= content.x + content.width);
+
       assert(await view.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await phone.goto(host + "/systems/nova-dc02/#fsmo-roles");
