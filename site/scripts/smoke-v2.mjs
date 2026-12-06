@@ -166,7 +166,7 @@ try {
       await view.waitForURL(/\/files\/permissions\/technical\/$/);
       assert(await guide.isVisible());
       await view.goto(host+"/systems/nova-dc02/");
-      await guide.getByRole("link",{name:"Recorded DC01 outage test"}).click();
+      await view.getByRole("link",{name:"Recorded DC01 outage test"}).click();
       await view.waitForURL(/\/incidents\/dc01-outage\/$/);
       await view.goto(host+"/services/nested-virtualization/");
       assert.equal(await guide.locator("li").count(),4);
@@ -296,11 +296,35 @@ try {
     await d.goto(host + "/tour/", { waitUntil: "domcontentloaded" }); await d.waitForURL(url => url.pathname === "/");
     await d.goto(host + "/areas/control-room/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/map\//);
   });
-  await step("System page still renders and shows generated cross-links", async () => {
-    await d.goto(host + "/systems/nova-dc01/", { waitUntil: "networkidle" });
-    const t = await d.locator(".sys-links").innerText();
-    assert(/on the map/i.test(t)); assert(/built in/i.test(t)); assert(/what broke here/i.test(t));
-    assert(/the one limit/i.test(await d.locator("main").innerText()));
+  await step("Domain controller profiles explain replication and outage with original evidence", async () => {
+    const phone = await page({ viewport: { width: 320, height: 800 }, colorScheme: "dark", reducedMotion: "reduce" });
+    for (const [view, name] of [[d, "NOVA-DC01"], [phone, "NOVA-DC02"]]) {
+      await view.goto(host + "/systems/" + name.toLowerCase() + "/", { waitUntil: "networkidle" });
+      assert.deepEqual(await view.locator("main h1").allTextContents(), [name]);
+      assert.equal(await view.locator(".architecture-context, .detail-guide, #xf-dc").count(), 0);
+      assert.deepEqual(await view.locator(".cap-example h2").allTextContents(), [
+        "How both servers stay up to date", "What happened when DC01 went offline"
+      ]);
+      for (const [summary, image, source] of [
+        ["See the recorded replication recovery", "replication-restored.png", /#page=60$/],
+        ["See what Moyo could still open", "dc02-sysvol-available.jpg", /#page=28$/]
+      ]) {
+        const control = view.getByText(summary, { exact: true });
+        await control.focus();
+        await view.keyboard.press("Enter");
+        const panel = control.locator("..");
+        const proof = panel.locator('img[src$="' + image + '"]');
+        await proof.scrollIntoViewIfNeeded();
+        await proof.evaluate(img => img.decode());
+        assert(await proof.isVisible());
+        assert.match(await panel.getByRole("link", { name: /Original journal/ }).getAttribute("href"), source);
+      }
+      assert(await view.getByRole("heading", { name: "Technical Profile" }).isVisible());
+      assert(await view.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await phone.goto(host + "/systems/nova-dc02/#fsmo-roles");
+    assert(await phone.locator("#fsmo-roles summary").isVisible());
+    await phone.close();
   });
   await step("Reduced motion retains readable architecture", async () => {
     const r = await page({ reducedMotion: "reduce" });

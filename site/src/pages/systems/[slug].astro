@@ -18,6 +18,7 @@ export function getStaticPaths() {
 }
 interface Props { system: Entity }
 const { system } = Astro.props;
+const isDomainController = ["nova-dc01", "nova-dc02"].includes(system.id);
 const base = import.meta.env.BASE_URL;
 const area = getArea(system.area);
 const connected = connectedTo(system.id);
@@ -29,9 +30,10 @@ const asOf=yy&&mm&&dd?`${dd} ${months[mm-1]} ${yy}`:String(system.asOf);
 const statusText = system.status === "observed-running" ? `Running at last check: ${asOf}` : `Configuration as of ${asOf}`;
 ---
 <BaseLayout title={system.name} description={system.summary} breadcrumbs={[{label:"Map",href:"map/"},{label:area?.name||"Systems",href:"map/"},{label:system.name}]}>
+  {isDomainController ? <DC01Profile secondary={system.id==="nova-dc02"}/> : <>
   <SystemTop id={system.id} asOf={asOf} />
   <DetailGuide />
-  {system.id==="nova-files01" ? <Files01Pilot/> : ["nova-dc01","nova-dc02"].includes(system.id) ? <DC01Profile secondary={system.id==="nova-dc02"}/> : system.id==="nova-client" ? <ClientProfile/> : ["nova-fw01","nova-prox01"].includes(system.id) ? <InfrastructureProfile firewall={system.id==="nova-fw01"}/> : <section class="section compact"><div class="container grid-main deep-system-profile">
+  {system.id==="nova-files01" ? <Files01Pilot/> : system.id==="nova-client" ? <ClientProfile/> : ["nova-fw01","nova-prox01"].includes(system.id) ? <InfrastructureProfile firewall={system.id==="nova-fw01"}/> : <section class="section compact"><div class="container grid-main deep-system-profile">
     <div>
       <section class="content-section">
         <h2>Key facts</h2>
@@ -79,4 +81,5 @@ const statusText = system.status === "observed-running" ? `Running at last check
       <div class="sidebox"><h3>Next steps</h3><a href={base+"map/"}>Explore {area?.name} →</a><p style="margin-top:14px"><a href={base+"sources/"}>Browse engineering evidence →</a></p></div>
     </aside>
   </div></section>}
+  </>}
 </BaseLayout>

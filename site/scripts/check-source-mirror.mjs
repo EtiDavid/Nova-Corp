@@ -28,7 +28,7 @@ const expectedPages={
   "six DHCP scopes","Original engineering records","Technical Profile","Technical checks","/reference/explore/systems/NOVA-FW01/"
  ],
  "systems/nova-prox01/index.html":["Technical Profile","Technical checks","86.73%","52.88%","/reference/explore/systems/NOVA-PROX01/"],
- "systems/nova-dc01/index.html":["Related tests and incidents","Domain Controller","directory","Technical Profile"],
+ "systems/nova-dc01/index.html":["Engineering journals and investigations","replication-restored.png","directory","Technical Profile"],
  "systems/nova-files01/index.html":["Technical profile","Backup","shared"],
  "policies/domain-password/index.html":["Complete original Group Policy explanation","Password"],
  "network/zones/client/index.html":["Complete network-zone documentation","CLIENT"],
