@@ -1,6 +1,7 @@
 ---
 import CapabilityExample from "./project/CapabilityExample.astro";
 import Files01DocumentImages from "./Files01DocumentImages.astro";
+import { nodeHtml } from "../lib/project-first.mjs";
 import { linksForSystem } from "../data/policies";
 
 interface Props { secondary?: boolean }
@@ -80,19 +81,25 @@ const journals = [
     <p><a href={base+"learn/active-directory/"}>Active Directory</a> is the lab’s shared directory of user accounts, computers and groups. When Moyo signs in to NOVA-CLIENT, Windows contacts an available domain controller to check her company account. Both DC01 and DC02 run Active Directory for the same domain, <code>nova.corp</code>.</p>
     <figure class="dc-lab">
       <figcaption><h3>Where DC01 and DC02 fit in the home lab</h3></figcaption>
-      <div class="dc-lab-host">
-        <p><a href={base+"systems/nova-prox01/"}>NOVA-PROX01</a> · Proxmox host</p>
-        <div class="dc-lab-node"><a href={base+"systems/nova-client/"}>NOVA-CLIENT</a><span>Employee workstation · Client network</span></div>
-        <div class="dc-lab-route"><span aria-hidden="true">↓</span> Sign-in request can reach either server through pfSense</div>
-        <div class="dc-lab-domain">
-          <p>Infrastructure network · <code>nova.corp</code></p>
-          <div class="dc-lab-pair">
-            <div class="dc-lab-node">{secondary ? <a href={base+"systems/nova-dc01/"}>NOVA-DC01</a> : <strong>NOVA-DC01</strong>}<span>Active Directory and DNS</span></div>
-            <div class="dc-lab-node">{secondary ? <strong>NOVA-DC02</strong> : <a href={base+"systems/nova-dc02/"}>NOVA-DC02</a>}<span>Active Directory and DNS</span></div>
+      <div class="dc-map">
+        <p class="dc-map-host"><span aria-hidden="true">▣</span> Single physical Windows host · <a href={base+"systems/nova-prox01/"}>NOVA-PROX01</a></p>
+        <div class="dc-map-zone dc-map-client">
+          <div class="dc-map-zone-label"><span>VLAN 40</span><span>CLIENT</span></div>
+          <Fragment set:html={nodeHtml("client",base)} />
+        </div>
+        <div class="dc-map-line" aria-hidden="true"></div>
+        <div class="dc-map-firewall"><Fragment set:html={nodeHtml("fw",base)} /></div>
+        <div class="dc-map-line" aria-hidden="true"></div>
+        <div class="dc-map-zone dc-map-infra">
+          <div class="dc-map-zone-label"><span>VLAN 20</span><span>INFRA</span></div>
+          <div class="dc-map-branch" aria-hidden="true"></div>
+          <div class="dc-map-controllers">
+            <Fragment set:html={nodeHtml("dc1",base)} />
+            <Fragment set:html={nodeHtml("dc2",base)} />
           </div>
         </div>
       </div>
-      <p>The workstation and both servers are virtual machines on the same Proxmox host. Each server can handle sign-ins if the other goes offline.</p>
+      <p>The workstation reaches either controller through pfSense. Both controllers run on the same host, so a host outage takes both offline.</p>
     </figure>
   </section>
 
@@ -198,22 +205,37 @@ const journals = [
 .dc-facts dt { font-weight: 600; font-size: .88rem; color: var(--c-blue); }
 .dc-lab { margin: 16px 0 0; padding: 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
 .dc-lab figcaption h3 { font-size: 1.15rem; }
-.dc-lab-host, .dc-lab-domain { border: 1px solid var(--rule); padding: 12px; border-radius: 4px; }
-.dc-lab-host { margin-block: 12px; }
-.dc-lab-domain { background: var(--soft); }
-.dc-lab-host p, .dc-lab-domain p { margin: 0 0 8px; }
-.dc-lab-node { display: grid; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; overflow-wrap: anywhere; }
-.dc-lab-node span { font-size: .88rem; color: var(--muted); }
-.dc-lab-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.dc-lab-route { padding: 8px; font-size: .9rem; }
-.dc-lab-route span { color: var(--accent); font-weight: 700; }
+.dc-map { margin-block: 12px; padding: 14px; border: 1px solid #658698; border-radius: 4px; background: #262626; }
+.dc-map .dc-map-host { margin: 0 0 12px; color: #deebf2; font-size: .85rem; font-weight: 600; }
+.dc-map-host a { color: #a6c8ff; }
+.dc-map-zone { margin-inline: auto; padding: 8px; border: 1px solid #525252; border-radius: 4px; background: #303030; }
+.dc-map-client { width: min(100%, 260px); border-top: 2px solid #ffb784; }
+.dc-map-infra { max-width: 520px; border-top: 2px solid #78a9ff; }
+.dc-map-zone-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: .7rem; font-weight: 600; color: #9fc9ff; }
+.dc-map-client .dc-map-zone-label { color: #f8d7a2; }
+.dc-map-firewall { width: min(100%, 248px); margin-inline: auto; }
+.dc-map-line { width: 2px; height: 16px; margin-inline: auto; background: #78a9ff; }
+.dc-map-branch { position: relative; height: 12px; width: 50%; margin-inline: auto; border: 2px solid #78a9ff; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.dc-map-branch::before { content: ""; position: absolute; width: 2px; height: 30px; background: #78a9ff; left: calc(50% - 1px); bottom: 100%; }
+.dc-map-controllers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dc-map :global(.node) { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 59px; padding: 8px; border: 1px solid #dae7eb; border-radius: 4px; background: #fff; color: #161616; text-decoration: none; }
+.dc-map :global(.node:hover) { border-color: #0f62fe; }
+.dc-map :global(.icon) { width: 28px; height: 28px; flex: none; padding: 3px; border-radius: 4px; background: #eef3f6; }
+.dc-map :global(.icon svg) { width: 100%; height: 100%; display: block; }
+.dc-map :global(.text) { min-width: 0; }
+.dc-map :global(.label), .dc-map :global(.sub) { display: block; overflow-wrap: anywhere; }
+.dc-map :global(.label) { font-weight: 600; font-size: .85rem; line-height: 1.25; }
+.dc-map :global(.sub) { margin-top: 3px; color: #525252; font-size: .72rem; line-height: 1.35; }
+.dc-map :global(.status), .dc-map :global(.net) { display: none; }
 .dc-lab > p { margin-bottom: 0; }
 @media (max-width: 900px) {
   .dc-layout { grid-template-columns: minmax(0, 1fr); }
   .dc-sidebar { grid-column: auto; grid-row: auto; position: static; max-height: none; overflow: visible; }
 }
-@media (max-width: 400px) {
-  .dc-lab-pair { grid-template-columns: 1fr; }
+@media (max-width: 460px) {
+  .dc-map-branch::before { display: none; }
+  .dc-map-controllers { grid-template-columns: 1fr; border-inline-start: 2px solid #78a9ff; padding-inline-start: 10px; }
+  .dc-map-branch { width: 2px; margin-inline: 0; border: 0; border-radius: 0; background: #78a9ff; }
 }
 .dc-facts dd { margin: 0; overflow-wrap: anywhere; }
 .dc-check { margin-block: 16px; }
