@@ -153,6 +153,31 @@ try {
     assert.match(await d.locator("main").innerText(),/CR-016 tested this route for Proxmox/);
     assert.match(await d.locator("main").innerText(),/22 November 2026 Phase 2 snapshot/);
   });
+  await step("Firewall catalogue, interface profiles and Moyo’s two folder results", async () => {
+    const narrow = await page({viewport:{width:320,height:780},reducedMotion:"reduce"});
+    for(const view of [d,narrow]){
+      await view.goto(host+"/network/");
+      await view.getByRole("link",{name:"Read firewall rules by interface"}).click();
+      const links = view.locator('nav[aria-label="Firewall rule interfaces"] a');
+      assert.equal(await links.count(),9);
+      const ids = await view.locator("[data-saved-rule]").evaluateAll(items=>items.map(i=>i.dataset.savedRule));
+      assert.equal(new Set(ids).size,17);
+      assert.equal(await view.locator("#client [data-saved-rule]").count(),3);
+      assert.equal(await view.locator("#vpn_remote [data-saved-rule]").count(),6);
+      await links.getByText("VPN_ADMIN",{exact:true}).click();
+      assert.match(await view.locator("#vpn_admin").innerText(),/8006/);
+      for(const path of ["/network/rules/","/systems/nova-fw01/","/services/pfsense-firewall/","/people/moyo/"]){
+        await view.goto(host+path);
+        if(path.includes("fw01")||path.includes("pfsense")){
+          await view.locator("details").filter({has:view.locator("[data-saved-rule]")}).first().locator("summary").first().click();
+          assert.equal(await view.locator("[data-saved-rule]:visible").count(),17);
+        }
+        if(path.includes("moyo")) assert.equal(await view.locator(".system-path").count(),1);
+        assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+" overflows");
+      }
+    }
+    await narrow.context().close();
+  });
   await step("System and service guides connect identity, file recovery and network evidence", async () => {
     const phone=await page({viewport:{width:390,height:844},colorScheme:"dark",reducedMotion:"reduce"});
     for(const view of [d,phone]){

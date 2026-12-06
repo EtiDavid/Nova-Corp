@@ -18,7 +18,7 @@ const scenarios: any[] = [
 ---
 <Explainer id="xf-two-stage" start={start} title="Two firewalls between the internet and the lab" intro="Why a VPN connection has to be allowed twice."
   scenarios={scenarios} alt="Animated diagram: traffic from a remote laptop must pass the upstream firewall and then pfSense before reaching the lab."
-  note="Illustrates the design documented in CR-007. The test from an outside network is deferred to CR-016." evidence={[{label:"Change CR-007", href:"/changes/CR-007/"}]}>
+  note="CR-007 documented the two checks. A later employee test reached the lab over a phone hotspot." evidence={[{label:"Change CR-007", href:"/changes/CR-007/"},{label:"Hotspot test",href:"/changes/CR-A/"}]}>
   <Icons />
   <rect class="band" x="10" y="20" width="780" height="400" rx="12"/>
   <g data-id="lap" data-hide><use href="#ic-laptop" x="40" y="170" width="100" height="72"/></g><text data-id="l-lap" data-hide class="small" x="90" y="266">Remote laptop</text>

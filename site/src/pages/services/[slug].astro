@@ -1,4 +1,6 @@
 ---
+import FirewallPolicy from "../../components/project/FirewallPolicy.astro";
+import SystemPath from "../../components/project/SystemPath.astro";
 import DetailGuide from "../../components/project/DetailGuide.astro";
 import NovaLayout from "../../layouts/NovaLayout.astro";
 import DnsClient from "../../components/nova/xf/DnsClient.astro";
@@ -32,14 +34,22 @@ const concept=concepts[id];
 const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id === d));
 ---
 <NovaLayout title={v.name} description={v.summary.length < 70 ? `${v.summary} How it works in the Nova Corp lab, and where it broke.` : v.summary} current="map">
-  <section class="incident-head"><div class="wrap prose-narrow">
+  <section class:list={["incident-head",{"service-network":id==="pfsense-firewall"}]}><div class="wrap prose-narrow">
     <p class="tiny"><a href={base + "map/?line=" + v.line}>← {line.name} line on the map</a></p>
     <h1 style="margin-top:10px">{v.name}</h1>
-    <p class="lead">{v.summary}</p>
+    <p class="lead">{id==="pfsense-firewall"?"pfSense is the software on NOVA-FW01 that connects the lab’s networks. It checks each new connection against a list of rules.":v.summary}</p>
   </div></section>
-<DetailGuide />
+{id==="pfsense-firewall" ? <section class="wrap prose-narrow">
+    <h2>Why files open but firewall settings stay locked</h2>
+    <p>The office PC sends requests for other networks to its gateway, NOVA-FW01. The firewall checks where each request came from, where it is going and which service it needs.</p>
+    <SystemPath title="Opening a shared document" nodes={["client","fw","files"]} labels={["VLAN 40 · asks for a file","TCP 445 · allowed to VLAN 20"]} caption="The file server then checks the employee’s permissions. Two people can reach the same server and see different folders." />
+    <p>What if the same PC asks for the firewall’s settings page? The request matches a block on ports 80 and 443 before it reaches the wider allow rule. An administrator uses a separate VPN to manage the firewall.</p>
+    <details><summary>Read all saved rules and later changes by interface</summary><FirewallPolicy /></details>
+  </section> : <DetailGuide />}
   <div class="wrap prose-narrow" style="padding-bottom:40px">
-    <details><summary>In Nova Corp · Implementation details</summary><p>{v.inNova}</p></details>
+    {id!=="pfsense-firewall"&&<details><summary>In Nova Corp · Implementation details</summary><p>{v.inNova}</p></details>}
+    {id==="vlan-segmentation"&&<p><a href={base+"network/"}>See the five VLANs and their roles</a> · <a href={base+"network/rules/#client"}>Follow the office workstation rules</a></p>}
+    {id==="pfsense-firewall" && <nav aria-label="Firewall route and rule references"><p><a href={base+"systems/nova-fw01/"}>NOVA-FW01 firewall profile</a> · <a href={base+"network/"}>Network overview</a> · <a href={base+"network/rules/"}>What each interface allows and blocks</a></p></nav>}
     {concept&&<p><a href={base+"learn/"+concept+"/"}>Read the concept guide</a>{id==="smb-ntfs"&&<> · <a href={base+"learn/ntfs/"}>Learn NTFS folder permissions</a></>}</p>}
     <details data-service-walkthrough><summary>Open the interactive walkthrough</summary>
     {id === "dns" && <DnsClient />}
@@ -64,3 +74,5 @@ const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id
     <p style="margin-top:6px">{v.builtBy.map((c: string, n: number) => <>{n ? ", " : ""}<a href={base + "changes/" + c + "/"}>{c}</a></>)}</p>
   </div>
 </NovaLayout>
+
+<style>.service-network h1{font-size:clamp(2rem,4.5vw,4rem);line-height:1.12}.service-network .lead{margin-top:1rem}.service-network{padding-bottom:2rem}</style>

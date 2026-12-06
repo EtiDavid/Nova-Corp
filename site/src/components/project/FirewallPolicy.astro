@@ -1,0 +1,55 @@
+---
+import { zones, rulesForZone, networkEvidence } from "../../data/network";
+import { ruleExamples, policySnapshot, laterPolicyDate, administratorZone, laterDecisions, firewallJournal } from "../../data/firewall-policy";
+interface Props { scope?: string }
+const { scope } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const interfaces = [...zones, administratorZone].filter(zone => !scope || zone.slug === scope);
+---
+{!scope && <nav class="interfaces" aria-label="Firewall rule interfaces">
+  {interfaces.map(zone => <a href={"#"+zone.slug}>{zone.name}</a>)}
+</nav>}
+{interfaces.map(zone => {
+  const saved = rulesForZone(zone.slug);
+  const later = laterDecisions.filter(entry => entry.interfaces.includes(zone.slug));
+  return <section class="interface" id={scope ? "interface-policy" : zone.slug}>
+    <h2>{scope ? "Firewall decisions on "+zone.name : zone.name}</h2>
+    {!scope && <p>{zone.purpose}{" "}<a href={base+"network/zones/"+zone.slug+"/"}>Open {zone.name} profile</a></p>}
+    {saved.length>0&&<>
+      <h3>{policySnapshot} · in rule order</h3>
+      <ol class="decisions">
+        {saved.map(rule=><li data-saved-rule={rule.id}>
+          <div class="decision-head"><span class={"rule-action "+(rule.action==="BLOCK"?"block":"pass")}>{rule.action==="BLOCK"?"Block":"Allow"}</span><a href={base+"network/rules/"+rule.id+"/"}>{ruleExamples[rule.id][0]}</a></div>
+          <p>{ruleExamples[rule.id][1]}</p>
+          <dl><div><dt>From</dt><dd>{rule.source}</dd></div><div><dt>To</dt><dd>{rule.destination}</dd></div><div><dt>Matches</dt><dd>{rule.family} · {rule.protocol==="Any"?"Any protocol":rule.protocol} · {rule.ports==="Any"?"Any port":rule.ports}</dd></div></dl>
+        </li>)}
+      </ol>
+    </>}
+    {later.length>0&&<>
+      <h3>CR-016 · {laterPolicyDate}</h3>
+      <ul class="decisions later">
+        {later.map(entry=><li>
+          <div class="decision-head"><span class={"rule-action "+(entry.action==="Block"?"block":entry.action==="Test"?"test":"pass")}>{entry.action}</span><strong>{entry.connection}</strong></div>
+          <p>{entry.explanation} <a href={base+firewallJournal+"#chapter-"+entry.chapter}>Source · journal section {entry.chapter}</a></p>
+        </li>)}
+      </ul>
+    </>}
+    {zone.slug==="wan" && <details><summary>See the WAN rules in pfSense</summary><figure><a href={base+"journal-archive/cr-016/assets/01-wan-rules.png"}><img loading="lazy" style="width:100%;height:auto" src={base+"journal-archive/cr-016/assets/01-wan-rules.png"} alt="Saved pfSense WAN rules for the employee and administrator WireGuard ports" /></a><figcaption>The two VPNs use different UDP ports. Open the screenshot to inspect the WAN entries.</figcaption></figure></details>}
+  </section>;
+})}
+{!scope && <p><a href={networkEvidence.rules}>Original saved rules</a> · <a href={base+"network/aliases/"}>Saved hosts, networks and port lists</a> · <a href={base+"changes/CR-016/#access"}>Later access change and tests</a></p>}
+<style>
+.interfaces { display:flex; flex-wrap:wrap; gap:8px; margin-block:20px; }
+.interfaces a { padding:6px 10px; border:1px solid var(--rule); border-radius:4px; background:var(--surface); }
+.interface { max-width:60rem; margin-block:32px; scroll-margin-top:100px; }
+.interface h3 { margin-top:18px; font-size:1.04rem; }
+.decisions { padding-left:1.5rem; }
+.decisions.later { list-style:none; padding-left:0; }
+.decisions li { margin-block:8px; padding:12px; border:1px solid var(--rule); background:var(--surface); border-radius:4px; overflow-wrap:anywhere; }
+.decision-head { display:flex; align-items:baseline; gap:10px; }
+.decision-head span { flex:none; }
+.decisions dl { display:flex; flex-wrap:wrap; gap:10px 24px; margin:8px 0 0; font-size:.88rem; }
+.decisions dt { font-weight:600; }
+.decisions dd { margin:0; color:var(--muted); }
+.decisions p { margin:8px 0 0; }
+</style>

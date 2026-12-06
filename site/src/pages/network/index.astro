@@ -1,32 +1,41 @@
 ---
-import DetailGuide from "../../components/project/DetailGuide.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import VlanTags from "../../components/nova/xf/VlanTags.astro";
-import { managementNetwork, zones, rules, aliases, networkEvidence } from "../../data/network";
-const base=import.meta.env.BASE_URL;
-const segments=zones.filter(z=>z.kind==="VLAN");
+import SystemPath from "../../components/project/SystemPath.astro";
+import { zones } from "../../data/network";
+import { administratorZone } from "../../data/firewall-policy";
+const base = import.meta.env.BASE_URL;
+const groups = [
+  { title: "Five internal VLANs", networks: zones.filter(zone => zone.kind === "VLAN") },
+  { title: "Upstream and legacy networks", networks: zones.filter(zone => zone.slug === "wan" || zone.slug === "lan") },
+  { title: "Remote access", networks: [...zones.filter(zone => zone.slug === "vpn_remote"), administratorZone] },
+];
 ---
-<BaseLayout title="Network" description="Follow Nova Corp's five VLANs, WireGuard tunnel, ordered firewall rules and protected company services." breadcrumbs={[{label:"Map",href:"map/"},{label:"Network"}]}>
+<BaseLayout title="Network" description="Follow Nova Corp traffic from the workstation to pfSense, its VLANs and both WireGuard tunnels." breadcrumbs={[{label:"Map",href:"map/"},{label:"Network"}]}>
 <section class="page-head"><div class="container">
- <div class="eyebrow">Network / Company traffic</div>
- <h1>Where can a company computer connect?</h1>
-<p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p>
- <p class="lead" style="margin-top:18px">pfSense sits between Nova Corp's networks. The VLANs say where each system lives, and the firewall rules, read in order, decide which connections cross. The saved rules below show how policy was documented before CR-016.</p>
- <div class="button-row" style="margin-top:25px"><a class="btn" href={base+"network/zones/client/"}>Follow an employee request →</a><a class="btn ghost" href={base+"network/rules/"}>Read the firewall rules in order</a></div>
+<h1>How Nova Corp’s network connects</h1>
+<p class="lead">pfSense routes traffic between the lab’s five VLANs. Its rules decide which connections can cross. A workstation can reach company services while management access is reserved for approved administrators.</p>
+<div class="button-row" style="margin-top:20px"><a class="btn" href={base+"network/rules/"}>Read firewall rules by interface</a><a class="btn ghost" href={base+"systems/nova-fw01/"}>Explore NOVA-FW01</a><a class="btn ghost" href={base+"map/?line=network"}>Open the full network map</a></div>
 </div></section>
-<DetailGuide />
 <section class="section compact"><div class="container">
-<VlanTags />
- <div class="stats-strip" style="margin:0 0 36px"><div class="stat"><b>{segments.length}</b><span>VLANs</span></div><div class="stat"><b>{rules.length}</b><span>Saved firewall rules</span></div><div class="stat"><b>{aliases.length}</b><span>Saved rule aliases</span></div></div>
- <div class="section-heading"><div><div class="eyebrow">Network areas</div><h2>How the lab is divided</h2></div><a class="text-link" href={base+"network/rules/"}>All rules →</a></div>
- <div class="area-grid">{zones.filter(z=>z.slug!=="vpn_remote").map(z=><a class="area-card" href={base+"network/zones/"+z.slug+"/"} style={"--accent:"+(z.slug==="vpn_remote"?"#0F766E":z.slug==="client"?"#7C3AED":"#2563EB")}>
-   <div class="number"><span>{z.kind}</span><span aria-hidden="true">→</span></div><h3>{z.name}</h3>
-   <p>{z.purpose}</p><span class="arrow-label">Open this network →</span>
- </a>)}</div>
- <div class="grid-main" style="margin-top:30px">
-  <div class="paper panel"><p class="kicker">A protection I tested</p><h3 style="margin:12px 0">An employee PC cannot open the firewall's admin page.</h3><p class="muted" style="margin-top:11px">On the CLIENT network, two block rules sit ahead of a broad allow. After I added them (CR-015), I tested that the admin pages were blocked and that DNS, sign-in, file shares and internet still worked.</p><a class="evidence-link" href={base+"network/zones/client/"}>Follow the CLIENT rules →</a></div>
-  <div class="paper panel"><p class="kicker">Not done yet</p><h3 style="margin:12px 0">Having VLANs is not the same as least privilege.</h3><p class="muted" style="margin-top:11px">The MGMT, INFRA, APP and DMZ networks still have broad pass rules. Isolating privileged administration is the next planned change, CR-016.</p><a class="evidence-link" href={base+"network/rules/"}>Explore the rule order →</a></div>
- </div>
- <div class="note" style="margin-top:28px">The lab has five VLANs: MGMT 10, INFRA 20, APP 30, CLIENT 40 and DMZ 50. <a href={base+"reference/explore/NETWORK/"}>Read the documented architecture ↗</a></div>
+<div class="network-layout"><section><h2>Follow an employee request</h2>
+<SystemPath title="A workstation opens a company share" nodes={["client","fw","files"]} labels={["VLAN 40 · employee network","VLAN 20 · file sharing on TCP 445"]} caption="pfSense checks whether the connection can reach the file server. NOVA-FILES01 then checks whether the signed-in account can open the folder." />
+<p><a href={base+"people/moyo/"}>See what Moyo could open</a> · <a href={base+"incidents/firewall-management-exposure/"}>See the employee management-access test</a></p>
+</section><section><h2>Explore the networks</h2>
+{groups.map(group=><section class="content-section">
+  <h3>{group.title}</h3>
+  <ul class="plain-list">{group.networks.map(zone=><li><a href={base+"network/zones/"+zone.slug+"/"}>{zone.name}</a> · {zone.purpose}</li>)}</ul>
+</section>)}
+</section></div><h2>Compare the rules with the tests</h2>
+<p>The <a href={base+"network/rules/"}>rule catalogue</a> puts the 22 November snapshot in interface order and links the later CR-016 decisions. <a href={base+"network/aliases/"}>Aliases</a> show what each named list contains. The <a href={base+"changes/CR-016/#access"}>CR-016 access record</a> shows what was tested after the administrator tunnel was added.</p>
 </div></section>
 </BaseLayout>
+
+<style>
+.network-layout { display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(24px,4vw,72px); margin-bottom:40px }
+.network-layout section { min-width:0 }
+.network-layout h3 { margin:18px 0 8px }
+.network-layout ul { margin:0; padding-left:1.1rem }
+.network-layout li { margin:6px 0; line-height:1.5 }
+.network-layout .content-section { margin:0 }
+@media(max-width:900px){.network-layout {grid-template-columns:1fr}}
+</style>

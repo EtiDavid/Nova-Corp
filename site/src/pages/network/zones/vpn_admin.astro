@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import FirewallPolicy from "../../../components/project/FirewallPolicy.astro";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="VPN_ADMIN" description="The lab’s separate administrator tunnel and the access tested in CR-016." breadcrumbs={[{label:"Network",href:"network/"},{label:"VPN_ADMIN"}]}>
+<section class="page-head"><div class="container">
+<h1>VPN_ADMIN</h1>
+<p class="lead">Approved administrators connect through a separate WireGuard tunnel. After WireGuard checks the peer, pfSense limits the services it can reach.</p>
+<p><a href={base+"network/rules/#wan"}>How the tunnel reaches pfSense on WAN</a> · <a href={base+"network/zones/vpn_remote/"}>Employee VPN</a> · <a href={base+"network/zones/mgmt/"}>Management network</a></p>
+</div></section>
+<section class="section compact"><div class="container prose">
+<FirewallPolicy scope="vpn_admin" />
+<h2>What the lab verified</h2>
+<p>An authorized peer connected from an external network and reached approved management services. A peer without authorization did not establish the tunnel. <a href={base+"changes/CR-016/#access"}>Read the recorded access tests</a>.</p>
+</div></section>
+</BaseLayout>
