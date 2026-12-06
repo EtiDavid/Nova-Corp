@@ -12,11 +12,11 @@ const related=rulesForAlias(alias.name);
 <BaseLayout title={alias.name} description={"Explore the "+alias.name+" firewall alias, saved members and the rules using it."} breadcrumbs={[{label:"Network",href:"network/"},{label:"Aliases",href:"network/aliases/"},{label:alias.name}]}>
 <section class="page-head"><div class="container">
  <div class="eyebrow">{alias.kind} alias / Firewall object</div><h1>{alias.name}</h1>
-<p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p><p class="lead" style="margin-top:17px">{alias.description}</p>
+<p class="lead">{alias.description}</p><p>{managementNetwork.historical} <a href={base+managementNetwork.change}>CR-016 remote access</a></p>
 </div></section>
-<DetailGuide />
+
 <section class="section compact"><div class="container grid-main"><div>
-<section class="content-section"><h2>What does this alias do?</h2><p>{alias.description} Instead of repeating each {alias.kind.toLowerCase()} entry in every firewall rule, Nova Corp uses one reusable list. A firewall rule still decides whether matching traffic is allowed or blocked.</p><h2 style="margin-top:24px">What is grouped here?</h2>
+<section class="content-section"><h2>Saved members</h2><p>Rules can reference this list by name. Their action decides what happens when traffic matches.</p>
  <div class="paper panel" style="margin-top:19px"><ul class="plain-list">{alias.members.map(m=><li>{m}</li>)}</ul></div>
 </section>
 <section class="content-section"><h2>Which saved rules refer to this alias?</h2>
@@ -29,4 +29,5 @@ const related=rulesForAlias(alias.name);
  <div class="sidebox"><h3>Alias profile</h3><dl class="fact-list"><div><dt>Type</dt><dd>{alias.kind}</dd></div><div><dt>Reviewed members</dt><dd>{alias.members.length}</dd></div><div><dt>Rules using alias</dt><dd>{related.length}</dd></div></dl></div>
  <div class="sidebox"><h3>Source and navigation</h3><a href={networkEvidence.alias(alias.name)}>Original alias details ↗</a><p style="margin-top:14px"><a href={base+"network/aliases/"}>← All five aliases</a></p><p style="margin-top:14px"><a href={base+"network/rules/"}>All firewall rules →</a></p></div>
 </aside></div></section>
+  <DetailGuide linksOnly />
 </BaseLayout>

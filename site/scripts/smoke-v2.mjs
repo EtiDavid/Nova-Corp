@@ -150,7 +150,7 @@ try {
     await diagram.evaluate(img=>img.decode());
     assert(await diagram.isVisible());
     await d.goto(host+"/network/zones/mgmt/");
-    assert.match(await d.locator("main").innerText(),/CR-016 tested an approved administrator VPN route/);
+    assert.match(await d.locator("main").innerText(),/CR-016 tested this route for Proxmox/);
     assert.match(await d.locator("main").innerText(),/22 November 2026 Phase 2 snapshot/);
   });
   await step("System and service guides connect identity, file recovery and network evidence", async () => {

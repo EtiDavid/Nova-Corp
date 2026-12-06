@@ -18,7 +18,7 @@ try {
       assert.ok((await p.locator("main").innerText()).length > min, url + " has readable text without JS");
     }
     await p.goto(host + "/map/"); const links = await p.locator('main a[href*="/systems/"]').count(); assert.ok(links >= 5, "map or line list links to systems without JS (" + links + ")");
-    await p.goto(host + "/systems/nova-files01/"); assert.ok((await p.locator(".xf-text li").count()) > 10, "figure steps are available as text without JS");
+    await p.goto(host + "/services/smb-ntfs/"); assert.ok((await p.locator(".xf-text li").count()) > 10, "figure steps are available as text without JS");
     await ctx.close();
   });
 
@@ -50,7 +50,8 @@ try {
 
   await step("Keyboard: the animated figures can be paused and stepped", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
-    await p.goto(host + "/systems/nova-files01/"); const f = p.locator("#xf-files");
+    await p.goto(host + "/services/smb-ntfs/");
+    await p.locator("[data-service-walkthrough] > summary").focus(); await p.keyboard.press("Enter"); const f = p.locator("#xf-files");
     await f.locator(".xf-tab").nth(1).focus(); await p.keyboard.press("Enter"); assert.equal(await f.locator(".xf-tab").nth(1).getAttribute("aria-pressed"), "true");
     await f.locator(".xf-pause").focus(); await p.keyboard.press("Enter"); assert.equal(await f.locator(".xf-pause").textContent(), "Resume");
     await f.locator(".xf-dot").nth(2).focus(); await p.keyboard.press("Enter"); assert.match(await f.locator(".xf-count").textContent(), /Step 3 of/);

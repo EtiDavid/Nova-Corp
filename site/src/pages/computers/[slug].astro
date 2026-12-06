@@ -1,8 +1,5 @@
 ---
 import DetailGuide from "../../components/project/DetailGuide.astro";
-import WorkstationReach from "../../components/nova/xf/WorkstationReach.astro";
-import DcSignIn from "../../components/nova/xf/DcSignIn.astro";
-import FileService from "../../components/nova/xf/FileService.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { computerObjects, type ComputerObject, computerSource } from "../../data/computers";
 import { findOu } from "../../data/directory";
@@ -19,18 +16,18 @@ const policy=computer.linkedPolicySlug?getPolicy(computer.linkedPolicySlug):unde
 <div class="eyebrow">Active Directory / Computer object</div>
 <h1>{computer.name}</h1><p class="lead" style="margin-top:17px">{computer.purpose}</p>
 </div></section>
-<DetailGuide />
-<section class="section compact"><div class="container">{computer.slug==="nova-client"&&<WorkstationReach />}{(computer.slug==="nova-dc01"||computer.slug==="nova-dc02")&&<DcSignIn />}{computer.slug==="nova-files01"&&<FileService />}</div></section>
+
+
 <section class="section compact"><div class="container grid-main"><div>
  <section class="content-section">
-  <h2>A computer identity is different from a virtual machine.</h2>
+  <h2>Where this computer account lives</h2>
   <div class="paper panel" style="margin-top:18px">
    <p class="muted">This Active Directory computer object is registered in <a href={base+"directory/ous/"+computer.ouSlug+"/"}>{ou?.name}</a>. The corresponding <a href={base+"systems/"+computer.systemSlug+"/"}>system profile</a> explains the VM/service layer.</p>
    <div class="button-row" style="margin-top:21px"><a class="btn small" href={base+"systems/"+computer.systemSlug+"/"}>Open the system profile →</a><a class="btn ghost small" href={base+"directory/ous/"+computer.ouSlug+"/"}>Open its OU</a></div>
   </div>
  </section>
  <section class="content-section">
-  <h2>What does this computer help operate?</h2>
+  <h2>Recorded roles</h2>
   <ul class="plain-list">{computer.roles.map(role=><li>{role}</li>)}</ul>
  </section>
  <section class="content-section">
@@ -57,4 +54,5 @@ const policy=computer.linkedPolicySlug?getPolicy(computer.linkedPolicySlug):unde
   </dl></div>
   <div class="sidebox"><a href={base+"computers/"}>← All computer objects</a><p style="margin-top:14px"><a href={base+"directory/"}>Directory →</a></p></div>
 </aside></div></section>
+  <DetailGuide linksOnly />
 </BaseLayout>

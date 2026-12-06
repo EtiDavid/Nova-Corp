@@ -29,12 +29,12 @@ const settingsCount=policy.sections.reduce((count,section)=>count+section.settin
  <span class="muted" style="font-size:.85rem">Saved configuration</span>
 </div>
 </div></section>
-<DetailGuide />
+
 <section class="section compact"><div class="container"><PolicyDelivery /></div></section>
 <section class="section compact"><div class="container grid-main">
 <div>
 <section class="content-section">
- <h2>What it does</h2><p>{policy.summary}</p><h2 style="margin-top:24px">Why Nova Corp has it</h2><p class="muted" style="margin:12px 0 18px">{policy.why}</p>
+ <h2>Who this policy is for</h2><p class="muted" style="margin:12px 0 18px">{policy.why}</p>
  <div class="paper panel">
   <p class="kicker">Where it is linked</p>
   <h3 style="margin:11px 0">{isUnlinked?"It is not linked to anything.":policy.link?.label}</h3>
@@ -137,5 +137,6 @@ const settingsCount=policy.sections.reduce((count,section)=>count+section.settin
   if(empty)empty.hidden=visible!==0;
  });
 </script>
+  <DetailGuide linksOnly />
 </BaseLayout>
 <style>.policy-original-images figure{margin:26px 0 32px}.policy-original-images img{width:100%;height:auto;display:block}.policy-original-images figcaption{text-align:center;color:var(--ink);font-size:.84rem;margin-top:10px}.policy-original-images figcaption p{margin:5px 0}</style>

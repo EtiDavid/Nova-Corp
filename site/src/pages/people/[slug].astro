@@ -29,11 +29,11 @@ const label=person.category==="service"?"Service identity":person.category==="bu
 <h1>{person.name}</h1><p class="lead" style="margin-top:17px">{descriptions[person.slug]}</p>
 
 </div></section>
-<DetailGuide />
+
 <section class="section compact"><div class="container">{person.slug==="moyo"&&<AccountGroups />}</div></section>
 <section class="section compact"><div class="container grid-main account-page"><div>
   <section class="content-section">
-   <h2>Active Directory profile</h2>
+   <h2>Account type and directory location</h2>
    <div class="paper panel" style="margin-top:20px">
      <dl class="fact-list account-details">
        <div><dt>Display name</dt><dd>{person.name}</dd></div><div><dt>Domain</dt><dd>nova.corp</dd></div><div><dt>AD username (sAMAccountName)</dt><dd><code>{person.logon}</code></dd></div>
@@ -90,6 +90,7 @@ const label=person.category==="service"?"Service identity":person.category==="bu
   <div class="sidebox"><h3>Explore connections</h3>{ou?<a href={base+"directory/ous/"+ou.slug+"/"}>Parent Organizational Unit →</a>:<a href={base+"directory/"}>Directory tree →</a>}<p style="margin-top:15px"><a href={base+"groups/"}>Company security groups →</a></p><p style="margin-top:15px"><a href={base+"files/"}>Department file access →</a></p></div>
   
 </aside></div></section>
+  <DetailGuide linksOnly />
 </BaseLayout>
 
 <style>.account-page>*{min-width:0}.account-page .content-section{margin-bottom:44px}.account-page h2{font-size:clamp(1.55rem,2.4vw,2.15rem);margin:0 0 17px;line-height:1.2}.account-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.account-details dd{overflow-wrap:anywhere}.account-details dd p{margin:0 0 5px}.account-page p{line-height:1.65}@media(max-width:640px){.account-details{grid-template-columns:1fr}}</style>

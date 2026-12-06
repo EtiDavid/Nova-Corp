@@ -1,13 +1,15 @@
 ---
 import {detailGuide} from "../../data/detail-guides";
+interface Props { linksOnly?: boolean }
+const { linksOnly = false } = Astro.props;
 const base=import.meta.env.BASE_URL;
 const route=Astro.url.pathname.slice(base.length).replace(/^\/+|\/+$/g,"");
 const guide=detailGuide(route);
 ---
 {guide&&<section class="detail-guide" aria-labelledby="detail-guide-title">
-  <h2 id="detail-guide-title">{guide.title}</h2>
-  <p>{guide.copy}</p>
-  {guide.steps&&<ol class="detail-guide-steps">{guide.steps.map(step=><li>{step}</li>)}</ol>}
+  <h2 id="detail-guide-title">{linksOnly ? "Related records and evidence" : guide.title}</h2>
+  {!linksOnly && <><p>{guide.copy}</p>
+  {guide.steps&&<ol class="detail-guide-steps">{guide.steps.map(step=><li>{step}</li>)}</ol>}</>}
   <nav aria-label="Related explanation and evidence">
     {guide.links.filter(([,href])=>href.replace(/\/$/,"")!==route).map(([label,href])=><a href={base+href}>{label}</a>)}
   </nav>

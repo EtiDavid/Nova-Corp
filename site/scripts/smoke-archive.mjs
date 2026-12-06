@@ -173,7 +173,7 @@ try {
    const page=await browser.newPage({viewport:{width,height:900}});
    const start=host+"/systems/nova-files01/";
    await page.goto(start,{waitUntil:"domcontentloaded"});
-   assert(await page.getByRole("heading",{name:"What is NOVA-FILES01?"}).isVisible());
+   assert(await page.getByRole("heading",{name:"NOVA-FILES01",exact:true}).isVisible());
    assert(await page.getByRole("heading",{name:"Technical Profile"}).isVisible());
    for(const route of ["files/","files/permissions/","files/dfs/","files/shadow-copies/","files/volumes/","files/backup/","incidents/fileserver-subnet/","incidents/file-permission-denial/"]){
     await page.goto(start,{waitUntil:"domcontentloaded"});

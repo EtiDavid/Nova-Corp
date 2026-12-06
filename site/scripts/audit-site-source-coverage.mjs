@@ -31,14 +31,14 @@ const names={
  systems:["nova-prox01","nova-fw01","nova-dc01","nova-dc02","nova-files01","nova-client"]
 };
 auditSection("All 20 approved glossary pages",[...names.terms,"acl","netlogon"].map(x=>"learn/"+x),["glossary-pilot","Where you can find it","Why does Nova Corp need it?","Technical checks","Recorded outcome","Engineering journals","/reference/","/pdf-journals/"]);
-auditSection("20 real lab directory account records",names.people.map(x=>"people/"+x),["Active Directory profile","Direct security groups","Nested resource groups","Engineering journals","/reference/explore/people/"],"Exact public individual account Markdown per person, not assumed role");
+auditSection("20 real lab directory account records",names.people.map(x=>"people/"+x),["Account type and directory location","Direct security groups","Nested resource groups","Engineering journals","/reference/explore/people/"],"Exact public individual account Markdown per person, not assumed role");
 auditSection("11 source-backed group profiles",names.groups.map(x=>"groups/"+x),["Group attributes","/reference/explore/GROUPS/"],"Original documented AGDLP inventory and actual group relationships");
 auditSection("16 original OU source-backed profiles",names.ous.map(x=>"directory/ous/"+x),["What is stored in this OU?","/reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/"],"Original 2026-11-22 directory snapshot, not live AD");
 auditSection("4 computer-object profiles",names.computers.map(x=>"computers/"+x),["Directory computer profile","/reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/"],"Original AD inventory distinct from VM status");
-auditSection("Network and hypervisor profiles",["systems/nova-fw01","systems/nova-prox01"],["Technical Profile","Why does Nova Corp need it","Inside this server","Technical checks","Engineering journals","/reference/explore/systems/"],"Source records remain fully preserved in standalone article routes.");
-auditSection("NOVA-CLIENT workstation profile",["systems/nova-client"],["Technical Profile","What is NOVA-CLIENT?","Technical checks","Engineering journals","/reference/explore/systems/NOVA-CLIENT/"]);
+auditSection("Network and hypervisor profiles",["systems/nova-fw01","systems/nova-prox01"],["Technical Profile","What this system does in the lab","Inside this server","Technical checks","Engineering journals","/reference/explore/systems/"],"Source records remain fully preserved in standalone article routes.");
+auditSection("NOVA-CLIENT workstation profile",["systems/nova-client"],["Technical Profile","The workstation and its directory account","Technical checks","Engineering journals","/reference/explore/systems/NOVA-CLIENT/"]);
 auditSection("Shared domain controller profiles",["systems/nova-dc01","systems/nova-dc02"],["Technical Profile","How both servers stay up to date","Engineering journals","dc02-sysvol-available.jpg","replication-restored.png","What happened when DC01 went offline","netdom query fsmo"]);
-auditSection("1 explanation-first file server profile",["systems/nova-files01"],["Technical Profile","What is NOVA-FILES01?","files01-document-images","Engineering journals","NovaCorp_CR-008_File_Server_Deployment_Journal.pdf","NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping.pdf","NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED.pdf","CR-012_Windows_Server_Backup_and_Recovery_Journal.pdf","Nova_Corp_CR-014_Engineering_Journal_and_Evidence.pdf"],"Owner-approved concise profile with original evidence and direct full journal access; redundant inline source removed. Standalone source remains verified separately.");
+auditSection("1 explanation-first file server profile",["systems/nova-files01"],["Technical Profile","Open a department folder","files01-document-images","Engineering journals","NovaCorp_CR-008_File_Server_Deployment_Journal.pdf","NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping.pdf","NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED.pdf","CR-012_Windows_Server_Backup_and_Recovery_Journal.pdf","Nova_Corp_CR-014_Engineering_Journal_and_Evidence.pdf"],"Owner-approved concise profile with original evidence and direct full journal access; redundant inline source removed. Standalone source remains verified separately.");
 auditSection("16 full incident analyses",
  ["backup-target-unavailable","bulk-users-partial-rollback","dc01-outage","dc01-vlan-migration","dns-client-outage","file-permission-denial","firewall-management-exposure","gpo-link-disabled","group-acl-name-mismatch","proxmox-default-gateway","proxmox-storage-pressure","proxmox-webgui-outage","replication-divergence","two-faults-one-symptom","wireguard-handshake"].map(x=>"incidents/"+x),
  ["incident-source-document","incident-master-journal"],"Short case overview is NOT the full original journal");
@@ -52,7 +52,7 @@ for(const str of ["Organizational units (OUs)","repadmin /replsummary","Resolve-
  if(!ad?.includes(str))errors.push("Active Directory glossary missing original source fact: "+str);
 }
 const entry=pageAt("people/john-shaw");
-for(const str of ["John Shaw","gpresult","Active Directory profile","03-contractor-user-gpresult.png"]){
+for(const str of ["John Shaw","gpresult","Account type and directory location","03-contractor-user-gpresult.png"]){
  if(!entry?.includes(str))errors.push("John Shaw original GPO test or picture reference missing: "+str);
 }
 const groups=pageAt("groups/it-users");

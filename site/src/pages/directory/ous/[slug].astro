@@ -1,6 +1,5 @@
 ---
 import DetailGuide from "../../../components/project/DetailGuide.astro";
-import AccountGroups from "../../../components/nova/xf/AccountGroups.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { organizationalUnits, identities, type Ou, directorySource } from "../../../data/directory";
 import { companyPolicies } from "../../../data/policies";
@@ -25,11 +24,11 @@ const computerEntries=computersForOu(ou.slug);
 <div class="eyebrow">Active Directory / Organizational Unit</div>
 <h1>{ou.name}</h1><p class="lead" style="margin-top:17px">{ou.meaning}</p>
 </div></section>
-<DetailGuide />
-<section class="section compact"><div class="container"><AccountGroups /></div></section>
+
+
 <section class="section compact"><div class="container grid-main"><div>
   {parent && <div class="note" style="margin-bottom:24px">This OU is inside <a href={base+"directory/ous/"+parent.slug+"/"}>{parent.name}</a>. Parent location is part of the directory hierarchy, not automatic membership in a resource group.</div>}
-  <section class="content-section"><h2>Why does Nova Corp use this OU?</h2><p>{ou.meaning} Organizational Units keep the directory organized and can be used as policy targets. They do not grant departmental file permissions by themselves.</p><p><a href={base+"directory/"}>nova.corp</a> → {parent&&<><a href={base+"directory/ous/"+parent.slug+"/"}>{parent.name}</a> → </>}<strong>{ou.name}</strong></p></section>
+  <section class="content-section"><h2>Directory location</h2><p>An organizational unit organizes accounts and computers and gives administrators a place to link policy. Group membership and file rules control folder access.</p><p><a href={base+"directory/"}>nova.corp</a> → {parent&&<><a href={base+"directory/ous/"+parent.slug+"/"}>{parent.name}</a> → </>}<strong>{ou.name}</strong></p></section>
   <section class="content-section">
     <h2>What is stored in this OU?</h2>
     {children.length>0 && <div class="card-list" style="margin-top:18px">{children.map(child=><a class="system-card" href={base+"directory/ous/"+child.slug+"/"}><small>Child Organizational Unit</small><h3>{child.name}</h3><p>{child.meaning}</p><span class="readmore">Open OU →</span></a>)}</div>}
@@ -57,4 +56,5 @@ const computerEntries=computersForOu(ou.slug);
  <div class="sidebox"><h3>Source</h3><p class="muted">These come from the directory snapshot. The technical record has the object-level detail.</p><a class="evidence-link" href={base+"reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/"}>Read the original directory record →</a></div>
  <div class="sidebox"><a href={base+"directory/"}>← All Organizational Units</a><p style="margin-top:12px"><a href={base+"map/"}>Company map →</a></p></div>
 </aside></div></section>
+  <DetailGuide linksOnly />
 </BaseLayout>

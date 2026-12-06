@@ -1,45 +1,49 @@
 ---
-// The top of every system page, generated from the Nova content model: what it does, where it sits, what runs on it,
-// what broke here, which changes built it, and its one limit. The long technical profile follows below it.
-import ArchitectureContext from "../project/ArchitectureContext.astro";
 import { loadNova } from "../../lib/nova";
-import FilesDoors from "./xf/FilesDoors.astro";
-import FirewallRules from "./xf/FirewallRules.astro";
-import ProxmoxLayers from "./xf/ProxmoxLayers.astro";
-import WorkstationReach from "./xf/WorkstationReach.astro";
-interface Props { id: string; asOf: string }
-const { id, asOf } = Astro.props;
-const nova = await loadNova();
-const s = nova.stationById(id);
+import { detailGuide } from "../../data/detail-guides";
+import SystemPath from "../project/SystemPath.astro";
+interface Props { id: string }
+const { id } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const svcs = nova.services.filter((v: any) => s.services.includes(v.id));
-// The incidents most worth opening first: featured, then pinned, then the rest. At most five are listed here.
-const rank = (slug: string) => { const i: any = nova.incidents.find((x: any) => x.slug === slug); return (i?.featured ? 0 : i?.pin ? 1 : 2); };
-const broke = [...s.incidents].sort((a: string, b: string) => rank(a) - rank(b) || a.localeCompare(b));
-const shown = broke.slice(0, 5), more = broke.length - shown.length;
-const lineNames = s.lines.map((l: string) => nova.lineMap[l].name);
+const nova = await loadNova();
+const system = nova.stationById(id);
+const guide = detailGuide("systems/" + id);
+const introductions: Record<string, string> = {
+  "nova-files01": "NOVA-FILES01 stores the documents used by five departments. Employees open the shared copy from their workstation, and the server checks what their account is allowed to do.",
+  "nova-client": "NOVA-CLIENT is the lab’s Windows 11 workstation. It shows what an employee sees when signing in, receiving company settings and opening a shared folder.",
+  "nova-fw01": "NOVA-FW01 runs pfSense. It connects the lab’s networks and checks which connections may cross between them. The employee and administrator VPNs use separate access rules.",
+  "nova-prox01": "NOVA-PROX01 runs the lab’s virtual machines, including the firewall, Windows servers and employee workstation. They share the resources and availability of one physical Windows PC.",
+  "nova-lap01": "NOVA-LAP01 is a physical Windows laptop outside the virtual lab. It connects through the staff VPN to reach the company services allowed for employees.",
+};
+const paths: Record<string, {title:string; nodes:string[]; labels:string[]; caption:string}> = {
+  "nova-files01": {title:"How a workstation reaches the shared folder",nodes:["client","fw","files"],labels:["Crosses the network boundary","Reaches the file server"],caption:"The domain checks the employee’s identity. NOVA-FILES01 then checks the share and folder permissions for that account."},
+  "nova-fw01": {title:"Where the firewall makes its decision",nodes:["client","fw","files"],labels:["Request leaves the client network","Allowed file traffic can continue"],caption:"pfSense checks traffic crossing the two lab networks. The file server still checks the employee’s folder permissions."},
+  "nova-client": {title:"How the workstation reaches company sign-in",nodes:["client","fw","dc1"],labels:["Crosses the network boundary","Reaches a directory server"],caption:"DC01 is one example. The workstation can also find DC02 when it is available."},
+  "nova-lap01": {title:"How the external laptop reaches the lab",nodes:["staff","fw","dc1"],labels:["Staff WireGuard tunnel","Allowed directory traffic"],caption:"This shows the employee route used for directory access. Administrative access uses a separate tunnel and policy."},
+};
+const path = paths[id];
 ---
-<section class="page-head"><div class="container">
-  <div class="eyebrow">{s.role}</div>
-  <h1>{s.name}</h1>
-  <p class="lead" style="margin-top:17px">{s.story}</p>
-  <div class="sys-chips">
-    <span class="chip">{s.zone}</span>
-    {s.ip && <span class="chip mono">{s.ip}</span>}
-    {s.os && <span class="chip">{s.os}</span>}
-    <span class="chip">Running at last check</span>
-  </div>
-  <div class="note" style="margin-top:20px"><strong>The one limit:</strong> {s.limit}</div>
-  <dl class="sys-links">
-    <div><dt>On the map</dt><dd>{lineNames.join(", ")} · <a href={base + "map/?focus=" + s.id}>Show on the map</a></dd></div>
-    {svcs.length > 0 && <div><dt>What runs here</dt><dd>{svcs.map((v: any, i: number) => <>{i ? ", " : ""}<a href={base + "services/" + v.id + "/"}>{v.name}</a></>)}</dd></div>}
-    {shown.length > 0 && <div><dt>What broke here</dt><dd>{shown.map((i: string, n: number) => <>{n ? "; " : ""}<a href={base + "incidents/" + i + "/"}>{nova.titleOf(i)}</a></>)}{more > 0 && <> · <a href={base + "incidents/"}>and {more} more</a></>}</dd></div>}
-    <div><dt>Built in</dt><dd>{s.builtBy.map((c: string, n: number) => <>{n ? ", " : ""}<a href={base + "changes/" + c + "/"}>{c}</a></>)}</dd></div>
-  </dl>
-  <ArchitectureContext systems={[id]} includeNeighbors />
-  {id === "nova-files01" && <FilesDoors />}
-  {id === "nova-fw01" && <FirewallRules />}
-  {id === "nova-prox01" && <ProxmoxLayers />}
-  {id === "nova-client" && <WorkstationReach />}
-  <h2 style="margin-top:40px">Full profile and evidence</h2>
-</div></section>
+<header class="system-intro">
+  <h1>{system.name}</h1>
+  <p class="lead">{introductions[id] ?? system.story}</p>
+  <p><a href={base+"map/?focus="+id}>Show on the infrastructure map</a></p>
+  {path && <SystemPath {...path} />}
+  {id === "nova-prox01" && <figure class="host-stack">
+    <figcaption>How one computer runs the lab</figcaption>
+    <ol><li>Physical Windows PC</li><li>VMware Workstation</li><li>NOVA-PROX01 · Proxmox</li><li>pfSense and Windows guest VMs</li></ol>
+    <p>A host outage affects every guest on that PC. <a href={base+"case-studies/console/"}>See the recorded firewall recovery exercise</a>.</p>
+  </figure>}
+  {guide && <nav aria-label="Related explanation and evidence"><ul>{guide.links.filter(([,href])=>href!=="systems/"+id+"/").map(([label,href])=><li><a href={base+href}>{label}</a></li>)}</ul></nav>}
+</header>
+<style>
+.system-intro { margin-bottom: 24px; }
+.system-intro h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin: 0 0 12px; }
+.system-intro .lead { font-size: 1.12rem; }
+.system-intro :global(nav ul) { display: flex; flex-wrap: wrap; column-gap: 22px; padding-left: 18px; }
+.host-stack { margin: 16px 0; padding: 16px; border: 1px solid #658698; border-radius: 4px; background: #262626; color: #f4f4f4; }
+.host-stack figcaption { font-weight: 600; }
+.host-stack ol { margin-block: 10px; }
+.host-stack li { padding: 4px; }
+.host-stack p { color: #e0e0e0; }
+.host-stack a { color: #a6c8ff; }
+</style>

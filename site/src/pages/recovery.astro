@@ -15,7 +15,7 @@ const options=[
 <BaseLayout title="Recovery" description="Explore what Nova Corp actually tested, what is configured and what is not yet proven." breadcrumbs={[{label:"Map",href:"map/"},{label:"Recovery"}]}>
  <section class="page-head"><div class="container"><div class="eyebrow">Recovering company services</div><h1>What do you need to recover?</h1><p class="lead" style="margin-top:17px">Choose what needs to come back: an earlier file, a deleted account, a whole machine, or configuration settings. Each option shows which recovery checks were performed.</p></div></section>
 <DetailGuide />
-<section class="section compact"><div class="container"><FileRecovery /></div></section>
+<section class="section compact"><div class="container"><details data-service-walkthrough><summary>Open the interactive walkthrough</summary><FileRecovery /></details></div></section>
  <section class="section compact"><div class="container">
    <div class="area-grid">{options.map(o=><a class="area-card" style="--accent:#0F766E" href={o.href}><div class="number"><span>{o.kind}</span><span aria-hidden="true">{o.href.startsWith("http") ? "↗" : "→"}</span></div><h2>{o.title}</h2><p>{o.copy}</p><span class="arrow-label">{o.label} →</span></a>)}</div>
    <div class="note warning" style="margin-top:25px"><strong>Recovery limits:</strong> The lab verified a file restore, earlier versions and directory object recovery. A complete domain controller or virtual machine restore remains unverified.</div>
