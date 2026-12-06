@@ -8,5 +8,5 @@
   "built": [
     "Seven incident exercises across permissions, DNS, Group Policy, backup, the domain controllers and a cross-service fault"
   ],
-  "validated": "Six passed. The external VPN test was deferred to CR-016."
+  "validated": "Six passed during CR-014. A later exercise, CR-A, confirmed that a laptop could reach the directory servers over a phone hotspot."
 }

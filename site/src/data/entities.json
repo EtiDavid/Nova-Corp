@@ -74,8 +74,8 @@
     ],
     "sourceUrl": "https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/systems/NOVA-FW01.md",
     "limitations": [
-      "The 17 rules are configured; I have not packet-tested every one.",
-      "Broad pass rules remain on MGMT, INFRA, APP and DMZ. Tightening them is the next planned change, CR-016."
+      "The November export lists 17 rules. Only selected connections were tested.",
+      "The November list includes broad permissions on MGMT, INFRA, APP and DMZ. CR-016 later restricted management access and tested the administrator tunnel."
     ]
   },
   {

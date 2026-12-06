@@ -17,7 +17,7 @@ saw: "On a phone hotspot, DNS lookups to the domain controllers timed out and TC
 cause: "The first peer pointed at the firewall's private address, which is reachable only on the home network. Nothing from outside could reach it."
 fix: "I changed only the peer's endpoint to the router's public address on UDP 51820, using the router's existing port forward. No firewall rule changed."
 proof: "On the hotspot, TCP 53 succeeded through the tunnel, four SRV queries returned both domain controllers, and the domain controller locator found DC01."
-limits: "The router's public address is not published. Dynamic DNS was not set up or tested, so a changed public address would break the endpoint. A tunnel interface existing does not prove a handshake."
+limits: "This test used the router’s public address. CR-016 later tested a name that updates when that address changes. The public address and working name are kept private."
 copyStatus: "rewritten"
 ---
 

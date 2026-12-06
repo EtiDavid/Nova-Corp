@@ -1,5 +1,4 @@
 ---
-import ArchitectureContext from "../../components/project/ArchitectureContext.astro";
 import SubnetMask from "../../components/nova/xf/SubnetMask.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Files01DocumentImages from "../../components/Files01DocumentImages.astro";
@@ -20,7 +19,7 @@ const steps=[
 <section class="section compact"><div class="container grid-main"><article class="prose">
 <h2>What happened in the lab</h2><p>While deploying NOVA-FILES01, some ping and name-resolution tests worked, yet TCP/53 to a domain controller could fail. An employee-facing file service depends on reliable identity and DNS, so the baseline could not be accepted until the network was consistent. This happened while setting up the file server.</p>
 <h2>The network problem in plain English</h2><p>All three machines were on the same virtual network. FILES01 knew that the controllers were local neighbors. The controllers, configured with /32, believed the file server was outside their local network and sent responses toward the router instead.</p>
-<details class="incident-context"><summary>Connected lab systems</summary><ArchitectureContext nodes={["files","dc1","dc2","fw","prox"]} /></details>
+<p><a href={base+"network/zones/infra/"}>See why traffic between these three servers normally stays on VLAN 20 →</a></p>
 <SubnetMask />
 <h2>How I investigated it</h2>
 {steps.map((step,i)=><section><h3>{i+1}. {step.title}</h3><p><strong>Why:</strong> {step.why}</p>{step.cmd&&<details class="incident-command"><summary>Recorded commands</summary><pre><code>{step.cmd}</code></pre></details>}<p><strong>Expected:</strong> {step.expected}</p><p><strong>Actual:</strong> {step.actual}</p><p><strong>Interpretation:</strong> {step.meaning}</p>{i===2&&<p><a href={page(16)}>Original packet-capture interpretation in CR-008, page 16 →</a></p>}</section>)}

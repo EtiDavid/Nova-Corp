@@ -1,7 +1,6 @@
 ---
 // The generic, data-driven incident page. Any incident that has no hand-mapped legacy record renders here,
 // so adding an incident is: add one Markdown file with front matter. See HOW-TO/add-an-incident.md.
-import ArchitectureContext from "../../components/project/ArchitectureContext.astro";
 import IncidentNarrative from "../../components/IncidentNarrative.astro";
 import NovaLayout from "../../layouts/NovaLayout.astro";
 import MapSvg from "../../components/nova/MapSvg.astro";
@@ -40,6 +39,17 @@ const involved = d.systems.map(nova.stationById).filter(Boolean);
 const change = d.cr ? nova.changes.find((c: any) => c.id === d.cr) : null;
 const journal = change?.journal ? await journalHref(change.journal, base) : null;
 const related = nova.relatedIncidents(entry.id);
+const networkFollowup: Record<string,[string,string]> = {
+  "wireguard-handshake":["See how the laptop connected over a phone hotspot","changes/CR-A/"],
+  "firewall-management-exposure":["See the two blocks and the wider allow rule on CLIENT","network/rules/#client"],
+  "vpn-hotspot-endpoint":["Compare the two VPN ports on the internet side","network/rules/#wan"],
+  "dc01-vlan-migration":["See how the server network rules changed","network/rules/#infra"],
+  "vlan-double-tagging":["Find all five VLANs in the lab","network/"],
+  "proxmox-default-gateway":["See how the lab reaches its upstream router","network/zones/wan/"],
+  "dc02-cannot-reach-dc01":["See where the directory servers sit on VLAN 20","network/zones/infra/"],
+  "firewall-console-recovery":["Explore the virtual firewall on Proxmox","systems/nova-fw01/"]
+};
+const followup=networkFollowup[entry.id];
 const summaryLabels=d.type==="tabletop"?fieldLabels.tabletop:d.type==="controlled"?["What was tested","Expected behavior","What happened","How the result was checked"]:["What happened","What the investigation found","What changed","How the result was checked"];
 const hasTwenty = d.saw && d.cause && d.fix && d.proof;
 const legacy = incidentDocuments[entry.id];
@@ -61,7 +71,7 @@ const journalOnSite = legacy ? (legacy.journalFormat === "markdown" ? siteArticl
         <div><h3>{summaryLabels[0]}</h3><p>{d.saw}</p></div><div><h3>{summaryLabels[1]}</h3><p>{d.cause}</p></div>
         <div><h3>{summaryLabels[2]}</h3><p>{d.fix}</p></div><div><h3>{summaryLabels[3]}</h3><p>{d.proof}</p></div>
       </section>) : <p class="lead">{d.summary}</p>}
-    <details class="incident-context"><summary>Connected lab systems</summary><ArchitectureContext systems={d.systems} /></details>
+    {followup&&<p style="margin-block:16px"><a href={base+followup[1]}>{followup[0]} →</a></p>}
     <div class="inc-grid">
       {d.segment && <aside class="inc-map" aria-label="Where it broke"><div class="map-card">
         <MapSvg id="nl-inc" broken={segmentId(d.segment.line, d.segment.from, d.segment.to)} emphasise={[d.segment.from, d.segment.to]} linesOn={[d.segment.line]} viewBox={d.systems.includes("nova-lap01") ? "0 20 920 690" : "0 20 920 560"} mini

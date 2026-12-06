@@ -16,8 +16,8 @@ pin: null
 shortTitle: "Proxmox stayed reachable locally but lost internet access."
 saw: "Proxmox answered on the local network but could not reach the internet."
 cause: "The default gateway on vmbr0 was set to 192.168.178.254 instead of 192.168.178.1."
-fix: "I set the gateway back to 192.168.178.1 and reapplied the network configuration."
+fix: "Restoring 192.168.178.1 as the gateway gave Proxmox a route to the internet again."
 proof: "Connectivity and package updates worked again."
-limits: "I misconfigured the gateway on purpose to practice recovery. It was not an unplanned outage."
+limits: "The incorrect gateway was part of a planned recovery exercise."
 copyStatus: "rewritten"
 ---
