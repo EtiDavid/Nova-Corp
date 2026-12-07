@@ -29,7 +29,8 @@ const incidents = page.incidents.map((slug) => {
   if (!i) throw new Error(`Unknown incident ${slug} on capability ${id}`);
   return { title: i.title, href: "incidents/" + slug + "/", kind: typeLabel[i.type] ?? i.type, outcome: i.outcome ?? "" };
 });
-const related = [...incidents, ...(page.cases ?? []).map(([title, h, kind, outcome]) => ({ title, href: h, kind, outcome }))];
+// Implementation and exercise write-ups are case studies, labelled as such so they never read as unexpected incidents.
+const related = [...incidents, ...(page.cases ?? []).map(([title, h, kind, outcome]) => ({ title, href: h, kind: "Case study · " + kind, outcome }))];
 const isPlanned = cap.status === "planned";
 // Former anchors: old section ids and the old "Systems and services" component ids, forwarded to their canonical page.
 const legacy: Record<string, string> = { how: "#how-it-works", components: "#inside", technical: "#inside", related: "#related" };
@@ -78,7 +79,10 @@ for (const [nid, t] of Object.entries(nodeTargets as Record<string, { now: strin
 
   <section class="dc-section" aria-labelledby="related">
     <h2 id="related">Related incidents</h2>
-    {related.length ? <ul class="mx-records">{related.map((r) => <li data-related><a href={href(r.href)}>{r.title}</a> <span class="mx-kind">{r.kind}</span>{r.outcome && <span class="mx-outcome"> {r.outcome}</span>}</li>)}</ul>
+    {related.length ? <details class="cap-inside-group cap-related" data-related-disclosure>
+        <summary>View related investigations ({related.length})</summary>
+        <ul class="mx-records">{related.map((r) => <li data-related><a href={href(r.href)}>{r.title}</a> <span class="mx-kind">{r.kind}</span>{r.outcome && <span class="mx-outcome"> {r.outcome}</span>}</li>)}</ul>
+      </details>
       : <p>{page.noIncidents}</p>}
   </section>
 </div></section></article></div>
@@ -86,6 +90,8 @@ for (const [nid, t] of Object.entries(nodeTargets as Record<string, { now: strin
   // Old links keep working: a former section anchor scrolls to its new section, a former component anchor opens its page.
   function forward() {
     const id = decodeURIComponent(location.hash.slice(1));
+    // A link to the Related incidents section opens its disclosure.
+    if (id === "related" || legacy[id] === "#related") { const d = document.querySelector("[data-related-disclosure]"); if (d) d.open = true; }
     if (!id || document.getElementById(id)) return;
     const to = legacy[id];
     if (!to) return;
@@ -102,6 +108,8 @@ for (const [nid, t] of Object.entries(nodeTargets as Record<string, { now: strin
   .nv .project-first.cap-page .cap-inside ul { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 1px solid var(--rule); }
   .nv .project-first.cap-page .cap-inside ul li { padding: 4px 0; }
   .nv .project-first.cap-page .cap-inside .mx-state { margin-left: 4px; font-size: var(--type-small); }
+  .nv .project-first.cap-page .cap-related { max-width: var(--reading-width); }
+  .nv .project-first.cap-page .cap-related .mx-records { margin-top: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--rule); }
   .nv .project-first.cap-page .cap-simulator { margin-top: var(--space-3); }
 </style>
 </BaseLayout>

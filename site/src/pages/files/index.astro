@@ -86,12 +86,12 @@ const related = [
 const stateClass = (s: string) => s === "Recorded test" ? "recorded-test" : s === "Recorded configuration" ? "recorded-configuration" : "suggested-check";
 const entry = (a: { id: string; principal: string; access: string; action: string }) => `<a href="${base + aceHref(a.id)}"><code>${a.principal}</code></a> · ${a.action} ${a.access}`;
 ---
-<BaseLayout title="Company files" description="Nova Corp's five department shares on NOVA-FILES01: paths, groups, share and folder permissions, protection and the recorded access results." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Company files" }]}>
+<BaseLayout title="Company files" description="Nova Corp's five department shares on NOVA-FILES01: paths, groups, share and folder permissions, protection and the recorded access results." breadcrumbs={[{ label: "Map", href: "infrastructure/" }, { label: "Company files" }]}>
 <ProfileShell title="Company files" role="Departmental file shares" logo={icon("folder")} lead="Each department keeps its documents in one shared folder on NOVA-FILES01. Employees open it from any domain computer, and their department group decides what they may do." facts={facts} fullFacts={fullFacts} fullFactsNote="From the saved share and folder export and the file-service journals." toc={toc} profileTitle="File services" pageClass="machine-profile object-profile files-page">
   <section class="dc-section" aria-labelledby="what">
     <h2 id="what">Why the company shares files this way</h2>
     <p>If documents lived on individual PCs, nobody would know which copy is current, and a broken PC would lose them. NOVA-FILES01 keeps one copy per department, reached through one company path, <code>\\nova.corp\shares</code>.</p>
-    <p>Access is given to groups, never to individual people: Moyo is in <a href={base + "groups/it-users/"}>IT_Users</a>, which is a member of <a href={base + "groups/dl-fs-it-modify/"}>DL_FS_IT_Modify</a>, which holds the IT folder's permissions. A department folder in Active Directory (an OU) is a different object from the department's file share.</p>
+    <p>For ordinary departmental access, rights go to the department’s resource group rather than to each person; administrative and SYSTEM entries stay on the lists too. Moyo is in <a href={base + "groups/it-users/"}>IT_Users</a>, which is a member of <a href={base + "groups/dl-fs-it-modify/"}>DL_FS_IT_Modify</a>, which is the IT resource group on the share and folder permissions. A department folder in Active Directory (an OU) is a different object from the department's file share.</p>
   </section>
 
   <section class="dc-section" aria-labelledby="where-it-fits">

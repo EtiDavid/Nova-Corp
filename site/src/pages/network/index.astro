@@ -112,7 +112,7 @@ const related = [
   { title: "How the lab recovered when the firewall went offline.", kind: "Planned test", outcome: "Recovered from the local console; the IT share worked and employee access to management stayed blocked.", href: "case-studies/console/" },
 ];
 ---
-<BaseLayout title="Network" description="How Nova Corp's networks connect: five VLANs, the WAN, a legacy LAN and two WireGuard tunnels, with every interface, its systems and the firewall rules that control it." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Network" }]}>
+<BaseLayout title="Network" description="How Nova Corp's networks connect: five VLANs, the WAN, a legacy LAN and two WireGuard tunnels, with every interface, its systems and the firewall rules that control it." breadcrumbs={[{ label: "Map", href: "infrastructure/" }, { label: "Network" }]}>
 <ProfileShell title="How Nova Corp's network connects" role="Network and VLANs" logo={icon("network")} lead="Devices in different networks need controlled communication. pfSense on NOVA-FW01 routes between the lab's five VLANs and two VPN tunnels and decides, connection by connection, what may cross." facts={facts} fullFacts={fullFacts} fullFactsNote={coverageCaveat} toc={toc} profileTitle="Network profile" pageClass="machine-profile object-profile network-page">
   <section class="dc-section" aria-labelledby="what">
     <h2 id="what">Why the network is divided</h2>

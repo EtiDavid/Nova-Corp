@@ -114,9 +114,31 @@
   .nv .project-first.machine-profile .mx-kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .nv .project-first.dc-profile .dc-logo { width: 44px; height: 44px; padding: 7px; }
 }
-@media (max-width: 460px) {
-  .nv .project-first.dc-profile .mm-nodes { grid-template-columns: minmax(0, 1fr); }
-}
+/* Focused-map viewer (MAP-01): the phone keeps the desktop arrangement and gets the homepage map's controls —
+   zoom, fit, drag/pinch and fullscreen — instead of a restacked single column. */
+.nv .project-first.dc-profile .mm-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; margin-top: var(--space-2); }
+.nv .project-first.dc-profile .machine-map:not(.mm-enhanced) .mm-toolbar { display: none; }
+.nv .project-first.dc-profile .mm-toolbar button { min-width: 36px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--type-meta); font-weight: var(--weight-strong); line-height: 1; cursor: pointer; }
+.nv .project-first.dc-profile .mm-toolbar button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.nv .project-first.dc-profile .mm-toolbar button:disabled { opacity: .45; cursor: default; }
+.nv .project-first.dc-profile .mm-toolbar button:focus-visible, .nv .project-first.dc-profile .mm-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nv .project-first.dc-profile .mm-level { min-width: 44px; text-align: center; color: var(--muted); font-size: var(--type-meta); font-variant-numeric: tabular-nums; }
+.nv .project-first.dc-profile .mm-scroll { max-width: 100%; overflow: auto; border-radius: var(--radius-control); touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+.nv .project-first.dc-profile .mm-scroll .dc-map { --mm-min: 440px; min-width: var(--mm-min); box-sizing: border-box; margin-block: var(--space-2); }
+.nv .project-first.dc-profile .mm-scroll .dc-map.mm-wide { --mm-min: 620px; }
+.nv .project-first.dc-profile .mm-enhanced .mm-scroll:not(.grabbing) .dc-map { cursor: grab; }
+.nv .project-first.dc-profile .mm-scroll.grabbing { cursor: grabbing; user-select: none; }
+.nv .project-first.dc-profile .mm-scroll a.node { cursor: pointer; }
+.nv .project-first.dc-profile .mm-scroll button.node { cursor: default; }
+.nv .project-first.dc-profile .mm-viewer.is-fullscreen { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 12px; background: var(--map-canvas); }
+.nv .project-first.dc-profile .mm-viewer.is-fullscreen .mm-toolbar { margin: 0 0 8px; }
+.nv .project-first.dc-profile .mm-viewer.is-fullscreen .mm-level { color: var(--map-host-ink); }
+.nv .project-first.dc-profile .mm-viewer.is-fullscreen .mm-scroll { flex: 1; }
+.nv .project-first.dc-profile .mm-viewer.is-fullscreen .mm-scroll .dc-map { margin: 0; }
+html.mm-locked, html.mm-locked body { overflow: hidden; }
+/* A planned component shows its note on hover, focus or tap, inside its card so the viewer never clips it. */
+.nv .project-first.dc-profile .dc-map .node.unbuilt { flex-wrap: wrap; }
+.nv .project-first.dc-profile .dc-map .node.unbuilt:hover .planned-note, .nv .project-first.dc-profile .dc-map .node.unbuilt:focus-visible .planned-note, .nv .project-first.dc-profile .dc-map .node.unbuilt[aria-expanded="true"] .planned-note { display: block; position: static; flex-basis: 100%; margin-top: 4px; box-shadow: none; font-size: 11px; line-height: 1.35; }
 
 /* Paragraph rhythm inside profile sections (matches the DC reference reading spacing). */
 .nv .project-first.machine-profile .dc-section > p, .nv .project-first.machine-profile .mx-scenario > p, .nv .project-first.machine-profile .mx-intro { margin-block: 0 var(--space-2); }

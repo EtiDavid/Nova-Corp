@@ -568,7 +568,7 @@
       "cap": "recovery",
       "status": "built",
       "cr": "CR-012 · 016",
-      "desc": "DC01 and FILES01 backup monitoring is in place; DC01's 4 December backup succeeded, with three recovery versions (target seven). Retention remains disabled pending review.",
+      "desc": "DC01 and FILES01 backup monitoring is in place; DC01's latest recorded backup succeeded, with three recovery versions (target seven). Retention remains disabled pending review.",
       "net": "",
       "link": "",
       "optional": false

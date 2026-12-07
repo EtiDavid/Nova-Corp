@@ -7,14 +7,14 @@
 import { identities } from "./directory";
 import { accessGroups, findGroupByName, groupPeople, groupResources, accessSources, type AccessGroup } from "./groups";
 import acls from "./fileAcls.json";
+/** Recorded OU placement (ID-03): the same list the directory tree uses, so a profile and the tree never disagree. */
+import { placedGroupNames as recordedOu, groupOuSource } from "./directory-tree";
 import type { ObjectProfileData, ObjRow, Chain, RelatedItem } from "../components/directory/types";
 import type { Check, Link } from "../components/machine/types";
 
 const a = (href: string, label: string) => `<a href="/${href}">${label}</a>`;
 const code = (s: string) => `<code>${s}</code>`;
 const folderName = (f?: string) => (f === "it" ? "IT" : f === "hr" ? "HR" : (f ?? "").replace(/^./, c => c.toUpperCase()));
-/** OU placement is recorded only for these two groups (CN=…,OU=Nova Security groups in the ACL evidence). */
-const recordedOu = new Set(["DL_FS_Finance_FullControl", "DL_FS_Management_Modify"]);
 
 export const builtInGroups: { name: string; where: string; members: string }[] = [
   { name: "Administrators", where: "Administrator’s recorded memberships; also BUILTIN\\Administrators on every saved NOVA-FILES01 share", members: "Administrator (direct)" },
@@ -62,7 +62,7 @@ export function groupProfile(g: AccessGroup): ObjectProfileData {
     { label: "Scope", value: g.scope },
     { label: "Type", value: "Security group" },
     { label: "Purpose", value: g.kind },
-    { label: "OU", value: recordedOu.has(g.name) ? "Nova Security groups" : "Not recorded in the inventory", href: recordedOu.has(g.name) ? "directory/#security-groups" : undefined },
+    { label: "OU", value: recordedOu.has(g.name) ? "Nova Security groups (" + (groupOuSource[g.name] ?? "created there, per the directory build journal") + ")" : "Location not verified: no saved record shows its OU", href: recordedOu.has(g.name) ? "directory/#security-groups" : "directory/#unverified-groups" },
     { label: global ? "Direct members" : "Member groups", value: global ? `${people.length} account${people.length === 1 ? "" : "s"}` : memberGroups.map(m => a("groups/" + m.slug + "/", m.name)).join(", ") },
     { label: global ? "Leads to" : "Assigned resource", value: global ? memberOf.map(r => a("groups/" + r.slug + "/", r.name)).join(", ") : a("files/#share-" + g.folder, folder + " folder") + " on NOVA-FILES01" },
   ];
@@ -87,7 +87,7 @@ export function groupProfile(g: AccessGroup): ObjectProfileData {
         { ad: "group", label: r.name, sub: "Domain local · on the folder permissions", href: "groups/" + r.slug + "/", link: "SMB " + r.shareRight + " + NTFS " + r.ntfsRight + " on the " + folderName(r.folder) + " folder" },
         { node: "files" },
       ],
-      caption: k === 0 ? "This is the AGDLP pattern: people join a department group; the department group joins a resource group; only the resource group appears on the folder." : "The same department group is also nested in this second resource group.",
+      caption: k === 0 ? "This is the AGDLP pattern: people join a department group; the department group joins a resource group; the resource group, not each person, appears on the share and folder permissions, alongside the administrative and SYSTEM entries." : "The same department group is also nested in this second resource group.",
     }))
     : [{
       id: "agdlp",
@@ -146,7 +146,7 @@ export function groupProfile(g: AccessGroup): ObjectProfileData {
 
   return {
     slug: g.slug, name: g.name, role: g.scope + " security group · " + g.kind.toLowerCase(), icon: "group",
-    lead: global ? `The ${g.name.replace("_Users", "")} department group. It collects the department’s accounts and passes them into the resource group${memberOf.length > 1 ? "s" : ""} that ${memberOf.length > 1 ? "are" : "is"} on the folder permissions.` : `A resource group on the ${folder} folder’s permissions. Department groups are nested inside it; people are never added to it directly.`,
+    lead: global ? `The ${g.name.replace("_Users", "")} department group. It collects the department’s accounts and passes them into the resource group${memberOf.length > 1 ? "s" : ""} that ${memberOf.length > 1 ? "are" : "is"} on the folder permissions.` : `A resource group on the ${folder} folder’s permissions. Department groups are nested inside it; in the recorded inventory no person is a direct member.`,
     essentials, full,
     fullNote: "Membership comes from the directory inventory; share and folder rights come from the file-server export. Together they describe the configured path, not a sign-in result.",
     chains, chainsTitle: "How access works", stories: [],

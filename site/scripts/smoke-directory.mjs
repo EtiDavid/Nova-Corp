@@ -211,6 +211,52 @@ await step("All 7 GPO profiles: settings by configuration side, configured vs ap
   await p.close();
 });
 
+await step("Final correction ID-01–ID-05: identity, routing and file access stay separate; group locations are honest", async () => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  // textContent: collapsed disclosures count too, since a reader can open them.
+  const text = async (path) => { await p.goto(host + path, { waitUntil: "networkidle" }); return p.locator("main").evaluate((m) => m.textContent.replace(/\s+/g, " ")); };
+  // ID-01: a domain controller authenticates and serves SYSVOL; files come from NOVA-FILES01.
+  const misleading = [/(folder|share|files?)[^.]{0,40}through DC02/i, /Only directory services are allowed into INFRA/, /DC02 takes over/];
+  for (const path of ["/directory/", "/systems/nova-dc01/", "/systems/nova-dc02/", "/systems/nova-client/", "/people/moyo/", "/capabilities/identity/", "/recovery/", "/learn/kerberos/"]) {
+    const t = await text(path);
+    for (const re of misleading) assert(!re.test(t), path + " still says " + (t.match(re) || [""])[0]);
+  }
+  assert.match(await text("/directory/"), /DC02 authenticated Moyo and served SYSVOL\. Her workstation then opened the IT share on NOVA-FILES01/);
+  // ID-02: no universal group claims; office and remote denials are scoped to their records.
+  for (const path of ["/directory/", "/capabilities/identity/", "/capabilities/security/", "/capabilities/files/", "/groups/it-users/"]) {
+    const t = await text(path);
+    for (const re of [/never to one person/i, /only group on/i, /only the resource group appears/i, /No Finance group, no Finance access/, /four departments denied, on the office PC/]) assert(!re.test(t), path + " still says " + re);
+  }
+  assert.match(await text("/capabilities/identity/"), /Office PC: IT allowed, Finance denied\. Remote laptop: IT allowed; Finance, HR, Management and Sales each denied\./);
+  // ID-03: only recorded group locations are drawn in the OU; the rest are a separate list, still linked.
+  await p.goto(host + "/directory/", { waitUntil: "networkidle" });
+  const inOu = await p.locator("#security-groups li[id^='group-']").evaluateAll((l) => l.map((x) => x.id));
+  assert.deepEqual(inOu.sort(), ["group-dl-fs-finance-fullcontrol", "group-dl-fs-management-modify", "group-finance-users", "group-hr-users", "group-it-users", "group-management-users", "group-sales-users"]);
+  const unplaced = p.locator("#unverified-groups");
+  assert.match(await unplaced.locator("> summary").innerText(), /OU location not verified[\s\S]*Not an OU/);
+  assert.deepEqual((await unplaced.locator("li[id^='group-']").evaluateAll((l) => l.map((x) => x.id))).sort(), ["group-dl-fs-finance-modify", "group-dl-fs-hr-modify", "group-dl-fs-it-modify", "group-dl-fs-sales-modify"]);
+  await p.goto(host + "/directory/#group-dl-fs-it-modify", { waitUntil: "networkidle" });
+  assert(await p.locator("#unverified-groups").evaluate((d) => d.open) && await p.locator("#group-dl-fs-it-modify").isVisible(), "deep link opens the unverified list");
+  await p.locator("#group-dl-fs-it-modify a").click(); await p.waitForURL(/\/groups\/dl-fs-it-modify\/$/);
+  assert.match(await p.locator(".dc-sidebar").innerText(), /Location not verified/);
+  await p.goto(host + "/groups/it-users/", { waitUntil: "networkidle" });
+  assert.match(await p.locator(".dc-sidebar").innerText(), /Nova Security groups/);
+  for (const [c, folder] of [["nova-dc01", "domain-controllers"], ["nova-dc02", "domain-controllers"], ["nova-files01", "servers"], ["nova-client", "workstations"], ["nova-lap01", "workstations"]]) {
+    await p.goto(host + "/directory/#computer-" + c, { waitUntil: "networkidle" });
+    assert(await p.locator("#" + folder).evaluate((d) => d.open) && await p.locator(`#${folder} #computer-${c}`).isVisible(), c + " under " + folder);
+  }
+  // ID-04: replicas converge; the recorded FSMO transfer is not erased.
+  const dc2 = await text("/systems/nova-dc02/");
+  assert(!/identical/i.test(dc2) && !/No role transfer or seizure has been performed/.test(dc2));
+  assert.match(dc2, /controlled transfer/);
+  assert(!/identical, writable|DC01 and DC02 identical/.test(await text("/systems/nova-dc01/")));
+  // ID-05: linked is not applied; disabled accounts block new sign-ins only.
+  assert(!/reach him like every employee/.test(await text("/people/john-shaw/")));
+  assert.match(await text("/people/sarah-sales/"), /cannot start a new sign-in/);
+  assert(!/every employee workstation gets/.test(await text("/policies/workstation-baseline/")));
+  await p.close();
+});
+
 await browser.close();
 if (errors.length) { console.error("DIRECTORY QA FAILED: " + errors.join(", ")); process.exit(1); }
 console.log(`All directory, account, group and Group Policy checks PASS (${passed} steps; 20 accounts, 11 groups, 7 GPOs). Automated; a person still needs to read each page.`);

@@ -317,7 +317,9 @@ try {
     await d.locator("#theme-toggle").click();
   });
   await step("Legacy map uses the shared architecture and accepts scenario links", async () => {
-    await d.goto(host+"/map/?line=recovery&focus=nova-files01",{waitUntil:"networkidle"});
+    // MAP-02: the old /map/ address forwards to the one standalone map and keeps its selection.
+    await d.goto(host+"/map/?line=recovery&focus=nova-files01");
+    await d.waitForURL(host+"/infrastructure/?line=recovery&focus=nova-files01"); await d.waitForLoadState("networkidle");
     assert.equal(await d.locator("#diagram [data-node]").count(),23);
     assert.equal(await d.locator("#dependency").inputValue(),"recovery");
     assert(await d.locator('#diagram [data-node="files"]').evaluate(e=>e.classList.contains("emphasized")));
@@ -331,7 +333,7 @@ try {
     assert.equal(await d.locator("#zoom-level").innerText(),"125%");
     await d.locator("#reset-map").click();
     assert.equal(await d.locator("#zoom-level").innerText(),"100%");
-    await d.goto(host+"/map/?line=network",{waitUntil:"networkidle"});
+    await d.goto(host+"/map/?line=network"); await d.waitForURL(host+"/infrastructure/?line=network"); await d.waitForLoadState("networkidle");
     assert.equal(await d.locator('[data-mode="network"]').getAttribute("aria-pressed"),"true");
 
   });
@@ -376,9 +378,9 @@ try {
     assert(await d.locator("[data-gl-row][hidden]").count()>0);
   });
   await step("Old URLs redirect to the new pages", async () => {
-    await d.goto(host + "/company/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/map\/$/);
+    await d.goto(host + "/company/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/infrastructure\/$/);
     await d.goto(host + "/tour/", { waitUntil: "domcontentloaded" }); await d.waitForURL(url => url.pathname === "/");
-    await d.goto(host + "/areas/control-room/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/map\//);
+    await d.goto(host + "/areas/control-room/", { waitUntil: "domcontentloaded" }); await d.waitForURL(/\/infrastructure\//);
   });
   await step("Domain controller profiles explain replication and outage with original evidence", async () => {
     const phone = await page({ viewport: { width: 320, height: 800 }, colorScheme: "dark", reducedMotion: "reduce" });
@@ -429,11 +431,11 @@ try {
   for (const width of [320, 375, 390]) {
     await step(`${width}px: menu hit target, no overflow on five pages, same map with zoom and list as an extra`, async () => {
       const m = await page({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
-      for (const path of ["/", "/map/", "/incidents/dns-client-outage/", "/changes/", "/roadmap/"]) {
+      for (const path of ["/", "/infrastructure/", "/incidents/dns-client-outage/", "/changes/", "/roadmap/"]) {
         await m.goto(host + path, { waitUntil: "networkidle" });
         const o = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(o <= 1, `${path} overflows by ${o}px at ${width}`);
       }
-      await m.goto(host + "/map/", { waitUntil: "networkidle" });
+      await m.goto(host + "/infrastructure/", { waitUntil: "networkidle" });
       // The phone shows the same map (fit to width) with zoom controls; the text list is an optional extra.
       assert(await m.locator("#map-scroll").isVisible()); assert(!(await m.locator("#mobile-list").isVisible()));
       assert.equal(await m.locator("#diagram [data-node]").count(),23);
@@ -441,7 +443,7 @@ try {
       assert(await m.locator("#zoom-in").isVisible()); await m.locator("#zoom-in").tap(); assert(parseInt(await m.locator("#zoom-level").innerText())>fitZoom);
       await m.locator("#list-toggle").tap(); assert(await m.locator("#mobile-list").isVisible()); await m.locator("#list-toggle").tap();
       await m.locator("#expand-map").tap(); assert(await m.locator("#map-panel").evaluate(e=>e.classList.contains("is-fullscreen"))); await m.locator("#expand-map").tap();
-      const tapNote=m.locator('#diagram [data-node="ansible"]'); await tapNote.scrollIntoViewIfNeeded(); await tapNote.tap(); assert.equal(await tapNote.getAttribute("aria-expanded"),"true"); assert.match(m.url(),/\/map\/$/);
+      const tapNote=m.locator('#diagram [data-node="ansible"]'); await tapNote.scrollIntoViewIfNeeded(); await tapNote.tap(); assert.equal(await tapNote.getAttribute("aria-expanded"),"true"); assert.match(m.url(),/\/infrastructure\/$/);
       const summary = m.locator(".nv-menu summary"); const box = await summary.boundingBox(); assert(box.height >= 44 && box.width >= 44);
       assert(await m.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("summary") !== null, { x: box.x + box.width / 2, y: box.y + box.height / 2 }), "menu button is covered");
       await summary.click(); await m.locator('.nv-menu nav a[href="/roadmap/"]').click(); await m.waitForURL(/\/roadmap\/$/);

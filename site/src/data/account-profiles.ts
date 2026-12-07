@@ -127,7 +127,7 @@ const bulkRelated: RelatedItem = { title: "A bulk onboarding script left half-cr
 
 const extras: Record<string, Extra> = {
   moyo: {
-    intro: `Moyo signs in once with her company account. The domain controllers confirm who she is. The file server then compares her groups with each folder’s permissions. Her OU only organizes the account and decides which policies reach it; it opens no folder by itself.`,
+    intro: `Moyo signs in once with her company account. The domain controllers confirm who she is. The file server then compares her groups with each folder’s permissions. Her OU only organizes the account and sets which linked policies are in scope for it; it opens no folder by itself.`,
     outcomes: [
       { tone: "allow", label: "IT folder · Allowed", text: "Recorded in her session on the office PC and again on the remote laptop.", href: "files/#share-it" },
       { tone: "deny", label: "Finance folder · Denied", text: "None of her groups is on the Finance permissions.", href: "files/#share-finance" },
@@ -167,9 +167,9 @@ const extras: Record<string, Extra> = {
         steps: [
           ["Controller down", "DC01 was switched off on purpose."],
           ["New controller", "Moyo’s computer looked up the domain controllers again and chose DC02."],
-          ["Still working", "Through DC02 she reached SYSVOL and her IT folder."],
+          ["Still working", "DC02 authenticated her and served SYSVOL. Her computer then opened the IT share on NOVA-FILES01, which kept serving files."],
         ],
-        takeaway: "Her account is held on both controllers, so losing one did not stop her signing in or opening her files.",
+        takeaway: "Her account is held on both controllers, so losing DC01 did not stop her signing in. Her files live on NOVA-FILES01, not on a domain controller.",
         evidence: ["dc02-sysvol-available"],
         links: [["The DC01 outage test", "incidents/dc01-outage/"], ["NOVA-DC02", "systems/nova-dc02/"]],
       },
@@ -192,7 +192,7 @@ const extras: Record<string, Extra> = {
       { title: "The folder was visible, but access was denied.", href: "incidents/file-permission-denial/", kind: "Blind fault injection", outcome: "One explicit child-folder Deny found and removed." },
       { title: "One failed file share hid two separate faults.", href: "incidents/two-faults-one-symptom/", kind: "Blind fault injection", outcome: "DNS and her group membership repaired in turn; access retested." },
       { title: "My access checker denied a user who had access.", href: "incidents/group-acl-name-mismatch/", kind: "Unplanned", outcome: "The checker compared group names wrongly; fixed, and her real result stayed IT allowed, Finance denied." },
-      { title: "DC01 went offline. Sign-ins kept working through DC02.", href: "incidents/dc01-outage/", kind: "Planned test", outcome: "Her sign-in and IT folder kept working through DC02." },
+      { title: "DC01 went offline. Sign-ins kept working through DC02.", href: "incidents/dc01-outage/", kind: "Planned test", outcome: "DC02 kept her signed in; the IT share on NOVA-FILES01 stayed available." },
       { title: "The employee could sign in, but her departmental drive was missing.", href: "incidents/missing-departmental-drive/", kind: "Unplanned", outcome: "On the remote laptop the drive appeared after a restart; no policy root cause claimed." },
       { title: "The file server looked down. It was DNS.", href: "incidents/dns-client-outage/", kind: "Planned test", outcome: "Wrong client DNS server found and corrected." },
     ],
@@ -200,13 +200,13 @@ const extras: Record<string, Extra> = {
     evidence: ["two-faults-group-membership", "two-faults-cifs-ticket"],
   },
   "john-shaw": {
-    intro: `John’s account sits in the Contractors OU, inside Nova Users. Policies linked to Nova Users reach him like every employee. One more policy is linked only to Contractors: it denies removable storage.`,
+    intro: `John’s account sits in the Contractors OU, inside Nova Users. Policies linked to Nova Users are in scope for him through inheritance; his own policy report shows which ones actually applied. One more policy is linked only to Contractors: it denies removable storage.`,
     stories: [{
       id: "usb-restriction",
       title: "The contractor USB restriction, from setting to drive",
       steps: [
         ["Configured", "The policy denies all removable storage classes and write access to removable disks, under User Configuration."],
-        ["Linked", "It is linked to the Contractors OU only, so it reaches John and not Moyo."],
+        ["Linked", "It is linked to the Contractors OU only, so it is in scope for John and not for Moyo."],
         ["Processed", "gpresult in John’s session lists the contractor restriction and the company wallpaper as applied."],
         ["Tested with a real drive", "On the remote laptop, Moyo could use a USB drive, John was denied the same drive, and Moyo was then allowed again."],
       ],
@@ -275,11 +275,11 @@ const extras: Record<string, Extra> = {
         ["Moved", "It was moved to Nova Disabled Objects and its description was updated. The script logged each step."],
         ["Checked", "The access checker answered DENY for the Sales share: the account is disabled."],
       ],
-      takeaway: "Disabling the account, not only removing the group, is what stops it signing in.",
+      takeaway: "Disabling the account, not only removing the group, is what stops new sign-ins. Ending sessions that were already open is a separate step and was not tested.",
       links: [["Disabled objects OU", "directory/#disabled-objects"]],
     }],
     accessTests: ["Access analysis for the Sales share: DENY, because the account is disabled."],
-    restrictions: ["Disabled: the account cannot sign in.", "No company group membership remains after offboarding."],
+    restrictions: ["Disabled: the account cannot start a new sign-in. Sessions or tickets that already existed were not tested.", "No company group membership remains after offboarding."],
     checks: [
       { id: "check-offboarded", name: "Disabled and moved", why: "Confirms the offboarding left the account disabled in the right OU.", where: "Domain controller or management PC with AD tools", method: 'Get-ADUser -Identity "cr011.sales" | Select-Object Name,Enabled,DistinguishedName', expected: "Enabled False; DN in Nova Disabled Objects.", observed: "Recorded: Disabled True and CN=Sarah Sales,OU=Nova Disabled Objects,DC=nova,DC=corp.", interpretation: "Offboarding state confirmed.", state: "Recorded test" },
       { id: "check-disabled-access", name: "Access analysis for the Sales share", why: "A disabled account must not be treated as having access.", where: "Administrative PowerShell with AD tools, the Test-UserAccess.ps1 access checker", method: '.\\Test-UserAccess.ps1 -SamAccountName "cr011.sales" -ShareName "Sales"', expected: "DENY", observed: "Recorded: DENY - The AD account is disabled.", interpretation: "The checker accounts for the disabled state.", state: "Recorded test" },
@@ -288,14 +288,14 @@ const extras: Record<string, Extra> = {
     journals: [J.directory, J.automation],
   },
   "gui-pilot": {
-    restrictions: ["Disabled: the account cannot sign in."],
+    restrictions: ["Disabled: the account cannot start a new sign-in."],
     journals: [J.directory, J.automation],
   },
   administrator: {
     accessTests: ["No session test with this account is recorded. The saved share list on NOVA-FILES01 gives BUILTIN\\Administrators full access to the administrative shares."],
     restrictions: ["Highly privileged: member of Domain Admins, Enterprise Admins and Schema Admins.", "The domain lockout setting for the Administrator account is enabled in the saved Default Domain Policy."],
   },
-  guest: { restrictions: ["Disabled: nobody can sign in as Guest."] },
+  guest: { restrictions: ["Disabled: no new sign-in as Guest is possible."] },
   krbtgt: { restrictions: ["Disabled by design. Active Directory uses its secret to sign Kerberos tickets; nobody signs in with it."] },
   "svc-backup": { restrictions: ["Not linked to any running service in the records. Before it is used, the service that signs in with it should be checked."] },
   "svc-fileserver": { restrictions: ["Not linked to any running service in the records. The file server’s own service logons are a separate configuration fact."] },
@@ -378,7 +378,7 @@ export function accountProfile(i: DirectoryIdentity): ObjectProfileData {
   policyItems.push(x.policyNote ? "Recorded: " + x.policyNote : "No policy result (gpresult) is recorded for this account.");
 
   const restrictionItems = [...(x.restrictions ?? [])];
-  if (!restrictionItems.length) restrictionItems.push(i.enabled ? "No account-specific restriction is recorded beyond the domain password and lockout rules." : "Disabled: the account cannot sign in.");
+  if (!restrictionItems.length) restrictionItems.push(i.enabled ? "No account-specific restriction is recorded beyond the domain password and lockout rules." : "Disabled: the account cannot start a new sign-in.");
 
   const inside: ObjRow[] = [
     {

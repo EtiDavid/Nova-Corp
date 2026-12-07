@@ -220,6 +220,33 @@ await step("Kerberos: authentication is not authorization; evidence opens; time 
   await p.close();
 });
 
+await step("Final correction GLOSS-01: extended entries, old DNS/SYSVOL addresses and every in-text glossary link", async () => {
+  const p = await page();
+  await p.goto(host + "/glossary/", { waitUntil: "networkidle" });
+  const expect = { wireguard: "/learn/wireguard/", smb: "/learn/smb/", dfs: "/files/dfs/", "windows-server-backup": "/files/backup/", kerberos: "/learn/kerberos/" };
+  for (const [id, href] of Object.entries(expect)) {
+    assert.equal(await p.locator("#" + id).getAttribute("data-cat"), "Extended", id + " is Extended");
+    assert.equal(await p.locator("#" + id + " .gl-explore a").getAttribute("href"), href, id + " links to its canonical page");
+  }
+  // Settings stay on the machine and network pages: the DNS entry points there and is not an article.
+  assert.equal(await p.locator("#dns").getAttribute("data-cat"), "Simple");
+  assert(await p.locator('#dns a[href="/systems/nova-dc01/#dns"]').count() === 1);
+  // The JSON export is a secondary utility link, not a dashboard.
+  assert.equal(await p.locator('a[href="/glossary.json"]').count(), 1);
+  for (const [from, id] of [["services/dns/", "dns"], ["learn/dns/", "dns"], ["learn/sysvol/", "sysvol"]]) {
+    await p.goto(host + "/" + from, { waitUntil: "networkidle" });
+    await p.waitForURL((u) => u.pathname + u.hash === "/glossary/#" + id, { timeout: 5000 });
+    assert(await p.locator("#" + id).evaluate((e) => e.open), from + " opens " + id);
+  }
+  // Every glossary/#term link on any built page names an existing entry (DNS, SYSVOL, FSMO, TGT, DDNS mentions…).
+  const ids = new Set(glossary.map((g) => g.id));
+  const missing = new Set();
+  const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const x = join(d, f.name); if (f.isDirectory()) walk(x); else if (f.name.endsWith(".html")) for (const m of readFileSync(x, "utf8").matchAll(/glossary\/#([a-z0-9-]+)/g)) if (!ids.has(m[1])) missing.add(m[1] + " in " + x.slice(dist.length)); } };
+  walk(dist);
+  assert.equal(missing.size, 0, "unknown glossary anchors: " + [...missing].slice(0, 5).join(", "));
+  await p.close();
+});
+
 await browser.close();
 if (errors.length) { console.error("GLOSSARY QA FAILED: " + errors.join(", ")); process.exit(1); }
 console.log(`All glossary and technology checks PASS (${passed} steps; ${glossary.length} terms: ${simple.length} simple, ${extended.length} extended). Automated; a person still needs to read each entry.`);

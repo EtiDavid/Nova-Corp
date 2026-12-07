@@ -152,6 +152,26 @@ await step("Phone light and dark: no overflow, commands scroll inside their bloc
   }
 });
 
+await step("Final correction INC-01: every step has expected, actual and a recorded command or method; unproven causes are not headed as root cause", async () => {
+  const bad = [];
+  for (const slug of readdirSync(dist + "incidents", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    const html = readFileSync(dist + "incidents/" + slug + "/index.html", "utf8");
+    if (/http-equiv="refresh"/.test(html)) continue;
+    const steps = html.split('<li class="inc-step"').slice(1).map((x) => x.split("</ol>")[0]);
+    steps.forEach((x, i) => {
+      const t = x.replace(/<[^>]+>/g, " ");
+      if (!/Expected/.test(t)) bad.push(slug + " step " + (i + 1) + " expected");
+      if (!/Actual|Observed/.test(t)) bad.push(slug + " step " + (i + 1) + " actual");
+      if (!/<pre|Method|not recorded/.test(x)) bad.push(slug + " step " + (i + 1) + " command or method");
+    });
+    const status = (html.match(/data-incident-status>([\s\S]*?)<\/span>/) || [])[1] || "";
+    const head = (html.match(/<h2 id="cause">([^<]*)/) || [])[1] || "";
+    if (/cause not proven|unproven|no (policy )?root cause/i.test(status) && head !== "Finding (cause not proven)") bad.push(slug + " heading " + head);
+    if (/data-mm-viewer/.test(html)) bad.push(slug + " has a map");
+  }
+  assert.deepEqual(bad, []);
+});
+
 await browser.close();
 if (errors.length) { console.error("INCIDENT QA FAILED: " + errors.join(", ")); process.exit(1); }
 console.log(`All Home Lab Incident checks PASS (${passed} steps; ${routes.length} pages). Automated; a person still needs to read each investigation against its journal.`);

@@ -27,14 +27,26 @@ After setting up the VLANs, virtual machines on them could not reach their gatew
 
 ### 1. Rule out the usual suspects
 
-I considered incorrect VLAN tagging, a missing gateway, a wrong subnet, DHCP failure and a firewall block. I checked the VLAN interfaces, the gateway addresses, the DHCP configuration and the Proxmox bridge configuration.
+I considered incorrect VLAN tagging, a missing gateway, a wrong subnet, DHCP failure and a firewall block.
+
+**Method:** I checked the VLAN interfaces, the gateway addresses, the DHCP configuration and the Proxmox bridge configuration. The journal lists what was checked but not the exact commands or screens.
+
+**Expected:** if one of these were wrong, it would show up as a misconfiguration.
 
 **Actual:** each of them looked correctly configured.
 
 ### 2. Look at who was doing the tagging
 
-The virtual machine adapters were set to a VLAN tag, and pfSense was already tagging on the trunk interface. **What it means:** the frames were tagged twice, so the other side did not process them.
+**Method:** compare the VLAN tag on the virtual machine adapters with the trunk configuration on pfSense (exact screens not recorded).
+
+**Expected:** only one layer adds the VLAN tag on a trunk.
+
+**Actual:** the virtual machine adapters were set to a VLAN tag, and pfSense was already tagging on the trunk interface. **What it means:** the frames were tagged twice, so the other side did not process them.
 
 ### 3. One layer does the tagging
 
-I removed the tag from the virtual machine network adapters so that only pfSense tags. **Actual:** clients got connectivity immediately.
+**Method:** I removed the tag from the virtual machine network adapters so that only pfSense tags (exact screens not recorded).
+
+**Expected:** with a single tag, the clients reach their gateways.
+
+**Actual:** clients got connectivity immediately.

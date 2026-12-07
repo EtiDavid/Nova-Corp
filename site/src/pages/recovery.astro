@@ -31,7 +31,7 @@ const facts = [
 const toc: [string, string][] = [["Snapshot, backup, replication", "kinds"], ["Architecture", "architecture"], ["Mechanisms", "mechanisms"], ["Recovery stories", "stories"], ["What is not proven", "gaps"], ["Checks", "checks"], ["Engineering journals", "journals"]];
 const fields: [keyof (typeof mechanisms)[number], string][] = [["source", "Source"], ["protects", "Protects"], ["target", "Target"], ["frequency", "Frequency"], ["retention", "Retention"], ["method", "Recovery method"], ["observed", "Observed result"], ["limit", "Limitation"]];
 ---
-<BaseLayout title="Recovery" description="How Nova Corp can get files, servers, configuration and access back: every recorded snapshot, backup, archive, copy and replication, what was restored, and what is not proven." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Recovery" }]}>
+<BaseLayout title="Recovery" description="How Nova Corp can get files, servers, configuration and access back: every recorded snapshot, backup, archive, copy and replication, what was restored, and what is not proven." breadcrumbs={[{ label: "Map", href: "infrastructure/" }, { label: "Recovery" }]}>
 <ProfileShell title="Recovery" role="Backup and recovery architecture" logo={icon("backup")} lead="Where every copy of Nova Corp's data and configuration lives, which ones have actually been restored, and what would be lost with the single physical host." facts={facts} toc={toc} profileTitle="Recovery architecture" pageClass="machine-profile object-profile recovery-page">
   <section class="dc-section" aria-labelledby="what">
     <h2 id="what">Why recovery needs more than one kind of copy</h2>

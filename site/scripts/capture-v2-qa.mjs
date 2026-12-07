@@ -9,7 +9,7 @@ const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--p
 try {
   for (let n = 0; n < 60; n++) { try { if ((await fetch(host + "/")).ok) break; } catch {} await new Promise(r => setTimeout(r, 300)); }
   const browser = await chromium.launch({ executablePath: bin, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const shots = [["home", "/"], ["map", "/map/?focus=nova-files01"], ["incident-dns", "/incidents/dns-client-outage/"], ["changes", "/changes/"], ["roadmap", "/roadmap/"]];
+  const shots = [["home", "/"], ["map", "/infrastructure/?focus=nova-files01"], ["incident-dns", "/incidents/dns-client-outage/"], ["changes", "/changes/"], ["roadmap", "/roadmap/"]];
   for (const [theme, scheme] of [["light", "light"], ["dark", "dark"]]) for (const [view, vp, mobile] of [["desktop", { width: 1440, height: 900 }, false], ["mobile", { width: 390, height: 844 }, true]]) {
     const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce" });
     const p = await ctx.newPage();

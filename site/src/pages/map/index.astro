@@ -1,5 +1,6 @@
 ---
-import NovaLayout from "../../layouts/NovaLayout.astro";
-import ProjectMap from "../../components/project/ProjectMap.astro";
+// MAP-02: one standalone master map. /infrastructure/ is the canonical address (header navigation and machine
+// breadcrumbs already use it); this older address forwards there with its ?focus=/?view=/?line=/?scenario= and #hash.
+import LegacyRedirect from "../../components/LegacyRedirect.astro";
 ---
-<NovaLayout title="Infrastructure" description="The shared Nova Corp master architecture. Explore network and service dependencies." current="map"><div class="project-first"><ProjectMap standalone/></div></NovaLayout>
+<LegacyRedirect to="infrastructure/" label="the infrastructure map" title="The infrastructure map has moved" keepQuery />

@@ -13,18 +13,18 @@ try {
 
   await step("Without JavaScript: key pages are readable and the map links work", async () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
-    for (const [url, min] of [["/", 800], ["/map/", 400], ["/incidents/dns-client-outage/", 800], ["/systems/nova-files01/", 800], ["/learn/kerberos/", 400]]) {
+    for (const [url, min] of [["/", 800], ["/infrastructure/", 400], ["/incidents/dns-client-outage/", 800], ["/systems/nova-files01/", 800], ["/learn/kerberos/", 400]]) {
       await p.goto(host + url); assert.equal(await p.locator("h1").count() >= 1, true, url + " has an h1");
       assert.ok((await p.locator("main").innerText()).length > min, url + " has readable text without JS");
     }
-    await p.goto(host + "/map/"); const links = await p.locator('main a[href*="/systems/"]').count(); assert.ok(links >= 5, "map or line list links to systems without JS (" + links + ")");
+    await p.goto(host + "/infrastructure/"); const links = await p.locator('main a[href*="/systems/"]').count(); assert.ok(links >= 5, "map or line list links to systems without JS (" + links + ")");
     await p.goto(host + "/learn/smb/"); assert.ok((await p.locator(".xf-text li").count()) > 10, "figure steps are available as text without JS");
     await ctx.close();
   });
 
   await step("Keyboard: skip link first, every stop has a visible focus style, no trap", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
-    for (const url of ["/", "/map/", "/systems/nova-dc01/", "/incidents/dns-client-outage/", "/glossary/"]) {
+    for (const url of ["/", "/infrastructure/", "/systems/nova-dc01/", "/incidents/dns-client-outage/", "/glossary/"]) {
       await p.goto(host + url); await p.keyboard.press("Tab");
       assert.match(await p.evaluate(() => document.activeElement?.textContent || ""), /skip/i, url + " skip link first");
       const seen = new Set(); let bad = [];
@@ -60,11 +60,11 @@ try {
   });
 
   await step("No horizontal scroll or clipped content at 360, 390, 768, 1024, 1440 and 1920", async () => {
-    const urls = ["/", "/map/", "/incidents/", "/incidents/dns-client-outage/", "/incidents/dc02-cannot-reach-dc01/", "/systems/nova-files01/", "/systems/nova-prox01/", "/changes/", "/changes/CR-013/", "/learn/kerberos/", "/learn/powershell/", "/directory/", "/groups/", "/groups/it-users/", "/policies/", "/policies/contractor-usb/", "/network/", "/network/rules/", "/network/aliases/", "/learn/wireguard/", "/files/", "/files/permissions/", "/people/moyo/", "/glossary/", "/about/", "/recovery/", "/roadmap/", "/search/"];
+    const urls = ["/", "/infrastructure/", "/incidents/", "/incidents/dns-client-outage/", "/incidents/dc02-cannot-reach-dc01/", "/systems/nova-files01/", "/systems/nova-prox01/", "/changes/", "/changes/CR-013/", "/learn/kerberos/", "/learn/powershell/", "/directory/", "/groups/", "/groups/it-users/", "/policies/", "/policies/contractor-usb/", "/network/", "/network/rules/", "/network/aliases/", "/learn/wireguard/", "/files/", "/files/permissions/", "/people/moyo/", "/glossary/", "/about/", "/recovery/", "/roadmap/", "/search/"];
     for (const w of [360, 390, 768, 1024, 1440, 1920]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }); const p = await ctx.newPage();
       for (const u of urls) { await p.goto(host + u); const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, `${u} overflows by ${over}px at ${w}`); }
-      await p.goto(host + "/map/"); const frame = await p.locator("#map-panel").boundingBox(); assert.ok(frame && frame.x >= -1 && frame.x + frame.width <= w + 1, "map frame fits viewport at " + w); {const scroll = await p.locator("#map-scroll").boundingBox(); assert.ok(scroll && scroll.x + scroll.width <= w + 1, "map viewport is contained at "+w);}
+      await p.goto(host + "/infrastructure/"); const frame = await p.locator("#map-panel").boundingBox(); assert.ok(frame && frame.x >= -1 && frame.x + frame.width <= w + 1, "map frame fits viewport at " + w); {const scroll = await p.locator("#map-scroll").boundingBox(); assert.ok(scroll && scroll.x + scroll.width <= w + 1, "map viewport is contained at "+w);}
       await ctx.close();
     }
   });

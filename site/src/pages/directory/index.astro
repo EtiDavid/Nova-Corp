@@ -46,7 +46,7 @@ const map: Map = {
       { zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"] },
       { link: "DNS, Kerberos and LDAP pass through the firewall", kind: "network" },
       { node: "fw" },
-      { link: "Only directory services are allowed into INFRA", kind: "network" },
+      { link: "Routed through pfSense to the domain controllers. This diagram follows the directory-service path only.", kind: "network" },
       { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["dc1", "dc2"], note: "Both controllers hold the whole directory and replicate directly inside VLAN 20." },
     ],
   },
@@ -62,28 +62,28 @@ const stories = [
   },
   {
     id: "access", title: "Groups decide which folder opens",
-    steps: [["Account", "Moyo’s account sits in the IT OU. The OU organizes it and decides which policies reach it."], ["Department group", "She is a member of IT_Users, a global group for IT staff."], ["Resource group", "IT_Users is nested in DL_FS_IT_Modify, the only group on the IT folder’s permissions."]] as [string, string][],
-    takeaway: "Moyo could open IT and was denied Finance. Adding or removing a person changes one group, not every folder.",
+    steps: [["Account", "Moyo’s account sits in the IT OU. The OU organizes it and sets which linked policies are in scope for it; the OU itself grants no file access."], ["Department group", "She is a member of IT_Users, a global group for IT staff."], ["Resource group", "IT_Users is nested in DL_FS_IT_Modify, the resource group that gives IT staff Change on the IT share and Modify on the folder. Administrators and SYSTEM entries are also on those lists."]] as [string, string][],
+    takeaway: "Moyo could open IT and was denied Finance. For ordinary departmental access, adding or removing a person changes one group, not every folder.",
     links: [["How access works for Moyo", "people/moyo/#how-it-works"], ["IT_Users", "groups/it-users/"], ["DL_FS_IT_Modify", "groups/dl-fs-it-modify/"]] as [string, string][],
   },
   {
     id: "controller-lost", title: "One controller goes offline",
-    steps: [["DC01 off", "DC01 was switched off on purpose."], ["Find another", "The workstation looked up the controllers again and chose DC02."], ["Still working", "Moyo signed in, reached SYSVOL and opened her IT folder through DC02."], ["DC01 back", "Replication health and one test object were checked; a policy refresh completed."]] as [string, string][],
-    takeaway: "Two writable controllers keep sign-ins working when one stops. Both run on the same physical host, so they do not protect against losing the host.",
+    steps: [["DC01 off", "DC01 was switched off on purpose."], ["Find another", "The workstation looked up the controllers again and chose DC02."], ["Still working", "DC02 authenticated Moyo and served SYSVOL. Her workstation then opened the IT share on NOVA-FILES01, which kept serving files."], ["DC01 back", "Replication health and one test object were checked; a policy refresh completed."]] as [string, string][],
+    takeaway: "With two writable controllers, the tested workstation and account could still sign in when one stopped. Both run on the same physical host, so they do not protect against losing the host.",
     evidence: ["dc02-sysvol-available", "dc01-recovery-gpupdate"], links: [["The DC01 outage test", "incidents/dc01-outage/"], ["NOVA-DC02", "systems/nova-dc02/"]] as [string, string][],
   },
 ];
 const checks: Check[] = [
   { name: "List the organizational units", why: "Confirms the folder structure shown in the tree.", where: "Domain controller or management PC with AD tools", method: "Get-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName", expected: "The 16 OUs in the tree.", observed: "Recorded: the directory inventory lists exactly 16.", interpretation: "Structure only; says nothing about access.", state: "Recorded configuration" },
-  { name: "Find where an account lives", why: "An account’s OU decides which policies reach it.", where: "Domain controller or management PC with AD tools", method: "Get-ADUser moyo | Select-Object Name, DistinguishedName", expected: "CN=Moyo Agunbiade,OU=IT,OU=Nova Users,DC=nova,DC=corp", observed: "Recorded in Moyo’s user policy report.", interpretation: "Placement, not access.", state: "Recorded test" },
-  { name: "Find where a computer lives", why: "A computer’s OU decides which computer policies reach it.", where: "Domain controller or management PC with AD tools", method: "Get-ADComputer NOVA-LAP01 | Select-Object Name, DistinguishedName, Enabled", expected: "CN=NOVA-LAP01,OU=Workstations,OU=Nova-Computers,DC=nova,DC=corp, enabled.", observed: "Recorded during the laptop onboarding.", interpretation: "Confirms the join landed in the right OU.", state: "Recorded test" },
+  { name: "Find where an account lives", why: "An account’s OU sets which linked policies are in scope for it.", where: "Domain controller or management PC with AD tools", method: "Get-ADUser moyo | Select-Object Name, DistinguishedName", expected: "CN=Moyo Agunbiade,OU=IT,OU=Nova Users,DC=nova,DC=corp", observed: "Recorded in Moyo’s user policy report.", interpretation: "Placement, not access.", state: "Recorded test" },
+  { name: "Find where a computer lives", why: "A computer’s OU sets which linked computer policies are in scope for it.", where: "Domain controller or management PC with AD tools", method: "Get-ADComputer NOVA-LAP01 | Select-Object Name, DistinguishedName, Enabled", expected: "CN=NOVA-LAP01,OU=Workstations,OU=Nova-Computers,DC=nova,DC=corp, enabled.", observed: "Recorded during the laptop onboarding.", interpretation: "Confirms the join landed in the right OU.", state: "Recorded test" },
   { name: "Who is in a department group", why: "Direct members of the department group.", where: "Domain controller or management PC with AD tools", method: "Get-ADGroupMember IT_Users | Select-Object Name", expected: "David Eti, Moyo Agunbiade and Isaac Technology.", observed: "Recorded in the directory inventory.", interpretation: "Membership is not the same as a tested folder result.", state: "Recorded configuration" },
   { name: "Discover both controllers", why: "Clients can only fail over to a controller they can find.", where: "A domain workstation", method: 'Resolve-DnsName -Type SRV "_ldap._tcp.dc._msdcs.nova.corp"', expected: "Records for NOVA-DC01 and NOVA-DC02.", observed: "Recorded from the remote laptop: four service-record queries answered by both controllers.", interpretation: "Discovery works; it does not test sign-in by itself.", state: "Recorded test" },
-  { name: "Replication health", why: "Both controllers accept changes and must stay identical.", where: "Either domain controller", method: "repadmin /replsummary", expected: "Zero failures.", observed: "Recorded after a deliberate divergence was repaired, and after DC01 returned.", interpretation: "Healthy at those checks; not continuous monitoring.", state: "Recorded test" },
+  { name: "Replication health", why: "Both controllers accept changes; replication makes them converge on the same directory when it is healthy.", where: "Either domain controller", method: "repadmin /replsummary", expected: "Zero failures.", observed: "Recorded after a deliberate divergence was repaired, and after DC01 returned.", interpretation: "Healthy at those checks; not continuous monitoring.", state: "Recorded test" },
   { name: "Which policies reach an OU", why: "Shows linked and inherited policy for a location.", where: "Domain controller or management PC with the GroupPolicy module", method: 'Get-GPInheritance -Target "OU=IT,OU=Nova Users,DC=nova,DC=corp"', expected: "Wallpaper and drive mapping inherited from Nova Users, plus the Default Domain Policy.", observed: "Recorded on the remote laptop: Moyo’s user policy report listed the wallpaper and drive-mapping policies as applied.", interpretation: "The report shows the result for one account.", state: "Recorded test" },
 ];
 const related = [
-  { title: "DC01 went offline. Sign-ins kept working through DC02.", href: "incidents/dc01-outage/", kind: "Planned test", outcome: "Sign-in and the IT share kept working through DC02." },
+  { title: "DC01 went offline. Sign-ins kept working through DC02.", href: "incidents/dc01-outage/", kind: "Planned test", outcome: "DC02 kept Moyo signed in; the IT share on NOVA-FILES01 stayed available." },
   { title: "Two online domain controllers disagreed about a new object.", href: "incidents/replication-divergence/", kind: "Planned test", outcome: "Divergence detected, replication repaired and checked." },
   { title: "One failed file share hid two separate faults.", href: "incidents/two-faults-one-symptom/", kind: "Blind fault injection", outcome: "A wrong DNS record and a removed group membership, repaired in turn." },
   { title: "My access checker denied a user who had access.", href: "incidents/group-acl-name-mismatch/", kind: "Unplanned", outcome: "Group-name comparison fixed; positive and negative checks passed." },
@@ -101,7 +101,7 @@ const journals: [string, string][] = [
 ];
 const technologies: [string, string][] = [["DNS", "glossary/#dns"], ["Kerberos", "learn/kerberos/"], ["LDAP", "glossary/#ldap"], ["SYSVOL", "glossary/#sysvol"], ["NETLOGON", "glossary/#netlogon"], ["Replication", "glossary/#replication"], ["SMB", "learn/smb/"]];
 ---
-<BaseLayout title="Company directory" description="Nova Corp's Active Directory: what it does, where it runs, how sign-in and access work, and every OU, account, group and computer in an explorer you can open." breadcrumbs={[{label:"Map",href:"map/"},{label:"Company directory"}]}>
+<BaseLayout title="Company directory" description="Nova Corp's Active Directory: what it does, where it runs, how sign-in and access work, and every OU, account, group and computer in an explorer you can open." breadcrumbs={[{label:"Map",href:"infrastructure/"},{label:"Company directory"}]}>
 <ProfileShell title="Company directory" role="Active Directory · nova.corp" logo={adIconSvg("ou", 48)} lead="Nova Corp keeps every company account, computer and group in one central directory, Active Directory, on two domain controllers." facts={facts} fullFacts={fullFacts} toc={toc} profileTitle="Directory profile" pageClass="ad-page machine-profile object-profile">
   <section class="dc-section" aria-labelledby="ad-what">
     <h2 id="ad-what">Active Directory</h2>
@@ -109,7 +109,7 @@ const technologies: [string, string][] = [["DNS", "glossary/#dns"], ["Kerberos",
     <dl class="ad-terms" id="ad-terms">
       <div><dt>Organizational unit (OU)</dt><dd>A folder that organizes accounts and computers, for example the IT department. Policies are linked to OUs. Being in an OU does not open any shared folder.</dd></div>
       <div><dt>Security group</dt><dd>A list of members that is given access. Moyo is in <a href={base+"groups/it-users/"}>IT_Users</a>, which sits inside <a href={base+"groups/dl-fs-it-modify/"}>DL_FS_IT_Modify</a>, the group allowed to edit the IT folder.</dd></div>
-      <div><dt>Group Policy</dt><dd>Settings Windows applies automatically, such as the wallpaper or a mapped drive. A policy is linked to the domain or an OU and reaches every account or computer inside. <a href={base+"policies/"}>Group Policy in Nova Corp</a>.</dd></div>
+      <div><dt>Group Policy</dt><dd>Settings Windows applies automatically, such as the wallpaper or a mapped drive. A policy is linked to the domain or an OU; the accounts and computers inside are in scope, unless security filtering or item-level targeting narrows it. Whether it actually applied is shown by a policy report such as gpresult. <a href={base+"policies/"}>Group Policy in Nova Corp</a>.</dd></div>
     </dl>
   </section>
 
