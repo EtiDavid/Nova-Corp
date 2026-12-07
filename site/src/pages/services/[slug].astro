@@ -1,8 +1,9 @@
 ---
-import FirewallPolicy from "../../components/project/FirewallPolicy.astro";
-import SystemPath from "../../components/project/SystemPath.astro";
+import { glossaryById, termHref } from "../../data/glossary.mjs";
+import { serviceHref } from "../../data/canonical-registry.mjs";
 import DetailGuide from "../../components/project/DetailGuide.astro";
 import NovaLayout from "../../layouts/NovaLayout.astro";
+import LegacyRedirect from "../../components/LegacyRedirect.astro";
 import DnsClient from "../../components/nova/xf/DnsClient.astro";
 import FileShare from "../../components/nova/xf/FileShare.astro";
 import DcSignIn from "../../components/nova/xf/DcSignIn.astro";
@@ -10,8 +11,6 @@ import ReplicationGap from "../../components/nova/xf/ReplicationGap.astro";
 import FilesDoors from "../../components/nova/xf/FilesDoors.astro";
 import FileRecovery from "../../components/nova/xf/FileRecovery.astro";
 import GpoLink from "../../components/nova/xf/GpoLink.astro";
-import VlanTags from "../../components/nova/xf/VlanTags.astro";
-import FirewallRules from "../../components/nova/xf/FirewallRules.astro";
 import ProxmoxLayers from "../../components/nova/xf/ProxmoxLayers.astro";
 import { loadNova, typeLabel } from "../../lib/nova";
 export async function getStaticPaths() {
@@ -31,26 +30,29 @@ const concepts:Record<string,string> = {
   "proxmox-backups":"proxmox","vlan-segmentation":"vlan"
 };
 const concept=concepts[id];
+// Step 4: the Active Directory and Group Policy explainers merged into their canonical pages.
+const merged:Record<string,[string,string,string]>={"active-directory":["directory/","the company directory","Active Directory is now explained on the company directory page"],"group-policy":["policies/","Group Policy","Group Policy is now explained on the Group Policy page"],
+  // Step 5: Kerberos has one extended page; DNS and replication are simple terms whose real settings are on the domain controllers.
+  kerberos:["learn/kerberos/","Kerberos","Kerberos is now explained on its technology page"],dns:["glossary/#dns","DNS in the glossary","DNS is now explained in the glossary"],replication:["glossary/#replication","AD replication in the glossary","AD replication is now explained in the glossary"],
+  // Step 6: pfSense is explored through its firewall; VLANs through the network page's catalogue.
+  "pfsense-firewall":["systems/nova-fw01/","NOVA-FW01","pfSense is now explained on the NOVA-FW01 page"],"vlan-segmentation":["network/#vlans","the network page","VLAN segmentation is now explained on the network page"],
+  // Step 7: file services and recovery have one extended page each.
+  dfs:["files/dfs/","the DFS namespace","DFS is now explained on the DFS namespace page"],"smb-ntfs":["learn/smb/","SMB","SMB and NTFS are now explained on the SMB page"],"shadow-copies":["files/shadow-copies/","Shadow Copies","Shadow Copies are now explained on the Shadow Copies page"],"windows-server-backup":["files/backup/","Windows Server Backup","Windows Server Backup is now explained on its page"],"proxmox-backups":["systems/nova-prox01/#vm-backups","NOVA-PROX01 VM archives","Proxmox backups are now explained on the NOVA-PROX01 page"],
+  // Step 10: the last service duplicate. The physical-host layers and the nested-virtualization investigation are on NOVA-PROX01.
+  "nested-virtualization":["systems/nova-prox01/#physical-host","NOVA-PROX01","Nested virtualization is now explained on the NOVA-PROX01 page"]};
+const movedTo=merged[id];
 const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id === d));
 ---
-<NovaLayout title={v.name} description={v.summary.length < 70 ? `${v.summary} How it works in the Nova Corp lab, and where it broke.` : v.summary} current="map">
+{movedTo ? <LegacyRedirect to={movedTo[0]} label={movedTo[1]} title={movedTo[2]} /> : <NovaLayout title={v.name} description={v.summary.length < 70 ? `${v.summary} How it works in the Nova Corp lab, and where it broke.` : v.summary} current="map">
   <section class:list={["incident-head",{"service-network":id==="pfsense-firewall"}]}><div class="wrap prose-narrow">
     <p class="tiny"><a href={base + "map/?line=" + v.line}>← {line.name} line on the map</a></p>
     <h1 style="margin-top:10px">{v.name}</h1>
     <p class="lead">{id==="pfsense-firewall"?"pfSense is the software on NOVA-FW01 that connects the lab’s networks. It checks each new connection against a list of rules.":v.summary}</p>
   </div></section>
-{id==="pfsense-firewall" ? <section class="wrap prose-narrow">
-    <h2>Why files open but firewall settings stay locked</h2>
-    <p>The office PC sends requests for other networks to its gateway, NOVA-FW01. The firewall checks where each request came from, where it is going and which service it needs.</p>
-    <SystemPath title="Opening a shared document" nodes={["client","fw","files"]} labels={["VLAN 40 · asks for a file","TCP 445 · allowed to VLAN 20"]} caption="The file server then checks the employee’s permissions. Two people can reach the same server and see different folders." />
-    <p>What if the same PC asks for the firewall’s settings page? The request matches a block on ports 80 and 443 before it reaches the wider allow rule. An administrator uses a separate VPN to manage the firewall.</p>
-    <details><summary>Read all saved rules and later changes by interface</summary><FirewallPolicy /></details>
-  </section> : <DetailGuide />}
+<DetailGuide />
   <div class="wrap prose-narrow" style="padding-bottom:40px">
     {id!=="pfsense-firewall"&&<details><summary>In Nova Corp · Implementation details</summary><p>{v.inNova}</p></details>}
-    {id==="vlan-segmentation"&&<p><a href={base+"network/"}>See the five VLANs and their roles</a> · <a href={base+"network/rules/#client"}>Follow the office workstation rules</a></p>}
-    {id==="pfsense-firewall" && <nav aria-label="Firewall route and rule references"><p><a href={base+"systems/nova-fw01/"}>NOVA-FW01 firewall profile</a> · <a href={base+"network/"}>Network overview</a> · <a href={base+"network/rules/"}>What each interface allows and blocks</a></p></nav>}
-    {concept&&<p><a href={base+"learn/"+concept+"/"}>Read the concept guide</a>{id==="smb-ntfs"&&<> · <a href={base+"learn/ntfs/"}>Learn NTFS folder permissions</a></>}</p>}
+    {concept&&<p><a href={base+termHref(glossaryById(concept)!)}>{glossaryById(concept)!.category==="Extended"?"Read the technology page":"Read the glossary entry"}</a>{id==="smb-ntfs"&&<> · <a href={base+"files/permissions/"}>Learn NTFS folder permissions</a></>}</p>}
     <details data-service-walkthrough><summary>Open the interactive walkthrough</summary>
     {id === "dns" && <DnsClient />}
     {id === "dfs" && <FileShare start="with" />}
@@ -60,19 +62,17 @@ const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id
     {id === "shadow-copies" && <FileRecovery start="prev" />}
     {id === "windows-server-backup" && <FileRecovery start="backup" />}
     {id === "group-policy" && <GpoLink />}
-    {id === "vlan-segmentation" && <VlanTags />}
-    {id === "pfsense-firewall" && <FirewallRules />}
     {id === "nested-virtualization" && <ProxmoxLayers start="stack" />}
     {id === "proxmox-backups" && <ProxmoxLayers start="space" />}
     </details>
     <p style="margin-top:12px"><b>Runs on:</b> {v.runsOn.map((s: string, n: number) => <>{n ? ", " : ""}<a href={base + "systems/" + s + "/"}>{nova.stationById(s)?.name ?? s}</a></>)}
-      {needs.length > 0 && <> · <b>Depends on:</b> {needs.map((d: any, n: number) => <>{n ? ", " : ""}<a href={base + "services/" + d.id + "/"}>{d.name}</a></>)}</>}</p>
+      {needs.length > 0 && <> · <b>Depends on:</b> {needs.map((d: any, n: number) => <>{n ? ", " : ""}<a href={base + serviceHref(d.id)}>{d.name}</a></>)}</>}</p>
     {broke.length > 0 && <>
       <h2 style="margin-top:28px">Related tests and investigations</h2>
       <ul class="plainlist">{broke.map((n: any) => <li><span class={"type " + n.type} style="margin-right:8px">{typeLabel[n.type]}</span><a href={base + "incidents/" + n.slug + "/"}>{n.shortTitle ?? n.title}</a></li>)}</ul></>}
     <h2 style="margin-top:28px">Where it was built</h2>
     <p style="margin-top:6px">{v.builtBy.map((c: string, n: number) => <>{n ? ", " : ""}<a href={base + "changes/" + c + "/"}>{c}</a></>)}</p>
   </div>
-</NovaLayout>
+</NovaLayout>}
 
 <style>.service-network h1{font-size:clamp(2rem,4.5vw,4rem);line-height:1.12}.service-network .lead{margin-top:1rem}.service-network{padding-bottom:2rem}</style>

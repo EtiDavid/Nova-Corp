@@ -1,0 +1,20 @@
+---
+/**
+ * One collapsible group of technical checks in the approved DC01/DC02 format.
+ * Each check: what it verifies, the exact command, and the expected (or recorded) result.
+ * Extra notes for the group go in the default slot, inside the disclosure.
+ */
+export type Check = { label: string; command: string; expected: string; where?: string };
+interface Props { summary: string; checks: Check[]; id?: string; open?: boolean }
+const { summary, checks, id, open = false } = Astro.props;
+---
+<details id={id} open={open}>
+  <summary>{summary}</summary>
+  {checks.map(({ label, command, expected, where }) => <div class="dc-check">
+    <h3>{label}</h3>
+    {where && <p><strong>Where:</strong> {where}</p>}
+    <pre><code>{command}</code></pre>
+    <p>{expected}</p>
+  </div>)}
+  <slot />
+</details>

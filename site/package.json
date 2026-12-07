@@ -33,7 +33,16 @@
     "test:secrets": "node scripts/scan-secrets.mjs",
     "test:facts": "node scripts/fact-check.mjs",
     "test:project-first": "node scripts/validate-project-first.mjs",
-    "test:simulator": "node scripts/test-access-simulator.mjs"
+    "test:simulator": "node scripts/test-access-simulator.mjs",
+    "test:registry": "node scripts/check-canonical-registry.mjs",
+    "test:machines": "node scripts/smoke-machines.mjs",
+    "test:directory": "node scripts/smoke-directory.mjs",
+    "test:glossary": "node scripts/smoke-glossary.mjs",
+    "test:network": "node scripts/smoke-network.mjs",
+    "test:files": "node scripts/smoke-files.mjs",
+    "test:capabilities": "node scripts/smoke-capabilities.mjs",
+    "test:incidents-ui": "node scripts/smoke-incidents.mjs",
+    "test:journeys": "node scripts/smoke-journeys.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.0",

@@ -23,15 +23,16 @@ copyStatus: "rewritten"
 
 ## How I worked it out
 
+### 1. Check how old the latest successful backup is
+
 The backup job was scheduled, so I expected a recent backup. The monitor said otherwise.
+
+**Expected:** a recent successful domain controller backup, because the job was scheduled.
 
 **Observed:** the latest successful domain controller backup was 48.82 hours old.
 
 {{evidence:dc-backup-health-failed}}
 
+## Lesson
 
-**Cause:** the domain controller had been powered off. The scheduled job runs inside the machine, so a machine that is off cannot run it.
-
-**Fix:** a fresh System State backup, then a check of the writers and recovery versions.
-
-**Lesson:** a schedule is not evidence that a backup happened. Freshness has to be monitored.
+A schedule is not evidence that a backup happened. Freshness has to be monitored.

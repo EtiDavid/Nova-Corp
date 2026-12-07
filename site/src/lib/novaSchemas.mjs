@@ -44,10 +44,14 @@ export const changeSchema = z.object({
 }).strict().refine(c => c.status !== "done" || !!c.journal, { message: "a done change needs a journal link" })
   .refine(c => c.status !== "done" || (c.built && c.built.length > 0), { message: "a done change needs a \"built\" list" });
 
+/** One glossary entry (src/data/glossary.mjs). Simple terms are complete; Extended terms name one canonical page. */
+const sitePath = z.string().regex(/^(?!\/)(?!https?:)[^\s]*$/, "a site-relative path without the base URL");
 export const glossarySchema = z.object({
-  id: id, term: z.string(), aliases: z.array(z.string()).default([]), short: z.string().min(10), inNova: z.string().min(10),
-  seeAlso: z.array(id).default([]), copyStatus: copy
-}).strict();
+  id: id, term: z.string(), full: z.string().optional(), aliases: z.array(z.string()).default([]),
+  category: z.enum(["Simple", "Extended"]), meaning: z.string().min(20), example: z.string().min(20),
+  related: z.array(z.tuple([z.string(), sitePath])).default([]), explore: z.tuple([z.string(), sitePath]).optional(),
+  status: z.string().optional(), legacy: z.array(sitePath).optional()
+}).strict().refine(g => (g.category === "Extended") === !!g.explore, { message: "Extended terms (and only they) need one canonical explore page" });
 
 export const journeySchema = z.object({
   id: id, title: z.string(), featured: z.boolean().default(false),

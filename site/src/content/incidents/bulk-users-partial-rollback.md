@@ -17,6 +17,6 @@ saw: "A bulk account setup reported a password error and left incomplete, disabl
 cause: "The tool created the accounts before checking whether the new passwords could be set. A failure left the accounts behind."
 fix: "The tool was changed to clean up incomplete accounts when a later step failed. The weak-password test was repeated."
 proof: "A valid import created five accounts in the intended department and group. Repeating the import skipped the accounts already created."
-limits: "This covers the bulk-user script only. The other scripts have their own failure records in CR-011."
+limits: "This covers the bulk-user script only. The other scripts have their own failure records in the toolkit journal."
 copyStatus: "rewritten"
 ---

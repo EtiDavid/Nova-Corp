@@ -1,59 +1,170 @@
 ---
-import DetailGuide from "../../components/project/DetailGuide.astro";
+/**
+ * Canonical Active Directory page (v2 §4.1). Merges the former Active Directory learning page and the
+ * service explainer. Order: Active Directory → Where it fits → How it works → Inside Active Directory →
+ * Technical checks, related tests and journals. Legacy anchors (#ad-what, #ad-terms, #ad-inside, #ad-checks)
+ * and every OU id stay valid.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { organizationalUnits, identities, directorySource } from "../../data/directory";
-const base=import.meta.env.BASE_URL;
-const roots=organizationalUnits.filter(o=>!o.parent);
-const children=(slug:string)=>organizationalUnits.filter(o=>o.parent===slug);
-const rootUsers=identities.filter(i=>i.category==="built-in"||i.slug==="test-user");
+import ProfileShell from "../../components/profile/ProfileShell.astro";
+import AdExplorer from "../../components/directory/AdExplorer.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import Evidence from "../../components/machine/Evidence.astro";
+import CheckTable from "../../components/machine/CheckTable.astro";
+import OpenHashTarget from "../../components/machine/OpenHashTarget.astro";
+import { adIconSvg } from "../../components/directory/ad-icon-svg";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { organizationalUnits, identities } from "../../data/directory";
+import { accessGroups } from "../../data/groups";
+import { companyPolicies } from "../../data/policies";
+import type { Check, MachineMap as Map } from "../../components/machine/types";
+const base = import.meta.env.BASE_URL;
+const enabled = identities.filter(i => i.enabled).length;
+const linked = companyPolicies.filter(p => p.link).length;
+const facts = [
+  { label: "Domain", value: "nova.corp" },
+  { label: "Domain controllers", value: "NOVA-DC01 · NOVA-DC02", href: "directory/#domain-controllers" },
+  { label: "Where they run", value: "INFRA / VLAN 20 on NOVA-PROX01", href: "systems/nova-prox01/" },
+  { label: "Organizational units", value: String(organizationalUnits.length) },
+  { label: "User accounts", value: `${identities.length} · ${enabled} enabled, ${identities.length - enabled} disabled` },
+  { label: "Security groups", value: `62 · ${accessGroups.length} created for Nova Corp`, href: "groups/" },
+  { label: "Computer accounts", value: "5 · 2 domain controllers, 1 server, 2 workstations", href: "directory/#nova-computers" },
+];
+const fullFacts = [
+  { label: "DNS", value: "Active Directory-integrated, on both controllers" },
+  { label: "Group Policy objects", value: `${companyPolicies.length} · ${linked} linked`, href: "policies/" },
+  { label: "Recycle Bin", value: "Enabled; a deleted object was restored with its identity" },
+  { label: "Source", value: "Directory inventory and the later laptop join", href: "reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/" },
+];
+const toc: [string, string][] = [["Where it fits", "where-it-fits"], ["How it works", "how-it-works"], ["Inside Active Directory", "ad-inside"], ["Technical checks", "ad-checks"], ["Related tests and incidents", "related"], ["Engineering journals", "journals"]];
+const map: Map = {
+  title: "Where the directory sits in the lab",
+  host: {
+    label: 'Single physical Windows host · <a href="' + base + 'systems/nova-prox01/">NOVA-PROX01</a>',
+    rows: [
+      { zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"] },
+      { link: "DNS, Kerberos and LDAP pass through the firewall", kind: "network" },
+      { node: "fw" },
+      { link: "Only directory services are allowed into INFRA", kind: "network" },
+      { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["dc1", "dc2"], note: "Both controllers hold the whole directory and replicate directly inside VLAN 20." },
+    ],
+  },
+  caption: "The workstation finds a controller through DNS and signs in there. Either controller can answer.",
+};
+const stories = [
+  {
+    id: "sign-in", title: "Moyo signs in",
+    steps: [["Find a controller", "Her computer asks DNS for the domain’s service records and gets DC01 and DC02."], ["Prove who she is", "She types her password once. A controller checks it and gives her a Kerberos ticket."], ["Open a folder", "Her computer shows that ticket and gets one more, for NOVA-FILES01. Her password is not sent again."]] as [string, string][],
+    takeaway: "Signing in proves who she is. It does not open every folder: the file server decides that with her groups.",
+    proof: "Recorded: from the remote laptop Moyo got a ticket-granting ticket using AES-256 and service tickets from both controllers. Getting tickets is not folder authorization.",
+    evidence: ["cra:laptop-kerberos-tickets"], links: [["Moyo’s account", "people/moyo/"], ["Kerberos", "learn/kerberos/"]] as [string, string][],
+  },
+  {
+    id: "access", title: "Groups decide which folder opens",
+    steps: [["Account", "Moyo’s account sits in the IT OU. The OU organizes it and decides which policies reach it."], ["Department group", "She is a member of IT_Users, a global group for IT staff."], ["Resource group", "IT_Users is nested in DL_FS_IT_Modify, the only group on the IT folder’s permissions."]] as [string, string][],
+    takeaway: "Moyo could open IT and was denied Finance. Adding or removing a person changes one group, not every folder.",
+    links: [["How access works for Moyo", "people/moyo/#how-it-works"], ["IT_Users", "groups/it-users/"], ["DL_FS_IT_Modify", "groups/dl-fs-it-modify/"]] as [string, string][],
+  },
+  {
+    id: "controller-lost", title: "One controller goes offline",
+    steps: [["DC01 off", "DC01 was switched off on purpose."], ["Find another", "The workstation looked up the controllers again and chose DC02."], ["Still working", "Moyo signed in, reached SYSVOL and opened her IT folder through DC02."], ["DC01 back", "Replication health and one test object were checked; a policy refresh completed."]] as [string, string][],
+    takeaway: "Two writable controllers keep sign-ins working when one stops. Both run on the same physical host, so they do not protect against losing the host.",
+    evidence: ["dc02-sysvol-available", "dc01-recovery-gpupdate"], links: [["The DC01 outage test", "incidents/dc01-outage/"], ["NOVA-DC02", "systems/nova-dc02/"]] as [string, string][],
+  },
+];
+const checks: Check[] = [
+  { name: "List the organizational units", why: "Confirms the folder structure shown in the tree.", where: "Domain controller or management PC with AD tools", method: "Get-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName", expected: "The 16 OUs in the tree.", observed: "Recorded: the directory inventory lists exactly 16.", interpretation: "Structure only; says nothing about access.", state: "Recorded configuration" },
+  { name: "Find where an account lives", why: "An account’s OU decides which policies reach it.", where: "Domain controller or management PC with AD tools", method: "Get-ADUser moyo | Select-Object Name, DistinguishedName", expected: "CN=Moyo Agunbiade,OU=IT,OU=Nova Users,DC=nova,DC=corp", observed: "Recorded in Moyo’s user policy report.", interpretation: "Placement, not access.", state: "Recorded test" },
+  { name: "Find where a computer lives", why: "A computer’s OU decides which computer policies reach it.", where: "Domain controller or management PC with AD tools", method: "Get-ADComputer NOVA-LAP01 | Select-Object Name, DistinguishedName, Enabled", expected: "CN=NOVA-LAP01,OU=Workstations,OU=Nova-Computers,DC=nova,DC=corp, enabled.", observed: "Recorded during the laptop onboarding.", interpretation: "Confirms the join landed in the right OU.", state: "Recorded test" },
+  { name: "Who is in a department group", why: "Direct members of the department group.", where: "Domain controller or management PC with AD tools", method: "Get-ADGroupMember IT_Users | Select-Object Name", expected: "David Eti, Moyo Agunbiade and Isaac Technology.", observed: "Recorded in the directory inventory.", interpretation: "Membership is not the same as a tested folder result.", state: "Recorded configuration" },
+  { name: "Discover both controllers", why: "Clients can only fail over to a controller they can find.", where: "A domain workstation", method: 'Resolve-DnsName -Type SRV "_ldap._tcp.dc._msdcs.nova.corp"', expected: "Records for NOVA-DC01 and NOVA-DC02.", observed: "Recorded from the remote laptop: four service-record queries answered by both controllers.", interpretation: "Discovery works; it does not test sign-in by itself.", state: "Recorded test" },
+  { name: "Replication health", why: "Both controllers accept changes and must stay identical.", where: "Either domain controller", method: "repadmin /replsummary", expected: "Zero failures.", observed: "Recorded after a deliberate divergence was repaired, and after DC01 returned.", interpretation: "Healthy at those checks; not continuous monitoring.", state: "Recorded test" },
+  { name: "Which policies reach an OU", why: "Shows linked and inherited policy for a location.", where: "Domain controller or management PC with the GroupPolicy module", method: 'Get-GPInheritance -Target "OU=IT,OU=Nova Users,DC=nova,DC=corp"', expected: "Wallpaper and drive mapping inherited from Nova Users, plus the Default Domain Policy.", observed: "Recorded on the remote laptop: Moyo’s user policy report listed the wallpaper and drive-mapping policies as applied.", interpretation: "The report shows the result for one account.", state: "Recorded test" },
+];
+const related = [
+  { title: "DC01 went offline. Sign-ins kept working through DC02.", href: "incidents/dc01-outage/", kind: "Planned test", outcome: "Sign-in and the IT share kept working through DC02." },
+  { title: "Two online domain controllers disagreed about a new object.", href: "incidents/replication-divergence/", kind: "Planned test", outcome: "Divergence detected, replication repaired and checked." },
+  { title: "One failed file share hid two separate faults.", href: "incidents/two-faults-one-symptom/", kind: "Blind fault injection", outcome: "A wrong DNS record and a removed group membership, repaired in turn." },
+  { title: "My access checker denied a user who had access.", href: "incidents/group-acl-name-mismatch/", kind: "Unplanned", outcome: "Group-name comparison fixed; positive and negative checks passed." },
+  { title: "A bulk onboarding script left half-created accounts.", href: "incidents/bulk-users-partial-rollback/", kind: "Unplanned", outcome: "Rollback and clean five-user onboarding verified." },
+  { title: "The folder was visible, but access was denied.", href: "incidents/file-permission-denial/", kind: "Blind fault injection", outcome: "One explicit child-folder Deny found and removed." },
+];
+const journals: [string, string][] = [
+  ["Install Active Directory and DNS (CR-003)", "reference/Documentation/Change-Requests/Journal-CR-003/"],
+  ["Directory accounts, OUs and groups (CR-005)", "reference/Documentation/Change-Requests/Journal-CR-005/"],
+  ["Group Policy management (CR-006)", "journals/CR-006_Group_Policy_Management_Beautified/"],
+  ["PowerShell user administration (CR-011)", "journals/CR-011_PowerShell_Administration_Toolkit/"],
+  ["Second domain controller and resilience (CR-013)", "journals/CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal/"],
+  ["Joining the remote laptop to the domain (CR-A)", "changes/CR-A/"],
+  ["Original directory inventory", "reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/"],
+];
+const technologies: [string, string][] = [["DNS", "glossary/#dns"], ["Kerberos", "learn/kerberos/"], ["LDAP", "glossary/#ldap"], ["SYSVOL", "glossary/#sysvol"], ["NETLOGON", "glossary/#netlogon"], ["Replication", "glossary/#replication"], ["SMB", "learn/smb/"]];
 ---
-<BaseLayout title="People and company directory" description="Explore Nova Corp's actual directory structure: 16 OUs, 20 lab identities, 11 custom groups and tested access paths." breadcrumbs={[{label:"Map",href:"map/"},{label:"Company directory"}]}>
-<section class="page-head"><div class="container">
-<div class="eyebrow">People & Identity / Company directory</div>
-<h1>Company directory</h1>
-<p class="lead" style="margin-top:17px">Browse the recorded company accounts, computers and departments. An organizational unit (OU) organizes objects and helps scope policy. Security groups connect accounts to access rules.</p>
-<div class="button-row" style="margin-top:22px"><a class="btn" href={base+"people/moyo/"}>Follow an employee's file access →</a><a class="btn ghost" href={base+"groups/"}>Explore security groups</a></div>
-</div></section>
-<DetailGuide />
-<section class="section compact"><div class="container">
-  <div class="stats-strip" style="margin:0 0 36px">
-    <div class="stat"><b>16</b><span>Documented organizational units</span></div>
-    <div class="stat"><b>20</b><span>Accounts of different types</span></div>
-    <div class="stat"><b>62</b><span>Security groups, 11 company-created</span></div>
-  </div>
-  <div class="grid-main">
-    <div>
-      <section class="content-section">
-        <h2>Explore the directory tree</h2>
-        <p class="muted" style="margin-top:12px"><a href={base+"computers/"}>Also explore the four domain-joined computer objects →</a></p>
-        <p class="muted" style="margin:13px 0 20px">Select any OU to see its documented role and direct entries. Parent-child links are real; built-in Users is a container, not a seventeenth OU.</p>
-        <div class="paper panel">
-          <div class="directory-tree"><p class="kicker">nova.corp / Directory root</p>
-          {roots.map(ou=><div class="ou-branch"><a class="tree-item" href={base+"directory/ous/"+ou.slug+"/"}><strong>{ou.name}</strong><span aria-hidden="true">→</span></a>
-            {children(ou.slug).length>0 && <div class="tree-children">{children(ou.slug).map(child=><a class="tree-item" href={base+"directory/ous/"+child.slug+"/"}>{child.name}<span aria-hidden="true">→</span></a>)}</div>}
-          </div>)}
-          <details style="margin-top:14px"><summary><strong>Built-in Users container (CN, not an OU)</strong></summary>
-            <ul class="plain-list" style="margin-top:12px">{rootUsers.map(u=><li><a href={base+"people/"+u.slug+"/"}>{u.name}</a> — {u.enabled?"enabled":"disabled"} {u.category} identity</li>)}</ul>
-          </details>
-          </div>
-        </div>
-      </section>
-      <section class="content-section">
-        <div class="paper panel"><p class="kicker">Policies & workplace rules</p><h2 style="margin:12px 0 16px">Seven policies, six active links, one empty object.</h2>
-        <p class="muted">Explore domain password rules, the workstation baseline and contractor restrictions. Each policy separates configured OU scope from client-side proof.</p>
-        <div class="button-row" style="margin-top:18px"><a class="btn small" href={base+"policies/"}>Explore Group Policy →</a><a class="btn ghost small" href={base+"policies/contractor-usb/"}>See a tested example</a></div></div>
-      </section>
-      <section class="content-section">
-        <div class="section-heading"><h2>Browse directory accounts</h2><a class="text-link" href={base+"groups/"}>Open groups →</a></div>
-        <p class="muted" style="margin:10px 0 20px">These are directory records, not a payroll list. Service accounts, built-in accounts and disposable test users are labeled separately.</p>
-        <div class="card-list">{identities.map(user=><a class="system-card" href={base+"people/"+user.slug+"/"}><small>{user.category.replace("-"," ")} · {user.enabled?"Enabled":"Disabled at last check"}</small><h3>{user.name}</h3><p>{user.location}</p><span class="readmore">Open directory identity →</span></a>)}</div>
-      </section>
-    </div>
-    <aside>
-      <div class="sidebox"><h3>What does an OU do?</h3><p class="muted">It organizes directory objects and offers a place to link Group Policy. Being in the OU does not mean a given GPO was proven applied to the user's session.</p><a class="evidence-link" href="https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/POLICIES.md">See linked policy objects ↗</a></div>
-      <div class="sidebox"><h3>Groups are a separate path</h3><p class="muted">Department Global groups collect identities. Domain Local groups are placed on file share and folder ACLs.</p><a class="evidence-link" href={base+"groups/"}>Explore the 11 company groups →</a></div>
-      <div class="sidebox"><h3>Evidence and boundaries</h3><p class="muted">The directory snapshot has 16 OUs, 20 user objects and 62 security groups. I created 11 of the groups. The other 51 are built in and are in the technical source.</p><a class="evidence-link" href={directorySource}>Original directory snapshot ↗</a></div>
-    </aside>
-  </div>
-</div></section>
+<BaseLayout title="Company directory" description="Nova Corp's Active Directory: what it does, where it runs, how sign-in and access work, and every OU, account, group and computer in an explorer you can open." breadcrumbs={[{label:"Map",href:"map/"},{label:"Company directory"}]}>
+<ProfileShell title="Company directory" role="Active Directory · nova.corp" logo={adIconSvg("ou", 48)} lead="Nova Corp keeps every company account, computer and group in one central directory, Active Directory, on two domain controllers." facts={facts} fullFacts={fullFacts} toc={toc} profileTitle="Directory profile" pageClass="ad-page machine-profile object-profile">
+  <section class="dc-section" aria-labelledby="ad-what">
+    <h2 id="ad-what">Active Directory</h2>
+    <p>Each employee has one company account. When Moyo signs in to a company computer, Windows asks a domain controller to check her password. The same account then opens her department’s shared folder, with no second login. Computers join the domain too, so IT can manage them centrally with Group Policy.</p>
+    <dl class="ad-terms" id="ad-terms">
+      <div><dt>Organizational unit (OU)</dt><dd>A folder that organizes accounts and computers, for example the IT department. Policies are linked to OUs. Being in an OU does not open any shared folder.</dd></div>
+      <div><dt>Security group</dt><dd>A list of members that is given access. Moyo is in <a href={base+"groups/it-users/"}>IT_Users</a>, which sits inside <a href={base+"groups/dl-fs-it-modify/"}>DL_FS_IT_Modify</a>, the group allowed to edit the IT folder.</dd></div>
+      <div><dt>Group Policy</dt><dd>Settings Windows applies automatically, such as the wallpaper or a mapped drive. A policy is linked to the domain or an OU and reaches every account or computer inside. <a href={base+"policies/"}>Group Policy in Nova Corp</a>.</dd></div>
+    </dl>
+  </section>
+
+  <section class="dc-section" aria-labelledby="where-it-fits">
+    <h2 id="where-it-fits">Where it fits</h2>
+    <MachineMap map={map} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How it works</h2>
+    {stories.map((s, i) => <div class="mx-scenario" id={s.id}>
+      <figure class="cap-focus-map cap-example" data-capability-example>
+        <figcaption><h3>{i + 1}. {s.title}</h3></figcaption>
+        <ol class="cap-example-steps" style={`--steps: ${s.steps.length}`}>{s.steps.map(([l, t]) => <li><h4>{l}</h4><p>{t}</p></li>)}</ol>
+        <p>{s.takeaway}</p>
+      </figure>
+      {s.proof && <p>{s.proof}</p>}
+      {s.evidence?.length ? <details class="mx-proof"><summary>See the recorded evidence</summary><Evidence ids={s.evidence} /></details> : null}
+      <p class="mx-links">{s.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={base + h}>{l}</a></Fragment>)}</p>
+    </div>)}
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="ad-inside">
+      <h2 id="ad-inside">Inside Active Directory</h2>
+      <p>The whole nova.corp tree, as Active Directory Users and Computers shows it. Open a folder, or search, then select an account, group or computer to open its profile. Computers open on their machine page’s Active Directory account.</p>
+      <AdExplorer />
+    </section>
+
+    <section class="dc-section" aria-labelledby="ad-checks">
+      <h2 id="ad-checks">Technical checks</h2>
+      <p>Read-only checks. Membership alone does not prove a person can open a folder: the folder’s permissions, any Deny entries and the network path decide.</p>
+      <CheckTable checks={checks} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="related">
+      <h2 id="related">Related tests and incidents</h2>
+      <ul class="mx-records">{related.map((r) => <li><a href={base + r.href}>{r.title}</a> <span class="mx-kind">{r.kind}</span><span class="mx-outcome">{r.outcome}</span></li>)}</ul>
+    </section>
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">{journals.map(([l, h]) => <li><a href={base + h}>{l}</a></li>)}</ul>
+      <p class="mx-links">Related technologies: {technologies.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={base + h}>{l}</a></Fragment>)}</p>
+      <p class="mx-links"><a href={base + "reference/explore/services/ACTIVE_DIRECTORY/"}>Original Active Directory explanation</a> · <a href={base + "reference/explore/DIRECTORY_SNAPSHOT_2026-11-22/"}>Directory inventory</a></p>
+      <p class="mx-links">Original PDF: <a href={base + "pdf-journals/CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal.pdf"}>Second domain controller and resilience</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
 </BaseLayout>
+
+<style>
+.ad-terms { display: grid; gap: 12px; margin: 12px 0 0; }
+.ad-terms div { padding: 12px 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+.ad-terms dt { font-weight: 600; color: var(--c-blue); }
+.ad-terms dd { margin: 4px 0 0; max-width: 73ch; }
+</style>

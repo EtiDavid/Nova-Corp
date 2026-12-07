@@ -1,0 +1,27 @@
+---
+/**
+ * Numbered story panels (the machine-profile scenario pattern): steps, takeaway, the recorded proof,
+ * optional evidence screenshots, an optional focused map and onward links. Shared by the technology
+ * template and the network overview so both read the same way.
+ */
+import MachineMap from "../machine/MachineMap.astro";
+import Evidence from "../machine/Evidence.astro";
+import type { Story } from "../directory/types";
+interface Props { stories: Story[] }
+const { stories } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+---
+{stories.map((s, i) => <div class="mx-scenario" id={s.id}>
+  <figure class="cap-focus-map cap-example" data-capability-example>
+    <figcaption><h3>{i + 1}. {s.title}</h3></figcaption>
+    {s.example && <p class="mx-example"><strong>Example:</strong>{" "}{s.example}</p>}
+    <ol class="cap-example-steps" style={`--steps: ${s.steps.length}`}>{s.steps.map(([l, t]) => <li><h4>{l}</h4><p set:html={t} /></li>)}</ol>
+    <p>{s.takeaway}</p>
+  </figure>
+  {s.map && <MachineMap map={s.map} headingLevel="h3" />}
+  {s.status && <p class="mx-links"><span class={"mx-state " + s.status.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, "")}>{s.status}</span></p>}
+  {s.proof && <p set:html={s.proof} />}
+  {s.evidence?.length ? <details class="mx-proof"><summary>{s.evidenceLabel ?? "See the recorded evidence"}</summary><Evidence ids={s.evidence} /></details> : null}
+  {s.links?.length ? <p class="mx-links">{s.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</p> : null}
+</div>)}

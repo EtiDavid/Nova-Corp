@@ -1,53 +1,107 @@
 ---
-import NovaLayout from "../../layouts/NovaLayout.astro";
-import {D,badge,caseHref} from "../../lib/project-first.mjs";
-import {loadNova} from "../../lib/nova";
-import ServiceFlow from "../../components/project/ServiceFlow.astro";
+/**
+ * "What the Lab Covers" — one template for all eleven capability pages (v2 Step 8).
+ * Exactly five content sections: opening and example, focused map, How everything works (five processes),
+ * Inside <topic> (navigation tree to canonical pages) and Related incidents. Content: src/data/capability-pages.ts.
+ * Old anchors (#how, #components, #technical, #related and the former component ids such as #dc1) still resolve:
+ * section anchors map to their new section, component ids forward to the component's canonical page.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import StoryPanels from "../../components/profile/StoryPanels.astro";
 import AccessSimulator from "../../components/project/AccessSimulator.astro";
-import CapabilityExample from "../../components/project/CapabilityExample.astro";
-import {capabilityGuides} from "../../data/capability-guides";
-import prototypes from "../../data/capability-prototypes.json";
-import allFlows from "../../data/capability-flows.json";
-import explanations from "../../data/capability-explanations.json";
-import "../../styles/project-first.css";
-export function getStaticPaths(){return Object.keys(D.caps).map(id=>({params:{id},props:{id}}));}
-const {id}=Astro.props as {id:string};const cap=D.caps[id];const base=import.meta.env.BASE_URL;const nova=await loadNova();
-const special:Record<string,string[]>={identity:["dc1","dc2","client","files","laps","sync"],network:["staff","admin","router","ddns","fw","prox","branch"],virtualization:["prox","fw","dc1","dc2","files","client"],files:["files","client","dc1","dc2"],security:["admin","fw","prox","laps","ca","intune","toolkit"],automation:["toolkit","ansible","ci","dc1","build"],monitoring:["localmon","mon","dc1","dc2","files","prox","jira"],recovery:["localbackup","bkp","external","dc1","files","fw","prox"],operations:["jira","customers","toolkit","client"],devops:["web","build","rpt","db","ci","ansible"],cloud:["entra","m365","intune","sync","testpc","dc1"]};
-const ids=[...new Set([...Object.values(D.nodes).filter(n=>n.cap===id).map(n=>n.id),...(special[id]||[])])];
-const serviceIds:Record<string,string[]>={identity:["active-directory","group-policy","kerberos","dns","replication"],network:["pfsense-firewall","vlan-segmentation","wireguard","dhcp"],virtualization:["nested-virtualization","proxmox-backups"],files:["smb-ntfs","dfs","shadow-copies"],security:["pfsense-firewall","group-policy"],automation:["powershell"],monitoring:[],recovery:["windows-server-backup","proxmox-backups","shadow-copies"],operations:["group-policy"],devops:[],cloud:[]};
-const services: {id:string;name:string;summary:string}[]=nova.services.filter((s:{id:string})=>(serviceIds[id]||[]).includes(s.id));
-const flows=allFlows[id as keyof typeof allFlows]||[];
-const deep=explanations[id as keyof typeof explanations];
-const identity=id==="identity";
-const guide=capabilityGuides[id];
-const intro=identity?prototypes.identity.intro:guide.intro;
-const topics=identity?prototypes.identity.topics:guide.topics.map(([title,copy,flowIds])=>({title,copy,flows:flowIds??[]}));
-const evidence=identity?prototypes.identity.evidence:guide.evidence;
-const featuredLinks=id==="identity"||id==="network"?prototypes[id].links:[];
-const related=D.cases.filter(c=>c.nodes.some(n=>ids.includes(n)));
+import "../../styles/profile-shell.css";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { D, icon } from "../../lib/project-first.mjs";
+import { nodeTargets } from "../../data/canonical-registry.mjs";
+import { loadNova, typeLabel } from "../../lib/nova";
+import { capabilityPages, capabilityOrder } from "../../data/capability-pages";
+export function getStaticPaths() { return capabilityOrder.map((id) => ({ params: { id }, props: { id } })); }
+const { id } = Astro.props as { id: string };
+const cap = D.caps[id];
+const page = capabilityPages[id];
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const nova = await loadNova();
+const incidents = page.incidents.map((slug) => {
+  const i = nova.incidents.find((x: any) => x.slug === slug);
+  if (!i) throw new Error(`Unknown incident ${slug} on capability ${id}`);
+  return { title: i.title, href: "incidents/" + slug + "/", kind: typeLabel[i.type] ?? i.type, outcome: i.outcome ?? "" };
+});
+const related = [...incidents, ...(page.cases ?? []).map(([title, h, kind, outcome]) => ({ title, href: h, kind, outcome }))];
+const isPlanned = cap.status === "planned";
+// Former anchors: old section ids and the old "Systems and services" component ids, forwarded to their canonical page.
+const legacy: Record<string, string> = { how: "#how-it-works", components: "#inside", technical: "#inside", related: "#related" };
+for (const [nid, t] of Object.entries(nodeTargets as Record<string, { now: string | null }>)) if (t.now && !(nid in legacy)) legacy[nid] = base + t.now;
 ---
-<NovaLayout title={cap.title} description={cap.desc} current="capabilities">
-<div class="project-first"><section class="route"><div class="wrap">
-<nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"capabilities/"}>Capabilities</a> / <span>{cap.title}</span></nav>
-<h1>{cap.title}</h1>
-<p class="lead">{intro}</p>
-{identity?<AccessSimulator mode="identity"/>:<CapabilityExample example={guide.example} planned={cap.status==="planned"}/>}
-<nav class="crumb capability-sections" aria-label="Page sections"><a href="#how">How it works</a><a href="#components">Components</a><a href="#technical">Technical evidence</a><a href="#related">Investigations</a></nav>
-<div class="cap-simple-content">
-<div class="routecard" id="how"><h2>How everything connects</h2>
-<div class="cap-topics">{topics.map(topic=><article class="cap-topic"><h3>{topic.title}</h3><p>{topic.copy}</p>{topic.flows.map(flowId=>{
-  const flow=flows.find(item=>item.id===flowId);
-  if(!flow)throw new Error(`Unknown capability walkthrough: ${id}/${flowId}`);
-  return <details class="flow-detail"><summary>See how it works: {flow.title}</summary><ServiceFlow flow={flow}/></details>;
-})}</article>)}</div>
-<p><a class="textlink" href={base+"infrastructure/?view=dependencies"}>Explore service dependencies in the full architecture →</a></p></div>
-<div class="routecard" id="components"><h2>Systems and services</h2><details class="cap-tech-detail"><summary>Explore component records</summary>{ids.map(n=>{const x=D.nodes[n];return <article class="focus-details" id={n}><h3>{x.title}</h3><Fragment set:html={badge(x.status)}/><p>{x.desc}</p><div class="factrow"><span>{x.sub}</span><span>{x.cr}</span>{x.net&&<span>{x.net}</span>}</div>{x.link&&<a class="textlink" href={base+x.link}>Full system profile and evidence →</a>}{x.status==="planned"&&<p>Planned for the lab.</p>}</article>})}</details></div>
-<div class="routecard" id="technical"><h2>Technical details and evidence</h2><div class="cap-evidence-links">{evidence.map(([title,href])=><a href={base+href}>{title}</a>)}</div>
-{id==="network"&&<p><a href={base+"network/"}>Explore the five VLANs and both VPNs</a> · <a href={base+"network/rules/"}>Check what pfSense allows and blocks</a></p>}
-{id==="network"&&<details class="cap-tech-detail" data-network-explorer><summary>Test a network connection</summary><AccessSimulator mode="network"/></details>}
-<details class="cap-tech-detail"><summary>Technical implementation and dependencies</summary>{deep&&<div class="explain-grid">{deep.sections.map(([title,copy,link])=><article><h3>{title}</h3><p>{copy}</p><a class="textlink" href={base+link}>Explore the details</a></article>)}</div>}<h3>Implemented technologies</h3><div class="tags">{cap.built.length?cap.built.map(t=><span class="tag">{t}</span>):<p>Not yet implemented.</p>}</div>{cap.future.length>0&&<><h3>Planned and in-progress additions</h3><div class="tags">{cap.future.map(t=><span class={"tag "+(t.includes("in progress")?"active":"planned")}>{t}</span>)}</div></>}
-{services.length>0&&<><h3>Service records</h3>{services.map(s=><div><h4><a class="textlink" href={base+"services/"+s.id+"/"}>{s.name}</a></h4><p>{s.summary}</p></div>)}</>}
-<p><a class="textlink" href={base+"glossary/"}>Glossary: understand the terminology →</a></p><p><a class="textlink" href={base+"journals/"}>Original engineering journals →</a> · <a class="textlink" href={base+"roadmap/"}>Approved roadmap →</a></p></details></div>
-<div class="routecard" id="related"><h2>Related investigations</h2>{featuredLinks.length>0&&<div class="cap-evidence-links">{featuredLinks.map(([title,href])=><a href={base+href}>{title}</a>)}</div>}{related.length?related.map(c=><p><a class="textlink" href={caseHref(base,c)}>{c.title}</a> · {c.cr}</p>):<p>No recorded investigations for this capability yet.</p>}</div>
-</div>
-</div></section></div><script>function revealAnchor(){const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const target=document.getElementById(id);if(!target)return;let p=target.parentElement;while(p){if(p instanceof HTMLDetailsElement)p.open=true;p=p.parentElement;}target.scrollIntoView({block:"start"});}window.addEventListener("hashchange",revealAnchor);if(location.hash)requestAnimationFrame(revealAnchor);</script></NovaLayout>
+<BaseLayout title={cap.title} description={page.opening} breadcrumbs={[{ label: "What the Lab Covers", href: "capabilities/" }, { label: cap.title }]}>
+<div class="nv"><article class="project-first dc-profile machine-profile object-profile cap-page" data-capability={id}><section class="route"><div class="wrap">
+  <header class="dc-title">
+    <span class="dc-logo" set:html={icon(cap.icon)} />
+    <div><h1>{cap.title}</h1><p class="dc-role">What the Lab Covers{isPlanned && <Fragment> · <span class="mx-state planned">Planned</span></Fragment>}</p></div>
+  </header>
+
+  <section class="dc-section cap-intro" aria-label="Introduction">
+    <p class="lead">{page.opening}</p>
+    <p class="cap-intro-example"><strong>Example:</strong> {page.example}</p>
+  </section>
+
+  <section class="dc-section" id="map" aria-label="Focused infrastructure map">
+    <MachineMap map={page.map} headingLevel="h2" />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How everything works</h2>
+    {isPlanned && <p>These five processes describe how the area would work once built. They are explanations of the plan, not work already done.</p>}
+    <StoryPanels stories={page.processes} />
+    {page.simulator && <div class="cap-simulator" data-simulator-for={page.simulator[0]}>
+      <details class="cap-tech-detail mx-proof" data-network-explorer={page.simulator[1] === "network" ? "" : undefined}>
+        <summary>{page.simulator[1] === "identity" ? "Try it: follow an employee's access" : "Try it: test a network connection"}</summary>
+        <AccessSimulator mode={page.simulator[1]} />
+      </details>
+    </div>}
+  </section>
+
+  <section class="dc-section" aria-labelledby="inside">
+    <h2 id="inside">Inside {cap.title}</h2>
+    <ul class="cap-inside">
+      {page.inside.map((g) => <li><details class="cap-inside-group" data-inside-group>
+        <summary>{g.name}</summary>
+        <ul>{g.items.map((it) => <li>
+          {it.planned ? <Fragment><a href={href(it.href)}>{it.label}</a> <span class="mx-state planned">Planned</span></Fragment> : <a href={href(it.href)}>{it.label}</a>}
+          {it.purpose && <span class="mx-outcome"> {it.purpose}</span>}
+        </li>)}</ul>
+      </details></li>)}
+    </ul>
+  </section>
+
+  <section class="dc-section" aria-labelledby="related">
+    <h2 id="related">Related incidents</h2>
+    {related.length ? <ul class="mx-records">{related.map((r) => <li data-related><a href={href(r.href)}>{r.title}</a> <span class="mx-kind">{r.kind}</span>{r.outcome && <span class="mx-outcome"> {r.outcome}</span>}</li>)}</ul>
+      : <p>{page.noIncidents}</p>}
+  </section>
+</div></section></article></div>
+<script define:vars={{ legacy }}>
+  // Old links keep working: a former section anchor scrolls to its new section, a former component anchor opens its page.
+  function forward() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || document.getElementById(id)) return;
+    const to = legacy[id];
+    if (!to) return;
+    if (to.startsWith("#")) { const el = document.getElementById(to.slice(1)); if (el) { history.replaceState(null, "", to); el.scrollIntoView({ block: "start" }); } }
+    else location.replace(to);
+  }
+  addEventListener("hashchange", forward);
+  forward();
+</script>
+<style is:global>
+  .nv .project-first.cap-page .cap-intro-example { max-width: var(--reading-width); }
+  .nv .project-first.cap-page .cap-inside { list-style: none; padding: 0; margin: 0; max-width: var(--reading-width); }
+  .nv .project-first.cap-page .cap-inside > li { margin: 0; }
+  .nv .project-first.cap-page .cap-inside ul { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 1px solid var(--rule); }
+  .nv .project-first.cap-page .cap-inside ul li { padding: 4px 0; }
+  .nv .project-first.cap-page .cap-inside .mx-state { margin-left: 4px; font-size: var(--type-small); }
+  .nv .project-first.cap-page .cap-simulator { margin-top: var(--space-3); }
+</style>
+</BaseLayout>

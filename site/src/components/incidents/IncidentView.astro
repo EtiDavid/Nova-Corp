@@ -1,0 +1,128 @@
+---
+/**
+ * The one incident view (v2 Step 9, §9.2), shared by /incidents/<slug>/ and the two investigation case studies.
+ * Problem · Investigation · Root cause / finding · Solution · Validation · Summary and lessons · Engineering journal · Related.
+ * No maps, simulators or new illustrations: original screenshots, recorded output and readable text only.
+ */
+import JournalProof from "../project/JournalProof.astro";
+import "../../styles/profile-shell.css";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import "../../styles/reference-library.css";
+import { typeLabel } from "../../lib/nova";
+type Proof = { file: string; caption: string; page: number };
+export type IncidentViewProps = {
+  slug: string; title: string; type: string; status: string;
+  parts: { problem: string; why: string; steps: { n: number; title: string; html: string; proof?: Proof[] }[]; investigationNote: string; cause: string; solution: string; validation: string; lessons: string; tabletop?: { response: string } };
+  problemProof?: Proof[];
+  journal: { label: string; href: string; kind: string; master?: boolean; external?: boolean }[];
+  figures?: { src: string; alt: string; title: string }[]; figuresNote?: string;
+  related: [string, [string, string][]][];
+};
+const { slug, title, type, status, parts, problemProof = [], journal, figures = [], figuresNote = "", related } = Astro.props as IncidentViewProps;
+const base = import.meta.env.BASE_URL;
+const isTabletop = type === "tabletop";
+const isTest = type === "controlled" || type === "blind";
+---
+<div class="nv"><article class={"project-first dc-profile machine-profile object-profile inc-page inc-" + type} data-incident={slug} data-incident-type={type}><section class="route"><div class="wrap">
+  <header class="inc-head">
+    <h1>{title}</h1>
+    <p class="inc-meta"><span class={"inc-type " + type} data-incident-type-label>{typeLabel[type]}</span> <span class="inc-status" data-incident-status>{status}</span></p>
+  </header>
+
+  <section class="dc-section" aria-labelledby="problem">
+    <h2 id="problem">{isTabletop ? "Scenario" : "Problem"}</h2>
+    {isTabletop && <p class="inc-note"><strong>Not performed.</strong> This was a tabletop exercise: the response below was planned on paper and never run against live accounts. It is not a resolved incident.</p>}
+    {type === "controlled" && <p class="inc-note">A planned test: the fault was introduced on purpose in the lab to check diagnosis and recovery. It was not an outage that affected real users.</p>}
+    {type === "blind" && <p class="inc-note">A blind fault injection: the fault was introduced on purpose, and its cause was withheld from the person diagnosing it. It was not an outage that affected real users.</p>}
+    <div class="inc-prose" set:html={parts.problem} />
+    {problemProof.length > 0 && <JournalProof items={problemProof} />}
+    {parts.why && <div class="inc-prose inc-why"><h3>Why it mattered</h3><Fragment set:html={parts.why} /></div>}
+  </section>
+
+  {isTabletop ? <section class="dc-section" aria-labelledby="investigation">
+      <h2 id="investigation">Proposed response</h2>
+      <div class="inc-prose" set:html={parts.tabletop!.response} />
+    </section>
+  : <section class="dc-section" aria-labelledby="investigation">
+      <h2 id="investigation">Investigation</h2>
+      {parts.investigationNote && <div class="inc-prose" set:html={parts.investigationNote} />}
+      <ol class="inc-steps incident-source-document" id="full-investigation">{parts.steps.map((s) => <li class="inc-step" id={"step-" + s.n} data-step>
+        <h3><span class="inc-step-n">Step {s.n}</span> — {s.title}</h3>
+        <div class="inc-step-body" set:html={s.html} />
+        {s.proof && s.proof.length > 0 && <JournalProof items={s.proof} />}
+      </li>)}</ol>
+    </section>}
+
+  <section class="dc-section" aria-labelledby="cause">
+    <h2 id="cause">{isTabletop ? "Simulated finding" : isTest ? "Root cause / finding" : "Root cause"}</h2>
+    <div class="inc-prose" set:html={parts.cause} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="solution">
+    <h2 id="solution">{isTabletop ? "Proposed solution" : "Solution"}</h2>
+    <div class="inc-prose" set:html={parts.solution} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="validation">
+    <h2 id="validation">Validation</h2>
+    {isTabletop ? <p class="inc-note"><strong>Not tested.</strong> No change was made, so there is nothing to validate.</p> : null}
+    <div class="inc-prose" set:html={parts.validation} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="lessons">
+    <h2 id="lessons">Summary and lessons learned</h2>
+    <div class="inc-prose" set:html={parts.lessons} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="journal">
+    <h2 id="journal">Engineering journal</h2>
+    <ul class="mx-records inc-journal">
+      {journal.map((j) => <li><a class={j.master ? "incident-master-journal" : undefined} href={j.href} target={j.external ? "_blank" : undefined} rel={j.external ? "noopener noreferrer" : undefined}>{j.label}{j.external ? " ↗" : ""}</a> <span class="mx-kind">{j.kind}</span></li>)}
+    </ul>
+    {figures.length > 0 && <details class="cap-tech-detail mx-proof inc-figures incident-journal-figures"><summary>Figures from the original journal ({figures.length})</summary>
+      <p class="tiny" set:html={figuresNote} />
+      <div class="incident-journal-grid">{figures.map((f) => <figure><a href={f.src} target="_blank" rel="noopener noreferrer"><img src={f.src} alt={f.alt} loading="lazy" decoding="async" /></a><figcaption>{f.title} · original journal figure</figcaption></figure>)}</div>
+    </details>}
+  </section>
+
+  {related.length > 0 && <section class="dc-section" aria-labelledby="related">
+    <h2 id="related">Related</h2>
+    <ul class="cap-inside inc-related">{related.map(([name, xs]) => <li><details class="cap-inside-group" data-related-group>
+      <summary>{name} ({(xs as any[]).length})</summary>
+      <ul>{(xs as [string, string][]).map(([label, h]) => <li><a href={h}>{label}</a></li>)}</ul>
+    </details></li>)}</ul>
+    <p class="inc-back"><a href={base + "incidents/"}>← All Home Lab Incidents</a></p>
+  </section>}
+</div></section></article></div>
+<style is:global>
+  .nv .project-first.inc-page .inc-head { margin-bottom: var(--space-4); }
+  .nv .project-first.inc-page .inc-head h1 { margin: 0 0 var(--space-2); max-width: 30ch; }
+  .nv .project-first.inc-page .inc-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+  .nv .project-first.inc-page .inc-type { display: inline-block; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 3px; font-size: var(--type-small); font-weight: 600; }
+  .nv .project-first.inc-page .inc-type.real { border-color: var(--broken-text, #da1e28); color: var(--broken-text, #da1e28); }
+  .nv .project-first.inc-page .inc-type.controlled, .nv .project-first.inc-page .inc-type.blind { border-color: var(--link, #0f62fe); color: var(--link, #0f62fe); }
+  .nv .project-first.inc-page .inc-type.tabletop { border-style: dashed; color: var(--muted); }
+  .nv .project-first.inc-page .inc-status { font-size: var(--type-small); color: var(--muted); }
+  .nv .project-first.inc-page .inc-prose, .nv .project-first.inc-page .inc-step-body, .nv .project-first.inc-page .inc-note { max-width: var(--reading-width); }
+  .nv .project-first.inc-page .inc-note { border-left: 3px solid var(--rule); padding: 4px 0 4px var(--space-3); color: var(--muted); }
+  .nv .project-first.inc-page .inc-why h3 { font-size: var(--type-body); margin: var(--space-3) 0 4px; }
+  .nv .project-first.inc-page .inc-steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .nv .project-first.inc-page .inc-step { border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; }
+  .nv .project-first.inc-page .inc-step h3 { margin: 0 0 var(--space-2); font-size: var(--type-h3, 1.125rem); }
+  .nv .project-first.inc-page .inc-step-n { color: var(--muted); font-weight: 600; }
+  .nv .project-first.inc-page .inc-field { margin: 6px 0; }
+  .nv .project-first.inc-page .inc-actual { border-left: 3px solid var(--link, #0f62fe); padding-left: var(--space-2); }
+  .nv .project-first.inc-page .inc-label { margin: var(--space-2) 0 4px; font-size: var(--type-small); color: var(--muted); font-weight: 600; }
+  .nv .project-first.inc-page .inc-command pre, .nv .project-first.inc-page .inc-step-body pre { overflow-x: auto; max-width: 100%; padding: 10px 12px; margin: 0 0 var(--space-2); max-width: var(--reading-width); }
+  .nv .project-first.inc-page .inc-command-more > summary { cursor: pointer; font-size: var(--type-small); margin: var(--space-2) 0; }
+  .nv .project-first.inc-page .inc-step-body figure, .nv .project-first.inc-page .inc-prose figure { margin: var(--space-3) 0; max-width: 100%; }
+  .nv .project-first.inc-page .inc-step-body figure img, .nv .project-first.inc-page .inc-prose figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
+  .nv .project-first.inc-page .inc-step-body table { display: block; overflow-x: auto; max-width: 100%; }
+  .nv .project-first.inc-page .inc-related { list-style: none; padding: 0; margin: 0; max-width: var(--reading-width); }
+  .nv .project-first.inc-page .inc-related ul { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 1px solid var(--rule); }
+  .nv .project-first.inc-page .inc-related ul li { padding: 4px 0; }
+  .nv .project-first.inc-page .incident-journal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); }
+  .nv .project-first.inc-page .incident-journal-grid img { max-width: 100%; height: auto; }
+  .nv .project-first.inc-page .inc-back { margin-top: var(--space-3); }
+</style>

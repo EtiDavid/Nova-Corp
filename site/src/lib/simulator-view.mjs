@@ -4,18 +4,18 @@ const extra={
  vpnStaff:{title:"Employee VPN",sub:"WireGuard · tun_wg0",net:"10.10.60.0/24 · .1 gateway · UDP 51820",icon:"wireguard",href:"reference/explore/services/WIREGUARD/"},
  vpnAdmin:{title:"Administrator VPN",sub:"WireGuard · tun_wg1",net:"10.10.70.0/24 · .1 gateway · UDP 51821",icon:"wireguard",href:"case-studies/secure-remote-access/"},
  wan:{title:"WAN bridge",sub:"Proxmox · vmbr0",net:"Private pfSense WAN · address withheld",icon:"network",href:"systems/nova-prox01/"},
- trunk:{title:"VLAN-aware bridge",sub:"Proxmox · vmbr1",net:"802.1Q trunk to pfSense",icon:"network",href:"services/vlan-segmentation/"},
+ trunk:{title:"VLAN-aware bridge",sub:"Proxmox · vmbr1",net:"802.1Q trunk to pfSense",icon:"network",href:"network/#vlans"},
  mgmt:{title:"MGMT · VLAN 10",sub:"Management network",net:"10.10.10.0/24 · GW 10.10.10.1",icon:"network",href:"case-studies/secure-remote-access/"},
- infra:{title:"INFRA · VLAN 20",sub:"Identity and file services",net:"10.10.20.0/24 · GW 10.10.20.1",icon:"network",href:"network/zones/infra/"},
- app:{title:"APP · VLAN 30",sub:"Reserved application network",net:"10.10.30.0/24 · GW 10.10.30.1",icon:"network",href:"network/zones/app/"},
- clientVlan:{title:"CLIENT · VLAN 40",sub:"Office employee network",net:"10.10.40.0/24 · GW 10.10.40.1",icon:"network",href:"network/zones/client/"},
- dmz:{title:"DMZ · VLAN 50",sub:"Reserved perimeter network",net:"10.10.50.0/24 · GW 10.10.50.1",icon:"network",href:"network/zones/dmz/"}
+ infra:{title:"INFRA · VLAN 20",sub:"Identity and file services",net:"10.10.20.0/24 · GW 10.10.20.1",icon:"network",href:"network/#infra"},
+ app:{title:"APP · VLAN 30",sub:"Reserved application network",net:"10.10.30.0/24 · GW 10.10.30.1",icon:"network",href:"network/#app"},
+ clientVlan:{title:"CLIENT · VLAN 40",sub:"Office employee network",net:"10.10.40.0/24 · GW 10.10.40.1",icon:"network",href:"network/#client"},
+ dmz:{title:"DMZ · VLAN 50",sub:"Reserved perimeter network",net:"10.10.50.0/24 · GW 10.10.50.1",icon:"network",href:"network/#dmz"}
 };
 const overrides={
  staff:{title:"Employee laptop",sub:"NOVA-LAP01 · Windows 11 Pro",net:"Tunnel IP: 10.10.60.11",icon:"windows",href:"systems/nova-lap01/"},
  admin:{title:"Administrator laptop",sub:"Approved administrator peer",net:"Tunnel IP: 10.10.70.11",icon:"windows",href:"case-studies/secure-remote-access/"},
  client:{title:"Office workstation",sub:"NOVA-CLIENT · Windows 11",net:"10.10.40.100 · VLAN 40",href:"systems/nova-client/"},
- ddns:{title:"Cloudflare DNS",sub:"DNS-only A record · not VPN transport",net:"vpn.nova.example (illustrative)",href:"capabilities/network/#ddns"},
+ ddns:{title:"Cloudflare DNS",sub:"DNS-only A record · not VPN transport",net:"vpn.nova.example (illustrative)",href:"systems/nova-fw01/#ddns"},
  router:{title:"Upstream internet router",sub:"NAT / UDP port forwarding",net:"Public address withheld · UDP 51820 / 51821",href:"case-studies/secure-remote-access/"},
  fw:{title:"pfSense firewall",sub:"NOVA-FW01 · routing / firewall policy",net:"10.10.10.1 · management HTTPS 443",href:"systems/nova-fw01/"},
  prox:{title:"Proxmox management",sub:"NOVA-PROX01 · vmbr1.10",net:"10.10.10.2 · TCP 8006 / 22",href:"systems/nova-prox01/"},

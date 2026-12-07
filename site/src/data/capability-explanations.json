@@ -6,7 +6,7 @@
       [
         "How the directory is organized",
         "The nova.corp directory runs on DC01 and DC02. It uses organizational units, or OUs, to organize people and computers and apply settings to the right ones.",
-        "learn/active-directory/"
+        "directory/"
       ],
       [
         "Who can open each folder",
@@ -21,7 +21,7 @@
       [
         "Company settings on work computers",
         "Group Policy sets up shared drives and applies rules to work computers. The gpresult command shows which settings a computer received.",
-        "services/group-policy/"
+        "policies/"
       ],
       [
         "What happens when a sign-in server stops",
@@ -47,7 +47,7 @@
       [
         "VLANs and subnets",
         "Five configured VLANs separate MGMT (10), INFRA (20), APP (30), CLIENT (40) and DMZ (50). A VLAN separates Layer 2 broadcast traffic; a subnet defines Layer 3 addressing and routes. The employee and administrator VPN networks are tunnels, not extra VLANs.",
-        "services/vlan-segmentation/"
+        "network/#vlans"
       ],
       [
         "Routing and firewall decisions",

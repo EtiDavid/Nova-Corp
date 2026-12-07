@@ -1,99 +1,128 @@
 ---
-import DetailGuide from "../../../components/project/DetailGuide.astro";
+/**
+ * The full saved permission catalogue (v2 §7.1): every recorded SMB and NTFS entry, grouped by share or folder,
+ * with search (also ?q=), layer and inheritance filters, and stable anchors: #smb, #ntfs, #scope-<scope>, #ace-<id>.
+ * Source: fileAcls.json (the reviewed public export). Configuration, not each user's effective access.
+ */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProfileShell from "../../../components/profile/ProfileShell.astro";
+import "../../../styles/machine-profile.css";
+import "../../../styles/object-profile.css";
+import { icon } from "../../../lib/project-first.mjs";
+import { aclEntries, aclCounts, aclScope, scopeSlug } from "../../../data/file-catalogue";
 import acl from "../../../data/fileAcls.json";
-const base=import.meta.env.BASE_URL;
-const smbNames=[...new Set(acl.smb.map(a=>a.share))];
-const folderNames=[...new Set(acl.ntfs.map(a=>a.folder))];
-const smbFor=(name:string)=>acl.smb.filter(a=>a.share===name);
-const ntfsFor=(name:string)=>acl.ntfs.filter(a=>a.folder===name);
-const isNamespace=(name:string)=>name.startsWith("C:\\DFSRoots\\");
+const base = import.meta.env.BASE_URL;
+const scopes = (layer: "SMB" | "NTFS") => [...new Set(aclEntries.filter((a) => a.layer === layer).map((a) => a.scope))];
+const kind = (layer: string, s: string) => layer === "SMB" ? (/\$$/.test(s) ? "Built-in share" : s === "shares" ? "Namespace share" : "Department share") : s.startsWith("C:\\DFSRoots") ? "Namespace referral folder" : s.split("\\").length > 3 ? "Child folder" : "Department folder";
+const text = (a: (typeof aclEntries)[number]) => [a.layer, a.scope, a.principal, a.access, a.action, a.inherited ? "inherited" : "explicit", a.inheritance ?? "", a.propagation ?? ""].join(" ").toLowerCase();
+const facts = [
+  { label: "Share entries", value: String(aclCounts.smb), href: "files/permissions/technical/#smb" },
+  { label: "Folder entries", value: String(aclCounts.ntfs), href: "files/permissions/technical/#ntfs" },
+  { label: "Scopes", value: `${aclCounts.shares} shares · ${aclCounts.folders} folders` },
+  { label: "Deny entries", value: String(aclEntries.filter((a) => a.action === "Deny").length) },
+  { label: "Not covered", value: "Files below these folders; each user's effective access" },
+];
 ---
-<BaseLayout title="Exact file access rules" description="Browse the 27 SMB share access entries and 73 NTFS access entries recorded on 11 shares and 14 folder scopes, including inheritance." breadcrumbs={[{label:"Files",href:"files/"},{label:"Permissions",href:"files/permissions/"},{label:"Technical rules"}]}>
-<section class="page-head"><div class="container">
-<div class="eyebrow">Company files / Technical permission explorer</div>
-<h1>Who is actually listed in each access rule?</h1>
-<p class="lead" style="margin-top:18px">Inspect the file server's recorded network share rights and NTFS folder permissions. These are two different checks. Every row is taken from the same previously reviewed public source, with original account names, access rights and inheritance flags preserved.</p>
-<div class="button-row" style="margin-top:23px">
- <a class="btn" href={base+"files/permissions/"}>Back to the simple permission map</a>
- <a class="btn ghost" href={acl.source}>Open original ACL record ↗</a>
-</div>
-</div></section>
-<DetailGuide />
-<section class="section compact"><div class="container">
-<div class="stats-strip" style="margin:0 0 29px">
-<div class="stat"><b>27</b><span>SMB share permission entries</span></div>
-<div class="stat"><b>73</b><span>NTFS folder access entries</span></div>
-<div class="stat"><b>14</b><span>Inspected folder scopes, not a recursive scan</span></div>
-</div>
-<div class="paper panel" style="margin-bottom:30px">
- <p class="kicker">Find a permission</p>
- <label class="search-label" for="acl-search">Search a share, folder, principal, or right</label>
- <div class="searchbox" style="margin:10px 0 14px"><span aria-hidden="true">⌕</span><input type="search" id="acl-search" data-acl-search placeholder="Try Finance, IT, Authenticated Users or FullControl" autocomplete="off" /></div>
- <p role="status" aria-live="polite" data-acl-count class="muted">100 recorded entries</p>
- <p class="muted" style="margin-top:12px">Every group and entry is present in ordinary HTML, even without JavaScript. Expand a group to read its exact entries. Search opens matching groups automatically when JavaScript is enabled.</p>
-</div>
-<section class="content-section">
- <h2>Network share permissions</h2>
- <p class="muted" style="margin:12px 0 17px">There are eleven shares: five department data shares, one DFS namespace share and five built-in administrative shares. An SMB permission controls access at the network-share layer.</p>
- {smbNames.map(name=><details class="acl-group" data-acl-group>
-   <summary><span><strong>{name}</strong><small>SMB / {smbFor(name).length} recorded entries</small></span><span aria-hidden="true">⌄</span></summary>
-   <div class="acl-table-wrap"><table class="data-table">
-    <caption>Saved permissions on the {name} SMB share</caption>
-    <thead><tr><th scope="col">Principal</th><th scope="col">Rule</th><th scope="col">Access</th></tr></thead>
-    <tbody>{smbFor(name).map(a=><tr id={"ace-"+a.id} data-acl-row data-acl-search-text={(name+" "+a.principal+" "+a.action+" "+a.access).toLowerCase()}>
-      <th scope="row"><code>{a.principal}</code></th><td>{a.action}</td><td><strong>{a.access}</strong></td>
-    </tr>)}</tbody>
-   </table></div>
-  </details>)}
-</section>
-<section class="content-section">
- <h2>NTFS folder permissions</h2>
- <p class="muted" style="margin:12px 0 17px">These entries were collected on fourteen folder scopes, including the five department roots, DFS namespace objects, and selected incident folders. <strong>Child folders and files were not exhaustively scanned.</strong></p>
- <div class="note warning" style="margin-bottom:20px">The DFS namespace objects under <code>C:\DFSRoots\shares</code> are referrals, not the departmental data itself. Numeric inherited access masks and <code>InheritOnly</code> are recorded verbatim; do not interpret them as permission to open Finance or HR documents.</div>
- {folderNames.map(name=><details class="acl-group" data-acl-group>
-   <summary><span><strong>{name}</strong><small>{isNamespace(name)?"DFS referral scope":"Department/incident folder"} · {ntfsFor(name).length} recorded entries</small></span><span aria-hidden="true">⌄</span></summary>
-   <div class="acl-table-wrap"><table class="data-table">
-    <caption>Recorded NTFS access-control entries for {name}</caption>
-    <thead><tr><th scope="col">Principal</th><th scope="col">Rights</th><th scope="col">Rule</th><th scope="col">Inherited?</th><th scope="col">Inheritance / propagation</th></tr></thead>
-    <tbody>{ntfsFor(name).map(a=><tr id={"ace-"+a.id} data-acl-row data-acl-search-text={(name+" "+a.principal+" "+a.rights+" "+a.action+" "+a.inherited+" "+a.inheritance+" "+a.propagation).toLowerCase()}>
-      <th scope="row"><code>{a.principal}</code></th>
-      <td><code>{a.rights}</code></td><td>{a.action}</td>
-      <td>{a.inherited?"Yes":"No"}</td>
-      <td><span>{a.inheritance}</span><br/><span class="muted">{a.propagation}</span></td>
-    </tr>)}</tbody>
-   </table></div>
-  </details>)}
-</section>
-<div class="note" style="margin-top:22px"><strong>Evidence:</strong> This page reproduces the saved access-control entries, not an effective access-token result for every identity. For an actual exercised path, <a href={base+"people/moyo/"}>follow Moyo's IT test</a> or open the <a href="https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/incidents/file-permission-denial.md">historical permission-denial incident</a>. <a href={acl.source}>Original documented ACL table ↗</a>.</div>
-<p data-acl-empty hidden class="note" style="margin-top:18px">No rules matched. Try a department name or a broader permission term.</p>
-</div></section>
+<BaseLayout title="Recorded file permissions" description={`Every recorded permission entry on NOVA-FILES01: ${aclCounts.smb} share entries and ${aclCounts.ntfs} folder entries across ${aclCounts.shares} shares and ${aclCounts.folders} folders, with inheritance.`} breadcrumbs={[{ label: "Company files", href: "files/" }, { label: "NTFS permissions", href: "files/permissions/" }, { label: "Recorded entries" }]}>
+<ProfileShell title="Recorded file permissions" role="Permission catalogue" logo={icon("shield")} lead="Every share and folder permission entry in the saved export, with the original account names, rights and inheritance flags. Use it to check one exact entry; the department view is on Company files." facts={facts} profileTitle="Permission catalogue" pageClass="machine-profile object-profile files-page acl-page">
+  <section class="dc-section" aria-labelledby="read">
+    <h2 id="read">How to read the entries</h2>
+    <p>A <strong>share</strong> entry applies only when a folder is opened over the network; a <strong>folder</strong> (NTFS) entry applies always. Both must allow a request, and the more restrictive wins. An entry marked <em>inherited</em> comes from the parent folder.</p>
+    <p>Scope of the export: {aclScope}. Numeric inherited masks and <code>InheritOnly</code> on the namespace referral folders are recorded verbatim; they are referrals, not access to department data. <a href={base + "files/permissions/"}>How the permissions work</a> · <a href={base + "files/"}>Department shares</a></p>
+  </section>
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="entries">
+      <h2 id="entries">All recorded entries</h2>
+      <div class="gl-tools" hidden data-acl-tools>
+        <div class="ox-filter">
+          <label for="acl-search">Search the entries</label>
+          <input id="acl-search" type="search" autocomplete="off" placeholder="Try Finance, Authenticated Users or FullControl" data-acl-search />
+        </div>
+        <div class="gl-cats" role="group" aria-label="Show entries by layer">
+          <button type="button" aria-pressed="true" data-acl-layer="all">Share and folder</button>
+          <button type="button" aria-pressed="false" data-acl-layer="SMB">Share only</button>
+          <button type="button" aria-pressed="false" data-acl-layer="NTFS">Folder only</button>
+        </div>
+        <div class="gl-cats" role="group" aria-label="Show entries by inheritance">
+          <button type="button" aria-pressed="true" data-acl-inh="all">All</button>
+          <button type="button" aria-pressed="false" data-acl-inh="explicit">Explicit</button>
+          <button type="button" aria-pressed="false" data-acl-inh="inherited">Inherited</button>
+        </div>
+        <p class="gl-count mx-outcome" role="status" aria-live="polite" data-acl-count>{aclCounts.total} entries</p>
+      </div>
+      <p class="gl-empty" hidden data-acl-empty>No entry matches. <button type="button" class="gl-reset" data-acl-reset>Show all entries</button></p>
+      {(["SMB", "NTFS"] as const).map((layer) => <div class="acl-layer" id={layer.toLowerCase()}>
+        <h3>{layer === "SMB" ? `Share permissions (${aclCounts.smb})` : `Folder permissions (${aclCounts.ntfs})`}</h3>
+        {scopes(layer).map((s) => { const rows = aclEntries.filter((a) => a.layer === layer && a.scope === s); return <details class="mx-row acl-group" id={scopeSlug(s)} data-acl-group>
+          <summary><span class="mx-name"><code class="acl-path">{s.split("\\").map((part, i) => <Fragment>{i > 0 && <Fragment>\<wbr /></Fragment>}{part}</Fragment>)}</code><span class="mx-kind">{kind(layer, s)}</span></span><span class="mx-purpose" data-acl-n={rows.length}>{rows.length} recorded {rows.length === 1 ? "entry" : "entries"}</span></summary>
+          <div class="mx-body"><div class="ox-table-wrap"><table class="mx-compare ox-table">
+            <caption>{layer === "SMB" ? "Share permissions on " : "Folder permissions on "}{s}</caption>
+            <thead><tr><th scope="col">Account or group</th><th scope="col">Rule</th><th scope="col">Rights</th>{layer === "NTFS" && <Fragment><th scope="col">Inherited</th><th scope="col">Applies to / propagation</th></Fragment>}</tr></thead>
+            <tbody>{rows.map((a) => <tr id={"ace-" + a.id} data-acl-row data-layer={a.layer} data-inh={a.inherited ? "inherited" : "explicit"} data-text={text(a)}>
+              <th scope="row"><code>{a.principal}</code></th><td>{a.action}</td><td><code>{a.access}</code></td>
+              {layer === "NTFS" && <Fragment><td>{a.inherited ? "Yes" : "No"}</td><td>{a.inheritance}<br /><span class="mx-outcome">{a.propagation}</span></td></Fragment>}
+            </tr>)}</tbody>
+          </table></div></div>
+        </details>; })}
+      </div>)}
+    </section>
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "reference/explore/files/TECHNICAL_ACL_DETAILS/"}>Original ACL tables</a></li>
+        <li><a href={base + "reference/explore/files/ADMIN_SHARES/"}>Original administrative share record</a></li>
+        <li><a href={base + "journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping/"}>Departmental shares and drive mapping journal</a></li>
+      </ul>
+      <p class="mx-links"><a href={acl.source}>Original ACL record on GitHub</a> · <a href={base + "incidents/file-permission-denial/"}>The controlled Deny and its repair</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
 <script>
- const input=document.querySelector<HTMLInputElement>("[data-acl-search]");
- const groups=[...document.querySelectorAll<HTMLDetailsElement>("[data-acl-group]")];
- const count=document.querySelector<HTMLElement>("[data-acl-count]");
- const empty=document.querySelector<HTMLElement>("[data-acl-empty]");
- function filter(){
-  const q=input?.value.trim().toLowerCase()??"";
-  let total=0;
-  for(const group of groups){
-    let matched=0;
-    for(const row of group.querySelectorAll<HTMLElement>("[data-acl-row]")){
-      const shown=(row.dataset.aclSearchText||"").includes(q);
-      row.hidden=!shown;
-      if(shown){total++;matched++;}
+  const tools = document.querySelector<HTMLElement>("[data-acl-tools]");
+  const input = document.querySelector<HTMLInputElement>("[data-acl-search]");
+  const count = document.querySelector<HTMLElement>("[data-acl-count]");
+  const empty = document.querySelector<HTMLElement>("[data-acl-empty]");
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-acl-row]")];
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>("[data-acl-group]")];
+  const layers = [...document.querySelectorAll<HTMLButtonElement>("[data-acl-layer]")];
+  const inhs = [...document.querySelectorAll<HTMLButtonElement>("[data-acl-inh]")];
+  let layer = "all", inh = "all";
+  if (tools) tools.hidden = false;
+  function apply(openMatches = true) {
+    const words = (input?.value ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of rows) { const show = (layer === "all" || r.dataset.layer === layer) && (inh === "all" || r.dataset.inh === inh) && words.every((w) => (r.dataset.text ?? "").includes(w)); r.hidden = !show; if (show) n++; }
+    const filtered = words.length > 0 || layer !== "all" || inh !== "all";
+    for (const g of groups) {
+      const shown = g.querySelectorAll("[data-acl-row]:not([hidden])").length, n0 = g.querySelector<HTMLElement>("[data-acl-n]");
+      if (n0) { const all = Number(n0.dataset.aclN); n0.textContent = filtered && shown !== all ? `${shown} of ${all} recorded entries` : `${all} recorded ${all === 1 ? "entry" : "entries"}`; }
+      g.hidden = !shown; if (filtered && shown && openMatches) g.open = true;
     }
-    group.hidden=matched===0;
-    if(q&&matched>0)group.open=true;
+    for (const l of document.querySelectorAll<HTMLElement>(".acl-layer")) l.hidden = !l.querySelector("[data-acl-group]:not([hidden])");
+    if (count) count.textContent = filtered ? `${n} of ${rows.length} entries` : `${rows.length} entries`;
+    if (empty) empty.hidden = n > 0;
   }
-  if(count)count.textContent=total+" "+(total===1?"recorded entry":"recorded entries");
-  if(empty)empty.hidden=total!==0;
- }
- if(input) {
-   const urlQ=new URLSearchParams(window.location.search).get("q");
-   if(urlQ)input.value=urlQ;
-   input.addEventListener("input",filter);
-   filter();
- }
+  const press = (list: HTMLButtonElement[], b: HTMLButtonElement) => { for (const x of list) x.setAttribute("aria-pressed", String(x === b)); };
+  function reset() { if (input) input.value = ""; layer = inh = "all"; press(layers, layers[0]); press(inhs, inhs[0]); apply(false); }
+  input?.addEventListener("input", () => apply());
+  for (const b of layers) b.addEventListener("click", () => { layer = b.dataset.aclLayer ?? "all"; press(layers, b); apply(); });
+  for (const b of inhs) b.addEventListener("click", () => { inh = b.dataset.aclInh ?? "all"; press(inhs, b); apply(); });
+  document.querySelector("[data-acl-reset]")?.addEventListener("click", () => { reset(); input?.focus(); });
+  const q = new URLSearchParams(location.search).get("q");
+  if (q && input) { input.value = q; apply(); }
+  // A direct link (#ace-ntfs-001 or #scope-novadata-it) always shows its target, even under a filter.
+  function openTarget(id: string) {
+    const el = id ? document.getElementById(id) : null; if (!el) return;
+    if (el.hidden || el.closest("[hidden]")) reset();
+    const d = el instanceof HTMLDetailsElement ? el : el.closest("details");
+    if (d) d.open = true;
+    el.scrollIntoView({ block: "start" });
+  }
+  const fromHash = () => openTarget(decodeURIComponent(location.hash.slice(1)));
+  addEventListener("hashchange", fromHash);
+  fromHash();
 </script>
+<style>
+  .acl-path { overflow-wrap: normal; word-break: normal; }
+</style>
 </BaseLayout>

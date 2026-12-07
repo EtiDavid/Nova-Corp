@@ -1,0 +1,77 @@
+/* Nova Corp shared design tokens.
+   Measured from the approved references: the homepage (map, node cards, zone bands) and the
+   NOVA-DC01/DC02 profiles (headings, lead, side profile, disclosures, checks, record lists).
+   Colours and fonts themselves come from nova2.css (Carbon-inspired palette, IBM Plex, light/dark).
+   These tokens name the sizes and the fixed map palette so every page family uses the same values.
+   Do not add per-page overrides; add a named token here when a context truly needs its own size. */
+:root {
+  /* Type scale (profile and detail pages). */
+  --type-h1: clamp(2.4rem, 5vw, 3.6rem);          /* page title, one per page */
+  --type-h1-home: clamp(38px, 3.55vw, 53px);      /* homepage hero only */
+  --type-h2: var(--step-2);                       /* section heading */
+  --type-h2-feature: clamp(1.45rem, 3vw, 2rem);   /* heading inside a dark worked-example panel */
+  --type-h3: var(--step-1);                       /* sub-section heading */
+  --type-h3-compact: 1.15rem;                     /* figure and check titles */
+  --type-h3-step: 1.05rem;                        /* numbered step inside an example */
+  --type-rail-title: 1.25rem;                     /* side profile title */
+  --type-lead: 1.12rem;                           /* opening paragraph */
+  --type-body: 1.0625rem;                         /* running text */
+  --type-meta: .88rem;                            /* side-profile labels, metadata */
+  --type-caption: .85rem;                         /* captions, map host line */
+  --type-small: .72rem;                           /* map node sub-label */
+  --type-code: .92em;                             /* commands and configuration, IBM Plex Mono */
+  --weight-heading: 700;
+  --weight-strong: 600;
+  --leading-body: 1.65;
+  --leading-heading: 1.2;
+
+  /* Layout. */
+  --profile-width: 1200px;                        /* profile page content width */
+  --page-gutter: 20px;                            /* each side, so width is min(100% - 40px, ...) */
+  --reading-width: 73ch;                          /* prose measure */
+  --rail-width: clamp(260px, 27vw, 330px);        /* desktop side profile */
+  --rail-top: 88px;                               /* sticky offset below the header */
+  --anchor-offset: 100px;                         /* scroll-margin for deep links */
+  --layout-gap: 32px;
+
+  /* Spacing scale. */
+  --space-1: 6px; --space-2: 12px; --space-3: 16px; --space-4: 24px; --space-5: 32px; --space-6: 48px; --space-7: 64px;
+
+  /* Shape. */
+  --radius-control: 4px;                                  /* disclosures, figures, node cards, code */
+  --radius-rail: 16px;                            /* side profile panel */
+
+  /* Architecture canvas: deliberately fixed in both themes, as on the homepage. */
+  --map-canvas: #262626;
+  --map-frame: #658698;
+  --map-zone: #303030;
+  --map-zone-border: #525252;
+  --map-line: #78a9ff;
+  --map-host-ink: #deebf2;
+  --map-host-link: #a6c8ff;
+  --map-node-bg: #fff;
+  --map-node-border: #dae7eb;
+  --map-node-hover: #0f62fe;
+  --map-node-ink: #161616;
+  --map-node-sub: #525252;
+  --map-icon-bg: #eef3f6;
+  --zone-infra: #78a9ff;   --zone-infra-label: #9fc9ff;    /* VLAN 20 infrastructure */
+  --zone-client: #ffb784;  --zone-client-label: #f8d7a2;   /* VLAN 40 employees */
+  --zone-mgmt: #08bdba;    --zone-mgmt-label: #82dfd2;     /* VLAN 10 management (homepage .mgmt) */
+  --zone-app: #be95ff;     --zone-app-label: #c8bcff;      /* VLAN 30 applications (homepage .app) */
+  --zone-outside: #8d8d8d; --zone-outside-label: #c6c6c6;  /* outside the physical host */
+  --map-backup: #42be65;                                   /* backup / copy line (homepage dotted green) */
+
+  /* Dark worked-example panel (same in both themes). */
+  --example-bg: #262626;
+  --example-border: #525252;
+  --example-step-bg: #393939;
+  --example-step-border: #8d8d8d;
+  --example-ink: #f4f4f4;
+  --example-text: #e0e0e0;
+}
+
+/* Commands and configuration always use IBM Plex Mono. Archive-styled pages (body.legacy) previously
+   fell back to the browser's generic monospace for bare <code>, <kbd> and <samp>.
+   Zero specificity: it only replaces the browser default, never a font a component sets on purpose. */
+:where(body.legacy) :where(code, kbd, samp, pre) { font-family: var(--font-mono); }

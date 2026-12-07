@@ -1,4 +1,5 @@
 ---
+import { serviceHref } from "../../../data/canonical-registry.mjs";
 import JournalProof from "../../../components/project/JournalProof.astro";
 import "../../../styles/project-first.css";
 import ProxmoxLayers from "../../../components/nova/xf/ProxmoxLayers.astro";
@@ -98,7 +99,7 @@ const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.
     <details><summary>Affected systems and technical records</summary>
     {b.adds.length > 0 && <p class="tiny" style="margin-top:10px">Added to the map: {b.adds.map((s: any, n: number) => <>{n ? ", " : ""}<a href={base + "systems/" + s.id + "/"}>{s.name}</a></>)}.</p>}
     {b.changes.length > 0 && <p class="tiny" style="margin-top:6px">Changed on the map: {b.changes.map((s: any, n: number) => <>{n ? ", " : ""}<a href={base + "systems/" + s.id + "/"}>{s.name}</a></>)}.</p>}
-    {b.services.length > 0 && <p class="tiny" style="margin-top:6px">Services: {b.services.map((v: any, n: number) => <>{n ? ", " : ""}<a href={base + "services/" + v.id + "/"}>{v.name}</a></>)}.</p>}
+    {b.services.length > 0 && <p class="tiny" style="margin-top:6px">Services: {b.services.map((v: any, n: number) => <>{n ? ", " : ""}<a href={base + serviceHref(v.id)}>{v.name}</a></>)}.</p>}
     {b.incidents.length > 0 && <>
       <h3>Investigations linked to this change</h3>
       <ul class="plainlist">{b.incidents.map((n: any) => <li><span class={"type " + n.type} style="margin-right:8px">{typeLabel[n.type]}</span><a href={base + "incidents/" + n.slug + "/"}>{n.shortTitle ?? n.title}</a></li>)}</ul></>}

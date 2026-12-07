@@ -1,28 +1,116 @@
 ---
-import NovaLayout from "../layouts/NovaLayout.astro";
-import { loadNova } from "../lib/nova";
-const nova = await loadNova();
+/**
+ * Glossary (v2 §5.1): the central dictionary, drawn from the one authoritative term list
+ * (src/data/glossary.mjs). Simple terms are complete here; Extended terms link to their one
+ * canonical page. Search, category filter and A–Z work with JavaScript; without it every term is
+ * listed and every #id deep link still works. A deep link always opens its term, even when a
+ * filter would hide it.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProfileShell from "../components/profile/ProfileShell.astro";
+import "../styles/machine-profile.css";
+import "../styles/object-profile.css";
+import { glossary } from "../data/glossary.mjs";
 const base = import.meta.env.BASE_URL;
-const newTerms:Record<string,string>={ddns:"network/#ddns",authenticode:"security/#toolkit","management-plane":"security/#admin",laps:"identity/#laps",systemd:"monitoring/#localmon"};
-const terms = [...nova.glossary].sort((a: any, b: any) => a.term.localeCompare(b.term));
+const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+const simple = terms.filter((t) => t.category === "Simple").length;
+const extended = terms.length - simple;
+const letterOf = (t: { term: string }) => t.term[0].toUpperCase();
+const firstByLetter = new Map<string, string>();
+for (const t of terms) if (!firstByLetter.has(letterOf(t))) firstByLetter.set(letterOf(t), t.id);
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const facts = [
+  { label: "Terms", value: String(terms.length) },
+  { label: "Simple", value: `${simple} · explained completely here` },
+  { label: "Extended", value: `${extended} · each has one full page` },
+  { label: "Actual settings", value: "On the machine, network and policy pages each entry links to" },
+];
+const search = (t: (typeof terms)[number]) => [t.term, t.full ?? "", ...t.aliases, t.meaning, t.example].join(" ").toLowerCase();
+const href = (h: string) => base + h;
 ---
-<NovaLayout title="Glossary" description="Terms used on this site, explained through the Nova Corp lab." current="glossary">
-  <section class="hero2" style="padding-bottom:16px"><div class="wrap"><h1>Infrastructure glossary</h1>
-    <p class="lead">Look up a term, see how it is used in the lab, and follow the link to its example or source.</p></div></section>
-  <section class="wrap" style="padding-bottom:48px">
-    <div class="gloss-search"><label for="term-search"><b>Find a term</b></label><input id="term-search" type="search" placeholder="Search DNS, VLAN, Kerberos…" autocomplete="off"/><span id="term-count" role="status">{terms.length} terms</span></div>
-    <nav class="gloss-letters" aria-label="Glossary alphabet">{[...new Set(terms.map(g=>g.term[0].toUpperCase()))].map(l=><a href={"#"+terms.find(g=>g.term[0].toUpperCase()===l)!.id}>{l}</a>)}</nav>
-    <p id="term-empty" hidden>No matching terms. Try the full name or acronym.</p>
-    <dl class="gloss">
-      {terms.map((g: any) => (
-        <div id={g.id} data-glossary-entry data-search={[g.term,...(g.aliases??[]),g.short,g.inNova].join(" ").toLowerCase()}><dt>{g.term}</dt><dd>{g.short}</dd><dd><b>In Nova Corp:</b> {g.inNova}</dd>
-          <dd class="tiny"><a href={newTerms[g.id]?base+"capabilities/"+newTerms[g.id]:base+"learn/"+g.id+"/"}>{newTerms[g.id]?"Explore this capability":"Full explanation with sources"} →</a></dd>
-          {g.seeAlso.length > 0 && <dd class="tiny">See also: {g.seeAlso.map((x: string, n: number) => { const sys = nova.stationById(x), svc = nova.services.find((v: any) => v.id === x), t = nova.glossary.find((y: any) => y.id === x);
-            const href = sys ? base + "systems/" + x + "/" : svc ? base + "services/" + x + "/" : "#" + x; const label = sys?.name ?? svc?.name ?? t?.term ?? x; return <>{n ? ", " : ""}<a href={href}>{label}</a></>; })}</dd>}
-        </div>))}
-    </dl>
+<BaseLayout title="Glossary" description="Every technical term used across Nova Corp, explained in plain language with a real example from the lab. Simple terms are complete here; extended technologies link to their one full page." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Glossary" }]}>
+<ProfileShell title="Glossary" lead="Understand the technologies used throughout Nova Corp. Each term has a plain meaning and one real example from the lab." facts={facts} profileTitle="Glossary" pageClass="machine-profile object-profile glossary-page">
+  <section class="dc-section" aria-labelledby="gl-how">
+    <h2 id="gl-how">How to use it</h2>
+    <p><strong>Simple</strong> terms are explained completely here; their real settings stay on the page of the machine or network that uses them. <strong>Extended</strong> technologies have a short definition and a link to their one full page.</p>
   </section>
-  <script is:inline>
-  (function(){const q=document.getElementById("term-search"), count=document.getElementById("term-count"), entries=[...document.querySelectorAll("[data-glossary-entry]")];function filter(){let n=0;const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);for(const row of entries){row.hidden=!words.every(w=>row.dataset.search.includes(w));if(!row.hidden)n++;}count.textContent=n+" term"+(n===1?"":"s");document.getElementById("term-empty").hidden=n>0;}q.addEventListener("input",filter);document.querySelectorAll(".gloss-letters a").forEach(a=>a.addEventListener("click",()=>{q.value="";filter();}));})();
-  </script>
-</NovaLayout>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="terms" data-gl-root>
+      <h2 id="terms">All terms</h2>
+      <div class="gl-tools" hidden data-gl-tools>
+        <div class="ox-filter">
+          <label for="gl-search">Search for a technical term</label>
+          <input id="gl-search" type="search" autocomplete="off" placeholder="Try DNS, Kerberos or Access Control List" data-gl-search />
+        </div>
+        <div class="gl-cats" role="group" aria-label="Show terms by category">
+          <button type="button" aria-pressed="true" data-gl-cat="all">All <span>{terms.length}</span></button>
+          <button type="button" aria-pressed="false" data-gl-cat="Simple">Simple <span>{simple}</span></button>
+          <button type="button" aria-pressed="false" data-gl-cat="Extended">Extended <span>{extended}</span></button>
+        </div>
+        <p class="gl-count mx-outcome" role="status" aria-live="polite" data-gl-count>{terms.length} terms</p>
+      </div>
+      <nav class="gl-letters" aria-label="Jump to a letter">
+        {letters.map((l) => firstByLetter.has(l) ? <a href={"#" + firstByLetter.get(l)} data-gl-letter={l}>{l}</a> : <span aria-hidden="true">{l}</span>)}
+      </nav>
+      <p class="gl-empty" hidden data-gl-empty>No term matches. Try the full name, the acronym or a word from its meaning, or <button type="button" class="gl-reset" data-gl-reset>show all terms</button>.</p>
+      <div class="mx-table gl-list">
+        <div class="mx-head" aria-hidden="true"><span>Term</span><span>Full name</span><span>Category</span></div>
+        {terms.map((t) => <details class="mx-row" id={t.id} data-gl-row data-cat={t.category} data-letter={letterOf(t)} data-text={search(t)}>
+          <summary><span class="mx-name">{t.term}</span><span class="mx-purpose">{t.full ?? ""}</span><span class={"mx-kind gl-cat-" + t.category.toLowerCase()}>{t.category}{t.status ? " · " + t.status : ""}</span></summary>
+          <div class="mx-body">
+            <dl class="mx-kv">
+              <div><dt>What is it?</dt><dd>{t.meaning}</dd></div>
+              <div><dt>In Nova Corp</dt><dd>{t.example}</dd></div>
+              {t.related.length > 0 && <div><dt>Related</dt><dd>{t.related.map(([l, h], i) => <Fragment>{i > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>}
+            </dl>
+            {t.explore && <p class="gl-explore"><a href={href(t.explore[1])}>{t.explore[0]} →</a></p>}
+          </div>
+        </details>)}
+      </div>
+      <p class="mx-links"><a href={base + "glossary.json"}>The glossary as JSON</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-gl-root]");
+  const tools = root?.querySelector<HTMLElement>("[data-gl-tools]");
+  const input = root?.querySelector<HTMLInputElement>("[data-gl-search]");
+  const count = root?.querySelector<HTMLElement>("[data-gl-count]");
+  const empty = root?.querySelector<HTMLElement>("[data-gl-empty]");
+  const rows = [...(root?.querySelectorAll<HTMLDetailsElement>("[data-gl-row]") ?? [])];
+  const cats = [...(root?.querySelectorAll<HTMLButtonElement>("[data-gl-cat]") ?? [])];
+  let cat = "all";
+  if (tools) tools.hidden = false;
+  function apply() {
+    const words = (input?.value ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of rows) {
+      const show = (cat === "all" || r.dataset.cat === cat) && words.every((w) => (r.dataset.text ?? "").includes(w));
+      r.hidden = !show; if (show) n++;
+    }
+    const label = cat === "all" ? "" : " " + cat.toLowerCase();
+    if (count) count.textContent = words.length || cat !== "all" ? `${n}${label} term${n === 1 ? "" : "s"}` + (words.length ? ` match “${input!.value.trim()}”` : "") : `${rows.length} terms`;
+    if (empty) empty.hidden = n > 0;
+  }
+  function reset() { if (input) input.value = ""; cat = "all"; for (const b of cats) b.setAttribute("aria-pressed", String(b.dataset.glCat === "all")); apply(); }
+  input?.addEventListener("input", apply);
+  for (const b of cats) b.addEventListener("click", () => { cat = b.dataset.glCat ?? "all"; for (const x of cats) x.setAttribute("aria-pressed", String(x === b)); apply(); });
+  root?.querySelector("[data-gl-reset]")?.addEventListener("click", () => { reset(); input?.focus(); });
+  // A direct link (#dns) or a letter always shows its term, even if a filter would hide it.
+  function openTarget(id: string, focus: boolean) {
+    const row = rows.find((r) => r.id === id); if (!row) return;
+    if (row.hidden) reset();
+    row.open = true;
+    row.scrollIntoView({ block: "start" });
+    if (focus) row.querySelector("summary")?.focus({ preventScroll: true });
+  }
+  for (const a of root?.querySelectorAll<HTMLAnchorElement>("[data-gl-letter]") ?? []) a.addEventListener("click", (e) => {
+    const id = a.hash.slice(1); const row = rows.find((r) => r.id === id);
+    if (row?.hidden) { e.preventDefault(); history.replaceState(null, "", a.hash); openTarget(id, true); }
+  });
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id) openTarget(id, true); };
+  addEventListener("hashchange", fromHash);
+  fromHash();
+</script>
+</BaseLayout>

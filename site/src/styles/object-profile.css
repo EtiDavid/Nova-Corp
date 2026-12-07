@@ -1,0 +1,87 @@
+/* Directory object profiles (accounts, groups, Group Policy Objects). Built on the machine-profile template;
+   only the relationship chain outcomes and wide data tables need extra rules. Tokens only. */
+.nv .project-first.object-profile .dc-logo .ad-icon { width: 100%; height: 100%; margin: 0; }
+.nv .project-first.object-profile .relation-chain { margin-bottom: var(--space-4); }
+.nv .project-first.object-profile .relation-chain .mm-single { width: min(100%, 300px); }
+.nv .project-first.object-profile .rc-node { cursor: default; }
+.nv .project-first.object-profile a.rc-node { cursor: pointer; }
+.nv .project-first.object-profile .rc-node .icon { display: grid; place-items: center; background: var(--map-icon-bg); }
+.nv .project-first.object-profile .rc-node .icon svg { width: 100%; height: 100%; }
+.nv .project-first.object-profile .rc-node.is-current { border-color: var(--map-node-hover); box-shadow: 0 0 0 2px var(--map-node-hover); }
+.nv .project-first.object-profile .rc-outcomes { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 8px; max-width: 560px; margin: var(--space-2) auto 0; padding: 0; }
+.nv .project-first.object-profile .rc-outcomes li { padding: 8px 10px; border: 1px solid var(--map-zone-border); border-top: 3px solid var(--map-line); border-radius: var(--radius-control); background: var(--map-node-bg); color: var(--map-node-ink); font-size: var(--type-small); line-height: 1.4; overflow-wrap: anywhere; }
+.nv .project-first.object-profile .rc-outcomes li.rc-allow { border-top-color: var(--c-green); }
+.nv .project-first.object-profile .rc-outcomes li.rc-deny { border-top-color: var(--c-red); }
+.nv .project-first.object-profile .rc-outcomes strong { display: block; font-size: var(--type-meta); }
+.nv .project-first.object-profile .rc-outcomes a { color: inherit; }
+.nv .project-first.object-profile .ox-table-wrap { max-width: 100%; overflow-x: auto; margin-bottom: var(--space-2); }
+.nv .project-first.object-profile .ox-table { margin: 0; max-width: none; }
+.nv .project-first.object-profile .ox-table td { overflow-wrap: anywhere; }
+.nv .project-first.object-profile .ox-table code { font-size: var(--type-small); }
+/* Settings table on a GPO page: setting rows grouped by configuration side. */
+.nv .project-first.object-policy .ox-side { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-h3-compact, 1.05rem); }
+.nv .project-first.object-profile .ox-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--space-2); }
+.nv .project-first.object-profile .ox-filter label { font-weight: var(--weight-strong); font-size: var(--type-meta); }
+.nv .project-first.object-profile .ox-filter input { flex: 1 1 14rem; min-width: 0; padding: 7px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; }
+.nv .project-first.object-profile .ox-filter input:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.nv .project-first.object-profile [data-filter-row][hidden], .nv .project-first.object-profile [data-filter-group][hidden] { display: none; }
+@media (max-width: 460px) {
+  .nv .project-first.object-profile .relation-chain .mm-single { width: 100%; }
+}
+/* Object names (DL_FS_Management_Modify) and PowerShell commands have no spaces: let them wrap on a phone. */
+.nv .project-first.object-profile h1, .nv .project-first.object-profile .dc-role,
+.nv .project-first.object-profile .mx-body code, .nv .project-first.object-profile .mx-name,
+.nv .project-first.object-profile .mx-checks code, .nv .project-first.object-profile td code, .nv .project-first.object-profile .mx-purpose code { overflow-wrap: anywhere; }
+.nv .project-first.object-profile .mx-row > summary > *, .nv .project-first.object-profile .dc-head > div { min-width: 0; }
+/* Glossary (v2 §5.1): the same expandable rows, with search, category filter and A–Z. Tokens only. */
+.nv .project-first.glossary-page .gl-list .mx-head, .nv .project-first.glossary-page .gl-list .mx-row > summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 7rem; }
+.nv .project-first.glossary-page .gl-list .mx-kind { justify-self: start; margin: 0; }
+.nv .project-first.glossary-page .gl-cat-extended { border-color: var(--c-blue); color: var(--c-blue); }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-tools { display: grid; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-tools .ox-filter { margin: 0; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-cats button, .nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-reset { padding: 6px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; font-size: var(--type-meta); cursor: pointer; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-cats button span { color: var(--muted); margin-left: 4px; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-cats button[aria-pressed="true"] { border-color: var(--c-blue); color: var(--c-blue); font-weight: var(--weight-strong); }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-cats button:focus-visible, .nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-letters a:focus-visible, .nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-reset:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-count { margin: 0; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-letters { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 var(--space-2); font-size: var(--type-meta); font-weight: var(--weight-strong); }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-letters a, .nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-letters span { display: inline-grid; place-items: center; min-width: 1.9rem; min-height: 1.9rem; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-letters span { color: var(--muted); opacity: .5; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-empty { padding: var(--space-2) 0; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .gl-reset { padding: 2px 8px; }
+.nv .project-first.glossary-page .gl-explore { margin: var(--space-2) 0 0; font-weight: var(--weight-strong); }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .mx-row[hidden] { display: none; }
+.nv .project-first:is(.glossary-page, .network-page, .files-page, .recovery-page) .mx-row:target > summary { background: var(--surface); }
+@media (max-width: 700px) {
+  .nv .project-first.glossary-page .gl-list .mx-row > summary { grid-template-columns: minmax(0, 1fr); }
+  .nv .project-first.glossary-page .gl-list .mx-kind { margin-left: 22px; }
+  .nv .project-first.glossary-page .gl-list .mx-purpose:empty { display: none; }
+}
+
+/* Network catalogues (v2 §6): interfaces, rules and aliases reuse the glossary tools and the expandable rows. */
+.nv .project-first .mx-state.act-pass { border-color: var(--c-green); color: var(--c-green); }
+.nv .project-first .mx-state.act-block { border-color: var(--c-red); color: var(--c-red); }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .net-list .mx-head, .nv .project-first:is(.network-page, .files-page, .recovery-page) .net-list .mx-row > summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 11rem; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-list .mx-head, .nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-list .mx-row > summary { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, .9fr) 4.5rem; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .mx-name .mx-kind { display: inline-block; margin-top: 2px; }
+.nv .project-first:is(.files-page, .recovery-page) .mx-name { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; overflow-wrap: break-word; }
+.nv .project-first:is(.files-page, .recovery-page) .mx-name .mx-kind { grid-column: 2; justify-self: start; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-selects { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-selects label { display: flex; align-items: center; gap: 8px; font-size: var(--type-meta); font-weight: var(--weight-strong); }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-selects select { padding: 6px 8px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); color: inherit; font: inherit; font-weight: var(--weight-regular, 400); }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-ifaces { gap: 6px; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-ifaces a { min-width: 0; padding: 2px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-group { margin-top: var(--space-3); scroll-margin-top: 90px; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-group[hidden] { display: none; }
+.nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-note { color: var(--muted); font-size: var(--type-meta); margin: 0 0 var(--space-1); }
+.nv .project-first .rc-match, .nv .project-first .rc-tests { margin: 0; padding-left: 1.1rem; }
+.nv .project-first .rc-tests { list-style: none; padding-left: 0; }
+.nv .project-first .rc-tests li, .nv .project-first .rc-match li { margin: 4px 0; overflow-wrap: anywhere; }
+.nv .project-first .rule-summary-group h4 { margin: var(--space-2) 0 4px; }
+.nv .project-first .rule-summary ol { margin: 0; padding-left: 0; list-style: none; }
+.nv .project-first .rule-summary li { margin: 4px 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .nv .project-first:is(.network-page, .files-page, .recovery-page) .net-list .mx-row > summary, .nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-list .mx-row > summary { grid-template-columns: minmax(0, 1fr); }
+  .nv .project-first:is(.network-page, .files-page, .recovery-page) .net-list .mx-outcome, .nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-list .mx-method, .nv .project-first:is(.network-page, .files-page, .recovery-page) .rc-list .mx-state { margin-left: 22px; justify-self: start; }
+}

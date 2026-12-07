@@ -1,35 +1,9 @@
 ---
-import FirewallPolicy from "../../../components/project/FirewallPolicy.astro";
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-
-import { zones, rulesForZone, networkEvidence, type Zone } from "../../../data/network";
-import { getSystem } from "../../../data/model";
-export function getStaticPaths(){return zones.map(zone=>({params:{slug:zone.slug},props:{zone}}));}
-interface Props {zone:Zone}
-const {zone}=Astro.props;
-const base=import.meta.env.BASE_URL;
-const rules=rulesForZone(zone.slug);
-const isClient=zone.slug==="client";
-const zoneCopy:Record<string,string[]>={"wan": ["wan", "vtnet0", "Upstream DHCP; recorded 192.168.178.71", "No local WAN DHCP scope", "WAN is the firewall's outside interface. It gives Nova Corp a way out to the internet. It is not a management network.", "An outside packet only gets in if a rule accepts it. The upstream router's port forwarding is separate from pfSense's own NAT and rules.", "Outside router", "Incoming connection", "pfSense rules", ""], "lan": ["lan", "vtnet1", "10.99.99.1/24", "10.99.99.100–10.99.99.199", "LAN is the original untagged network from the first pfSense build (CR-002). It stays in the lab next to the tagged VLANs. It is not one of the five VLANs, and removing it is still an open item.", "Two broad allow rules cover IPv4 and IPv6. A configured IPv6 rule does not prove IPv6 routing works.", "Legacy LAN device", "Broad saved allow", "Other networks via firewall", ""], "mgmt": ["opt1", "vtnet1.10 · VLAN 10", "10.10.10.1/24", "10.10.10.100–10.10.10.199", "The management network gives approved administrators a separate route to management services. CR-016 tested this route for Proxmox.", "New requests from the administrator tunnel are checked on VPN_ADMIN. The MGMT entries below apply to traffic arriving from VLAN 10.", "Approved administrator VPN", "VPN_ADMIN rules", "Management interface", "firewall-management-exposure"], "infra": ["opt2", "vtnet1.20 · VLAN 20", "10.10.20.1/24", "10.10.20.100–10.10.20.199", "The domain controllers and the file server live here, so staff reach shared services through the firewall.", "DC01 is 10.10.20.10, DC02 is 10.10.20.11 and FILES01 is 10.10.20.20. The INFRA IPv4 rule is broad. Traffic between two servers in this VLAN is switched at the Proxmox bridge and does not reach pfSense.", "NOVA-CLIENT on VLAN 40", "Routed permitted traffic", "DC01 / DC02 / FILES01", "fileserver-subnet"], "app": ["opt3", "vtnet1.30 · VLAN 30", "10.10.30.1/24", "10.10.30.100–10.10.30.199", "APP is reserved for future application servers. Nothing is deployed in it yet.", "Its one IPv4 pass-to-any rule is broad. Restricting it is future work.", "Future application (planned)", "Configured broad allow", "Other destinations", ""], "client": ["opt4", "vtnet1.40 · VLAN 40", "10.10.40.1/24", "10.10.40.100–10.10.40.199", "NOVA-CLIENT is the office PC on VLAN 40. It needs access to company files while the firewall settings stay out of reach.", "The first two CLIENT rules block the firewall's web admin ports and the MGMT network. The third allows other IPv4 traffic. After the change, the PC could still find servers by name, sign in, open shared files and use the internet.", "NOVA-CLIENT 10.10.40.100", "Two blocks, then remaining allow", "Allowed business services", "firewall-management-exposure"], "dmz": ["opt5", "vtnet1.50 · VLAN 50", "10.10.50.1/24", "10.10.50.100–10.10.50.199", "DMZ is reserved for future services that face the outside. Nothing is deployed in it yet.", "Its IPv4 rule is broad. Tighter rules and testing of a public-facing service are future work.", "Future public service (planned)", "Configured broad allow", "Other destinations", ""], "vpn_remote": ["opt6", "tun_wg0 · WireGuard", "10.10.60.1/24", "Manual addresses · November peer 10.10.60.10/32", "A remote laptop can use a separate encrypted tunnel to reach selected company services. VPN_REMOTE is a WireGuard tunnel, not a VLAN.", "Four pass rules allow ping to the gateway and selected domain controller traffic. Two blocks stop access to the rest of INFRA and the protected networks. This is the saved policy snapshot. CR-A later verified the staff tunnel from a phone hotspot, and CR-016 recorded a separate administrator VPN.", "Remote laptop (configured peer)", "WireGuard, then the VPN rules", "Selected domain controller services", "wireguard-handshake"]};
-const [iface,device,ip,dhcp,purpose,behavior,origin,path,destination,incident]=zoneCopy[zone.slug];
+/** Step 6: each network-zone page became an entry in the one interface/VLAN catalogue on /network/. */
+import LegacyRedirect from "../../../components/LegacyRedirect.astro";
+import { zones, type Zone } from "../../../data/network";
+export function getStaticPaths() { return zones.map((zone) => ({ params: { slug: zone.slug }, props: { zone } })); }
+interface Props { zone: Zone }
+const { zone } = Astro.props;
 ---
-<BaseLayout title={zone.name+" network"} description={"Explore the actual "+zone.name+" network, its connected systems and ordered firewall rules."} breadcrumbs={[{label:"Network",href:"network/"},{label:zone.name}]}>
-<section class="page-head"><div class="container">
- <div class="eyebrow">{zone.kind} / Network area</div><h1>{zone.name}</h1><p class="lead" style="margin-top:17px">{purpose}</p>
-</div></section>
-
-<section class="section compact"><div class="container grid-main"><div>
-  <section class="content-section"><h2>How traffic moves</h2><p>{behavior}</p><p><strong>Example:</strong> {origin} → {path} → {destination}.</p>{isClient&&<p><a href={base+"network/rules/1795199640/"}>Blocked management web ports</a> · <a href={base+"network/rules/1795195682/"}>Blocked MGMT network</a></p>}{incident&&<p><a href={base+"incidents/"+incident+"/"}>Read the related investigation →</a></p>}</section>
-  <FirewallPolicy scope={zone.slug} />
-  <section class="content-section">
-   <h2>Which systems are related?</h2>
-   <div class="card-list">{zone.devices.map(id=>{const system=getSystem(id);return system?<a class="system-card" href={base+"systems/"+system.slug+"/"}><small>{system.category}</small><h3>{system.name}</h3><p>{system.summary}</p><span class="readmore">Open system →</span></a>:null})}</div>
-  </section>
-  {zone.slug==="vpn_remote"&&<p><a href={base+"changes/CR-A/"}>Recorded staff hotspot test</a> · <a href={base+"network/zones/vpn_admin/"}>Separate administrator tunnel</a></p>}
-  <section class="content-section"><details><summary>Technical checks</summary><p><strong>Where:</strong> pfSense shell.</p><h3>Check the interface</h3><pre><code>{"ifconfig "+device.split(" ")[0]}</code></pre><p><strong>Expected:</strong> {ip}; compare interface settings and the saved inventory.</p><h3>Inspect active firewall rules</h3><pre><code>pfctl -sr</code></pre><p><strong>Expected:</strong> the intended rules for this interface appear in the configured order. Review actual traffic separately.</p>{isClient&&<><h3>Confirm business traffic</h3><p><strong>Where:</strong> NOVA-CLIENT.</p><pre><code>Test-NetConnection 10.10.20.20 -Port 445</code></pre><p><strong>Expected:</strong> TcpTestSucceeded: True.</p></>}</details></section><section class="content-section"><h2>Engineering journals</h2><p><a href={base+"reference/explore/network/zones/"+zone.slug.toUpperCase()+"/"}>Complete network-zone documentation →</a></p><p><a href={base+"reference/explore/network/DHCP/"}>Address assignment and DHCP →</a></p><p><a href={base+"journals/change_request_cr002/"}>Network installation journal →</a></p></section>
- </div><aside>
-   <div class="sidebox"><h3>Zone profile</h3><dl class="fact-list"><div><dt>Kind</dt><dd>{zone.kind}</dd></div><div><dt>Interface</dt><dd>{iface}</dd></div><div><dt>Device</dt><dd>{device}</dd></div><div><dt>Address assignment</dt><dd>{dhcp}</dd></div><div><dt>Documented subnet</dt><dd>{zone.address}</dd></div><div><dt>Gateway</dt><dd>{zone.gateway}</dd></div><div><dt>Saved rules in the November snapshot</dt><dd>{rules.length}</dd></div></dl></div>
-   <div class="sidebox"><h3>Source</h3><p class="muted">The full network profile is in the repository.</p><a class="evidence-link" href={networkEvidence.zone(zone.slug)}>Open network profile ↗</a></div>
-   <div class="sidebox"><a href={base+"network/"}>← All network areas</a><p style="margin-top:12px"><a href={base+"network/rules/"}>All firewall rules →</a></p></div>
- </aside></div></section>
-</BaseLayout>
+<LegacyRedirect to={"network/#" + zone.slug} label={zone.name + " on the network page"} title={"The " + zone.name + " network is now on the network page"} />

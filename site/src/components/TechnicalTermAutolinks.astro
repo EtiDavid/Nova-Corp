@@ -1,11 +1,13 @@
 ---
-import { techTerms } from "../data/techLexicon";
+import { allTerms } from "../data/techLexicon";
 import { systems } from "../data/model";
 const base=import.meta.env.BASE_URL;
 const aliases:Array<{text:string;href:string}>=[];
 for(const s of systems){aliases.push({text:s.name.toUpperCase(),href:base+"systems/"+s.slug+"/"});}
 aliases.push({text:"NOVA-CLIENT01",href:base+"systems/nova-client/"});
-for(const term of techTerms){for(const text of term.aliases){aliases.push({text,href:base+"learn/"+term.slug+"/"});}}
+// Each alias links to where the term is explained: its one extended page, or its glossary entry.
+for(const term of allTerms){for(const text of term.aliases){// Only names and acronyms (with a capital letter); ordinary words such as "port" or "domain" are never autolinked.
+  if(/[A-Z]/.test(text))aliases.push({text,href:base+term.href});}}
 const seen=new Set<string>();
 const unique=aliases.filter(x=>{const k=x.text.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>b.text.length-a.text.length);
 ---

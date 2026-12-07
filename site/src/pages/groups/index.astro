@@ -1,26 +1,113 @@
 ---
-import DetailGuide from "../../components/project/DetailGuide.astro";
-import AccountGroups from "../../components/nova/xf/AccountGroups.astro";
+/**
+ * Security group index (v2 §4.4): one anchored, searchable list built from the same group data as the
+ * directory tree and the group profiles. Each row has an id (#it-users …) so it can be linked directly.
+ * Built-in groups have no profiles: only the names the records mention are listed, with where they appear.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { accessGroups, accessSources } from "../../data/groups";
-const base=import.meta.env.BASE_URL;
-const global=accessGroups.filter(x=>x.scope==="Global");
-const local=accessGroups.filter(x=>x.scope==="Domain Local");
+import ProfileShell from "../../components/profile/ProfileShell.astro";
+import RelationChain from "../../components/directory/RelationChain.astro";
+import OpenHashTarget from "../../components/machine/OpenHashTarget.astro";
+import { adIconSvg } from "../../components/directory/ad-icon-svg";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { accessGroups, groupPeople, groupResources, accessSources } from "../../data/groups";
+import { builtInGroups } from "../../data/group-profiles";
+const base = import.meta.env.BASE_URL;
+const global = accessGroups.filter(g => g.scope === "Global");
+const local = accessGroups.filter(g => g.scope === "Domain Local");
+const folderName = (f?: string) => (f === "it" ? "IT" : f === "hr" ? "HR" : (f ?? "").replace(/^./, c => c.toUpperCase()));
+const facts = [
+  { label: "Security groups in the domain", value: "62" },
+  { label: "Created for Nova Corp", value: String(accessGroups.length) },
+  { label: "Department groups", value: `${global.length} · Global` },
+  { label: "Resource groups", value: `${local.length} · Domain Local` },
+  { label: "Built-in Windows groups", value: "51 · not created for Nova Corp", href: "groups/#built-in-groups" },
+];
+const toc: [string, string][] = [["The pattern", "agdlp"], ["Department groups", "department-groups"], ["Resource groups", "resource-groups"], ["Built-in groups", "built-in-groups"]];
+const chain = {
+  id: "agdlp-chain", title: "Accounts → Global → Domain Local → Permission",
+  steps: [
+    { ad: "user" as const, label: "Moyo Agunbiade", sub: "Employee account", href: "people/moyo/", link: "member of" },
+    { ad: "group" as const, label: "IT_Users", sub: "Global · department", href: "groups/it-users/", link: "nested in" },
+    { ad: "group" as const, label: "DL_FS_IT_Modify", sub: "Domain local · resource", href: "groups/dl-fs-it-modify/", link: "SMB Change + NTFS Modify on the IT folder" },
+    { node: "files" },
+  ],
+  outcomes: [{ tone: "allow" as const, label: "IT · Allowed", text: "Tested in Moyo’s session." }, { tone: "deny" as const, label: "Finance · Denied", text: "None of her groups is on Finance." }],
+  caption: "People join department groups. Department groups join resource groups. Only resource groups are on folder permissions.",
+};
 ---
-<BaseLayout title="Company security groups" description="Explore 11 company-created Active Directory groups, direct identity membership, group nesting and separate file permissions." breadcrumbs={[{label:"Directory",href:"directory/"},{label:"Security groups"}]}>
-<section class="page-head"><div class="container">
-<div class="eyebrow">Identity / Access groups</div>
-<h1>People join groups. Groups receive permissions.</h1>
-<p class="lead" style="margin-top:17px">Department membership and folder permissions are kept apart. Follow a department group into a resource group and then into the folder's SMB and NTFS rules.</p>
-</div></section>
-<DetailGuide />
-<section class="section compact"><div class="container"><AccountGroups /></div></section>
-<section class="section compact"><div class="container">
-  <div class="paper panel" style="margin-bottom:32px"><p class="kicker">Why two group layers?</p><h2 style="margin:12px 0 15px">Accounts → Global → Domain Local → Permissions</h2><p class="muted">This is the AGDLP pattern: I change one group instead of editing every folder. Only a real sign-in test proves the access, and I ran one for Moyo (IT allowed, Finance denied).</p><a class="evidence-link" href={base+"people/moyo/"}>Follow Moyo's verified IT path →</a></div>
-  <div class="section-heading"><h2>Department membership groups</h2><span class="muted">Five Global groups</span></div>
-  <div class="card-list">{global.map(g=><a class="system-card" href={base+"groups/"+g.slug+"/"}><small>Global Security group</small><h3>{g.name}</h3><p>{g.description}</p><span class="readmore">See direct members and nesting →</span></a>)}</div>
-  <div class="section-heading" style="margin-top:48px"><h2>Resource permission groups</h2><span class="muted">Six Domain Local groups</span></div>
-  <div class="card-list">{local.map(g=><a class="system-card" href={base+"groups/"+g.slug+"/"}><small>Domain Local · {g.shareRight} / {g.ntfsRight}</small><h3>{g.name}</h3><p>{g.description}</p><span class="readmore">Open the associated share →</span></a>)}</div>
-  <div class="note" style="margin-top:24px"><strong>Full directory scope:</strong> The recorded Active Directory contains 62 security groups, of which 11 were created specifically for this company access model. The remaining 51 built-in/default groups are available in the <a href={accessSources.membership}>technical directory record</a>. They are not ones I created.</div>
-</div></section>
+<BaseLayout title="Security groups" description="The 11 security groups Nova Corp created: five department groups, six resource groups, how they nest and which folder each one opens." breadcrumbs={[{label:"Company directory",href:"directory/"},{label:"Security groups"}]}>
+<ProfileShell title="Security groups" role="Active Directory · nova.corp" logo={adIconSvg("group", 48)} lead="People join groups. Groups receive permissions. Nova Corp keeps the two layers apart, so a person changes one membership instead of every folder." facts={facts} toc={toc} profileTitle="Groups profile" pageClass="ad-page machine-profile object-profile">
+  <section class="dc-section" aria-labelledby="agdlp">
+    <h2 id="agdlp">The pattern</h2>
+    <p>This is the AGDLP pattern: <strong>A</strong>ccounts go into <strong>G</strong>lobal department groups, which go into <strong>D</strong>omain <strong>L</strong>ocal resource groups, which get the <strong>P</strong>ermission on a folder.</p>
+    <RelationChain chain={chain} />
+  </section>
+
+  <Fragment slot="after">
+    <div class="ox-filter" hidden data-group-filter-bar>
+      <label for="group-filter">Find a group</label>
+      <input id="group-filter" type="search" autocomplete="off" placeholder="Try IT, Finance or FullControl" data-group-filter />
+      <span class="mx-outcome" role="status" aria-live="polite" data-group-count></span>
+    </div>
+    <section class="dc-section" aria-labelledby="department-groups">
+      <h2 id="department-groups">Department groups</h2>
+      <p>Five Global groups. Each collects one department’s accounts.</p>
+      <div class="mx-table" data-group-list>
+        <div class="mx-head" aria-hidden="true"><span>Group</span><span>Members and where they lead</span></div>
+        {global.map(g => <details class="mx-row" id={g.slug} data-filter-row data-text={(g.name + " " + g.description).toLowerCase()}>
+          <summary><span class="mx-name"><span class="mx-icon" set:html={adIconSvg("group")} />{g.name}</span><span class="mx-purpose">{groupPeople(g.name).length} account{groupPeople(g.name).length === 1 ? "" : "s"} → {groupResources(g.name).map(r => r.name).join(", ")}</span></summary>
+          <div class="mx-body">
+            <p>{g.description}</p>
+            <ul><li>Direct members: {groupPeople(g.name).map((p, i) => <Fragment>{i > 0 && ", "}<a href={base + "people/" + p.slug + "/"}>{p.name}</a></Fragment>)}</li>
+            <li>Nested in: {groupResources(g.name).map((r, i) => <Fragment>{i > 0 && ", "}<a href={base + "groups/" + r.slug + "/"}>{r.name}</a> ({folderName(r.folder)} folder)</Fragment>)}</li></ul>
+            <p class="mx-links"><a href={base + "groups/" + g.slug + "/"}>Open the {g.name} profile</a></p>
+          </div>
+        </details>)}
+      </div>
+    </section>
+    <section class="dc-section" aria-labelledby="resource-groups">
+      <h2 id="resource-groups">Resource groups</h2>
+      <p>Six Domain Local groups. Each is on one folder’s share and folder permissions.</p>
+      <div class="mx-table" data-group-list>
+        <div class="mx-head" aria-hidden="true"><span>Group</span><span>Folder and rights</span></div>
+        {local.map(g => <details class="mx-row" id={g.slug} data-filter-row data-text={(g.name + " " + g.description + " " + g.folder).toLowerCase()}>
+          <summary><span class="mx-name"><span class="mx-icon" set:html={adIconSvg("group")} />{g.name}</span><span class="mx-purpose">{folderName(g.folder)} folder · SMB {g.shareRight} · NTFS {g.ntfsRight}</span></summary>
+          <div class="mx-body">
+            <p>{g.description}</p>
+            <ul><li>Members: {g.directMemberGroups.map((n, i) => { const m = accessGroups.find(x => x.name === n); return <Fragment>{i > 0 && ", "}<a href={base + "groups/" + m?.slug + "/"}>{n}</a></Fragment>; })}</li>
+            <li>Folder: <a href={base + "files/#share-" + g.folder}>{folderName(g.folder)}</a> on NOVA-FILES01</li></ul>
+            <p class="mx-links"><a href={base + "groups/" + g.slug + "/"}>Open the {g.name} profile</a></p>
+          </div>
+        </details>)}
+      </div>
+    </section>
+    <section class="dc-section" aria-labelledby="built-in-groups">
+      <h2 id="built-in-groups">Built-in groups</h2>
+      <p>The other 51 of the domain’s 62 groups come with Windows. They are not part of Nova Corp’s design and have no profiles here. These are the only ones the records name:</p>
+      <div class="mx-table" data-group-list>
+        <div class="mx-head" aria-hidden="true"><span>Group</span><span>Where it appears in the records</span></div>
+        {builtInGroups.map(g => <details class="mx-row" id={"builtin-" + g.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")} data-filter-row data-text={(g.name + " " + g.where).toLowerCase()}>
+          <summary><span class="mx-name"><span class="mx-icon" set:html={adIconSvg("group")} />{g.name}</span><span class="mx-purpose">{g.where}</span></summary>
+          <div class="mx-body"><dl class="mx-kv"><div><dt>Recorded members</dt><dd>{g.members}</dd></div><div><dt>Profile</dt><dd>None. Its full membership was not exported.</dd></div></dl></div>
+        </details>)}
+      </div>
+      <p class="mx-links"><a href={accessSources.membership}>Directory source</a> · <a href={accessSources.permissions}>Folder ACL source</a> · <a href={base + "reference/explore/GROUPS/"}>Original group inventory</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-group-filter-bar]");
+  const input = document.querySelector<HTMLInputElement>("[data-group-filter]");
+  const count = document.querySelector<HTMLElement>("[data-group-count]");
+  if (bar) bar.hidden = false;
+  input?.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of document.querySelectorAll<HTMLElement>("[data-filter-row]")) { const m = !q || (r.dataset.text || "").includes(q); r.hidden = !m; if (m) n++; }
+    if (count) count.textContent = q ? (n === 0 ? "No group matches." : n + (n === 1 ? " group" : " groups")) : "";
+  });
+</script>
 </BaseLayout>

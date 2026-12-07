@@ -30,49 +30,65 @@ try {
  await step("Technical terms: auto-link servers and jargon to explainer pages",async()=>{
   await desktop.goto(host+"/reference/explore/incidents/domain-controller-outage/",{waitUntil:"networkidle"});
   assert((await desktop.locator('a.technical-link[href$="/systems/nova-dc01/"]').count())>=1);
-  assert((await desktop.locator('a.technical-link[href$="/learn/ldap/"]').count())>=1);
+  // Step 5: simple terms link to their glossary entry; Kerberos to its one extended page.
+  assert((await desktop.locator('a.technical-link[href$="/glossary/#ldap"]').count())>=1);
   assert((await desktop.locator('a.technical-link[href$="/learn/kerberos/"]').count())>=1);
-  assert((await desktop.locator('a.technical-link[href$="/learn/sysvol/"]').count())>=1);
+  assert((await desktop.locator('a.technical-link[href$="/glossary/#sysvol"]').count())>=1);
   assert((await desktop.locator("main h1 .technical-link, main h2 .technical-link, main h3 .technical-link").count())===0,"glossary links never appear in headings");
   await desktop.goto(host+"/learn/sysvol/",{waitUntil:"networkidle"});
-  assert.match(await desktop.locator(".page-head h1").innerText(),/SYSVOL/i);
-  assert.match(await desktop.locator("main").innerText(),/NOVA-DC02/);
+  await desktop.waitForURL(/\/glossary\/#sysvol$/);
+  assert(await desktop.locator("#sysvol").evaluate(e=>e.open),"old SYSVOL page opens its glossary entry");
+  assert.match(await desktop.locator("#sysvol").innerText(),/NOVA-DC02/);
   await desktop.goto(host+"/learn/acl/",{waitUntil:"networkidle"});
-  assert.match(await desktop.locator(".page-head h1").innerText(),/Access Control List/);
-  assert.match(await desktop.locator("main").innerText(),/individual access control entries/);
+  await desktop.waitForURL(/\/glossary\/#acl$/);
+  assert.match(await desktop.locator("#acl").innerText(),/Access Control List/);
+  assert.match(await desktop.locator("#acl").innerText(),/ACE/);
   await desktop.goto(host+"/learn/smb/",{waitUntil:"networkidle"});
   assert.match(await desktop.locator("main").innerText(),/TCP port 445/);
  });
  await step("Every learn page shows complete public original docs and real CR journal links",async()=>{
+  // Step 4: the Active Directory learning page merged into /directory/ (the old URL redirects there).
   await desktop.goto(host+"/learn/active-directory/",{waitUntil:"networkidle"});
-  const article=desktop.locator(".glossary-pilot");
+  await desktop.waitForURL(/\/directory\/$/);
+  const article=desktop.locator(".dc-profile");
   assert(await article.isVisible());
-  const details=await article.textContent(); // Includes original source commands in collapsible <details> sections.
-  for(const phrase of ["Why does Nova Corp need it?","16 documented OUs","repadmin /replsummary","Resolve-DnsName","Technical checks"]){
-    assert(details.includes(phrase),"active-directory must display source fact "+phrase);
+  const details=await article.textContent(); // Includes the check commands inside collapsible rows.
+  for(const phrase of ["How it works","The 16 OUs","repadmin /replsummary","Resolve-DnsName","Technical checks"]){
+    assert(details.includes(phrase),"Active Directory page must display source fact "+phrase);
   }
-  const cr=desktop.locator('.glossary-pilot a[href*="CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal.pdf"]');
+  const cr=desktop.locator('.dc-profile a[href*="CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal.pdf"]');
   assert(await cr.isVisible(),"actual CR-013 journal linked");
-  assert(await desktop.locator('.glossary-pilot a[href$="/reference/explore/services/ACTIVE_DIRECTORY/"]').isVisible());
+  assert(await desktop.locator('.dc-profile a[href$="/reference/explore/services/ACTIVE_DIRECTORY/"]').isVisible());
+  // Step 5: SYSVOL and NETLOGON are glossary entries; their real checks live on the domain controllers.
   await desktop.goto(host+"/learn/sysvol/",{waitUntil:"networkidle"});
-  assert((await desktop.locator(".glossary-pilot").innerText()).includes("NETLOGON"));
+  await desktop.waitForURL(/\/glossary\/#sysvol$/);
+  assert((await desktop.locator("#sysvol").innerText()).includes("NETLOGON"));
   await desktop.goto(host+"/learn/netlogon/",{waitUntil:"networkidle"});
-  assert.match(await desktop.locator(".glossary-pilot").innerText(),/Map-DepartmentDrive/);
+  await desktop.waitForURL(/\/glossary\/#netlogon$/);
+  await desktop.goto(host+"/systems/nova-dc01/",{waitUntil:"networkidle"});
+  assert.match(await desktop.locator("section[aria-labelledby=checks]").textContent(),/Map-DepartmentDrive/);
   await desktop.goto(host+"/learn/wireguard/",{waitUntil:"networkidle"});
-  assert(await desktop.locator('.glossary-pilot a[href*="Journal-CR-007"]').isVisible());
+  // Step 6: WireGuard is an extended technology page; its original remote-access journal stays linked.
+  assert(await desktop.locator('.technology-profile a[href*="CR-007_Remote_Access_VPN_WireGuard"]').first().isVisible());
   await desktop.goto(host+"/people/john-shaw/",{waitUntil:"networkidle"});
-  assert((await desktop.locator("main").innerText()).includes("Physical USB behavior was not verified"));
+  // The physical USB test was later recorded on the remote laptop (published onboarding summary).
+  assert((await desktop.locator("main").innerText()).includes("John was refused the same USB drive")||(await desktop.locator("main").innerText()).includes("John was denied the same drive"));
+  await desktop.locator("#usb-restriction .mx-proof > summary").click();
   const publishedImage=desktop.locator('img[src*="/evidence/03-contractor-user-gpresult.png"]');
-  assert(await publishedImage.isVisible(),"published John Shaw gpresult screenshot present in original markdown");
+  assert(await publishedImage.isVisible(),"published John Shaw gpresult screenshot present");
   await publishedImage.scrollIntoViewIfNeeded();
   assert(await publishedImage.evaluate(img=>img.complete&&img.naturalWidth>0),"original GPO image must load locally");
   await desktop.goto(host+"/people/moyo/",{waitUntil:"networkidle"});
-  assert((await desktop.locator("main").innerText()).includes("allowed the IT folder and denied Finance"));
-  assert(await desktop.locator(".account-details a[href$=\"/groups/dl-fs-it-modify/\"]").isVisible());
+  assert((await desktop.locator("main").innerText()).includes("IT folder · Allowed"));
+  assert((await desktop.locator("main").innerText()).includes("Finance folder · Denied"));
+  assert(await desktop.locator('.relation-chain a[href$="/groups/dl-fs-it-modify/"]').isVisible());
   await desktop.goto(host+"/groups/it-users/",{waitUntil:"networkidle"});
   assert((await desktop.locator("main").innerText()).includes("DL_FS_IT_Modify"));
   await desktop.goto(host+"/directory/ous/it/",{waitUntil:"networkidle"});
-  assert((await desktop.locator("main").innerText()).includes("What is stored in this OU?"));
+  await desktop.waitForURL(/\/directory\/#it$/);
+  assert(await desktop.locator("details#it").evaluate(d=>d.open),"legacy IT OU link opens the IT folder");
+  assert(await desktop.locator("details#nova-users").evaluate(d=>d.open),"and its parent Nova Users folder");
+  assert(await desktop.locator('details#it a[href$="/people/moyo/"]').isVisible(),"Moyo is visible inside the IT folder");
   await desktop.goto(host+"/search/",{waitUntil:"networkidle"});
   await desktop.locator("[data-search]").fill("ACTIVE_DIRECTORY.md");
   assert((await desktop.locator("[data-search-item]:visible").count())>0,"original repo Markdown documents must be searchable");
@@ -80,7 +96,7 @@ try {
  await step("Published engineering docs: original pfSense depth and cross-linked journals",async()=>{
   const response=await desktop.goto(host+"/systems/nova-fw01/",{waitUntil:"networkidle"});
   assert.equal(response?.status(),200);
-  const source=desktop.locator(".infra-profile");
+  const source=desktop.locator(".machine-profile");
   assert(await source.isVisible());
   const copy=await source.innerText();
   for(const phrase of ["eight interfaces","five VLANs","17 filter rules","five aliases","six DHCP scopes","one active WireGuard tunnel","automatic outbound NAT"]){
@@ -175,13 +191,16 @@ try {
    await page.goto(start,{waitUntil:"domcontentloaded"});
    assert(await page.getByRole("heading",{name:"NOVA-FILES01",exact:true}).isVisible());
    assert(await page.getByRole("heading",{name:"Technical Profile"}).isVisible());
-   for(const route of ["files/","files/permissions/","files/dfs/","files/shadow-copies/","files/volumes/","files/backup/","incidents/fileserver-subnet/","incidents/file-permission-denial/"]){
+   for(const route of ["files/","files/permissions/","files/dfs/","files/shadow-copies/","recovery/","files/backup/","incidents/fileserver-subnet/","incidents/file-permission-denial/"]){
     await page.goto(start,{waitUntil:"domcontentloaded"});
-    await page.locator('.files01-pilot a[href="/'+route+'"]').first().click();
+    const target=page.locator('.machine-profile a[href="/'+route+'"]').first();
+    // Links inside collapsed rows are revealed by opening their disclosure first.
+    await target.evaluate(a=>{for(let d=a.closest("details");d;d=d.parentElement?.closest("details"))d.open=true;});
+    await target.click();
     await page.waitForURL(host+"/"+route);
     const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
     assert(dimensions.document<=dimensions.viewport+3,route+" overflow at "+width+": "+JSON.stringify(dimensions));
-    assert(await page.locator(".page-head h1").first().isVisible(),route+" missing title");
+    assert(await page.locator(".page-head h1, .dc-profile h1").first().isVisible(),route+" missing title");
    }
    await page.close();
   }
@@ -201,6 +220,8 @@ try {
   assert((await master.getAttribute("href")).endsWith("/reference/Documentation/Change-Requests/Journal-CR-007/"));
   assert((await master.innerText()).includes("CR-007"));
   assert.equal(await desktop.locator(".incident-journal-figures img").count(),3);
+  // Step 9: the original journal drawings sit, labelled, in a closed panel under "Engineering journal".
+  await desktop.locator(".incident-journal-figures > summary").click();
   for(const img of await desktop.locator(".incident-journal-figures img").all()){
     await img.scrollIntoViewIfNeeded();
     const loaded=await img.evaluate(el=>el.complete&&el.naturalWidth>0);
@@ -231,12 +252,12 @@ try {
  });
  await step("Policy search filters displayed settings",async()=>{
   await desktop.goto(host+"/policies/workstation-baseline/",{waitUntil:"networkidle"});
-  const rows=desktop.locator("[data-setting-row]");
+  const rows=desktop.locator("[data-filter-row]");
   const before=await rows.count();
   assert(before>=3);
-  await desktop.locator("[data-policy-filter]").fill("AutoPlay");
-  assert((await desktop.locator("[data-setting-row]:visible").count())>=1);
-  assert((await desktop.locator("[data-setting-row]:visible").count())<before);
+  await desktop.locator("[data-setting-filter]").fill("AutoPlay");
+  assert((await desktop.locator("[data-filter-row]:visible").count())>=1);
+  assert((await desktop.locator("[data-filter-row]:visible").count())<before);
  });
  await step("100 recorded ACLs are present and searchable",async()=>{
   await desktop.goto(host+"/files/permissions/technical/",{waitUntil:"networkidle"});
@@ -279,7 +300,7 @@ try {
    await mobile.goto(host+"/systems/nova-fw01/",{waitUntil:"domcontentloaded"});
    let sizes=await mobile.evaluate(()=>({inner:innerWidth,scroll:document.documentElement.scrollWidth}));
    assert(sizes.scroll<=sizes.inner+3,"FW01 profile overflow: "+JSON.stringify(sizes));
-   await mobile.locator(".infra-profile summary").first().scrollIntoViewIfNeeded();
+   await mobile.locator(".machine-profile summary").first().scrollIntoViewIfNeeded();
    sizes=await mobile.evaluate(()=>({inner:innerWidth,scroll:document.documentElement.scrollWidth}));
    assert(sizes.scroll<=sizes.inner+3,"FW01 full source overflow: "+JSON.stringify(sizes));
    await mobile.goto(host+"/reference/explore/systems/NOVA-FW01/",{waitUntil:"domcontentloaded"});

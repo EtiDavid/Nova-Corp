@@ -14,15 +14,15 @@ const inside=[
  ["Departmental access matrix","Who can access which resources, and how","files/permissions/"],
  ["DFS link targets","Five friendly addresses and actual destinations","files/dfs/"],
  ["Shadow Copy inventory","30 recorded snapshot objects across two volume identifiers","files/shadow-copies/"],
- ["Windows volumes and NovaData","C: Windows · D: company documents · B: backup target","files/volumes/"],
+ ["Windows volumes and NovaData","C: Windows · D: company documents · B: backup target","systems/nova-files01/#storage"],
  ["Backup and recovery","Scheduled backup and tested restoration","files/backup/"]];
 const incidents=[
- ["Unexpected · Same-VLAN subnet mismatch","Both domain controllers were set to /32 and the file server to /24, so replies took the wrong road.","fileserver-subnet"],
- ["Blind test · A folder denies Moyo access","One explicit Deny rule blocked a user who otherwise had access.","file-permission-denial"],
- ["Controlled test · Backup target unavailable","A backup disk went missing. Backup stopped, and I still restored the file.","backup-target-unavailable"],
- ["Blind test · DNS client outage","The share would not open by name, though the server answered on port 445.","dns-client-outage"],
- ["Controlled test · Domain controller outage","DC01 went offline. File access kept working through DC02.","dc01-outage"],
- ["Blind test · Two independent faults","A wrong DNS record hid a second, separate fault.","two-faults-one-symptom"]];
+ ["Unplanned · Same-VLAN subnet mismatch","Both domain controllers were set to /32 and the file server to /24, so replies took the wrong road.","fileserver-subnet"],
+ ["Blind fault injection · A folder denies Moyo access","One explicit Deny rule blocked a user who otherwise had access.","file-permission-denial"],
+ ["Planned test · Backup target unavailable","A backup disk went missing. Backup stopped, and I still restored the file.","backup-target-unavailable"],
+ ["Planned test · DNS client outage","The share would not open by name, though the server answered on port 445.","dns-client-outage"],
+ ["Planned test · Domain controller outage","DC01 went offline. File access kept working through DC02.","dc01-outage"],
+ ["Blind fault injection · Two independent faults","A wrong DNS record hid a second, separate fault.","two-faults-one-symptom"]];
 const specs=[
  ["Hostname","NOVA-FILES01.nova.corp"],["VM ID","104"],["Hypervisor","NOVA-PROX01"],["CPU","2 vCPU"],["RAM","4 GiB (4096 MiB)"],
  ["Operating system","Windows Server 2025 Standard"],["IP address","10.10.20.20/24"],["Network","INFRA / VLAN 20"],["Gateway","10.10.20.1"],["DNS","10.10.20.10, 10.10.20.11"],
@@ -37,12 +37,12 @@ const policies=linksForSystem("nova-files01");
 <div class="pilot-story">
 <h3>Find the shared copy</h3>
 <p><a href={base+"people/moyo/"}>Moyo</a> opens her mapped IT drive on NOVA-CLIENT. The company address points Windows to the IT share hosted by NOVA-FILES01.</p>
-<p><a href={base+"files/"}>Explore the Company File Center →</a> · <a href={base+"learn/dfs/"}>What is DFS?</a></p>
+<p><a href={base+"files/"}>Explore the Company File Center →</a> · <a href={base+"files/dfs/"}>What is DFS?</a></p>
 <Files01DocumentImages ids={["dfs-client-mapped-drive","dfs-targets-online-audit"]}/><details><summary>Show more images · SMB connection</summary><Files01DocumentImages ids={["fileserver-smb-session"]}/></details>
 </div>
 <div class="pilot-story">
 <h3>Check whether the employee can open it</h3>
-<p>Moyo’s <a href={base+"groups/it-users/"}>IT department group</a> leads to the <a href={base+"groups/dl-fs-it-modify/"}>resource group</a> in the server’s access rules. Windows checks both the <a href={base+"learn/smb/"}>share permissions</a> and the <a href={base+"learn/ntfs/"}>folder permissions</a>. The recorded session allowed the IT folder and denied Finance.</p>
+<p>Moyo’s <a href={base+"groups/it-users/"}>IT department group</a> leads to the <a href={base+"groups/dl-fs-it-modify/"}>resource group</a> in the server’s access rules. Windows checks both the <a href={base+"learn/smb/"}>share permissions</a> and the <a href={base+"files/permissions/"}>folder permissions</a>. The recorded session allowed the IT folder and denied Finance.</p>
 <Files01DocumentImages ids={["fileserver-client-baseline"]}/><details><summary>Show more images · Separate permission test</summary><Files01DocumentImages ids={["permission-denial-observed"]}/></details>
 <p><a href={base+"files/permissions/"}>Compare departmental access →</a> · <a href={base+"incidents/file-permission-denial/"}>Investigate the separate controlled folder denial →</a></p>
 </div>
@@ -58,7 +58,7 @@ const policies=linksForSystem("nova-files01");
 <section class="content-section"><h2>Inside this server</h2><div class="card-list">{inside.map(([title,description,href])=><a class="system-card" href={base+href}><h3>{title}</h3><p>{description}</p><span class="readmore">Explore →</span></a>)}</div></section>
 <p><a href={base+"computers/nova-files01/"}>File server directory object</a> · <a href={base+"reference/explore/systems/NOVA-FILES01/"}>Original system record</a></p>
 <section class="content-section"><h2>Related tests and incidents</h2><p>Each of these was tested or broke in the lab. Open one to read what I saw, what I ran and how I fixed it.</p><div class="card-list">{incidents.map(([title,description,slug])=><a class="system-card" href={base+"incidents/"+slug+"/"}><h3>{title}</h3><p>{description}</p><span class="readmore">Read investigation →</span></a>)}</div></section>
-<section class="content-section"><details><summary>Technical checks</summary><p>Read-only checks you can run on the file server or an authorized workstation.</p>{[["SMB service","Get-Service LanmanServer","Running"],["Share permissions","Get-SmbShareAccess -Name IT","IT resource group has Change"],["Folder permissions",'icacls "D:\\\\NovaData\\\\IT"',"IT resource group has Modify"],["Network access","Test-NetConnection nova-files01 -Port 445","TcpTestSucceeded: True from an authorized client"],["Backup versions","wbadmin get versions","Expected recovery points are listed"]].map(([title,cmd,result])=><div><h3>{title}</h3><pre style="overflow:auto;max-width:100%"><code>{cmd}</code></pre><p><strong>Expected:</strong> {result}</p></div>)}</details></section><section class="content-section"><details><summary>Related to the file server</summary><ul class="related-topics">{[["Group Policy","learn/group-policy/"],["SMB","learn/smb/"],["NTFS","learn/ntfs/"],["DFS","learn/dfs/"],["Shadow Copies","learn/shadow-copy/"],["Active Directory","learn/active-directory/"]].map(([label,route])=><li><a href={base+route}>{label}</a></li>)}{policies.map(p=><li><a href={base+"policies/"+p.slug+"/"}>{p.name}</a></li>)}</ul></details></section>
+<section class="content-section"><details><summary>Technical checks</summary><p>Read-only checks you can run on the file server or an authorized workstation.</p>{[["SMB service","Get-Service LanmanServer","Running"],["Share permissions","Get-SmbShareAccess -Name IT","IT resource group has Change"],["Folder permissions",'icacls "D:\\\\NovaData\\\\IT"',"IT resource group has Modify"],["Network access","Test-NetConnection nova-files01 -Port 445","TcpTestSucceeded: True from an authorized client"],["Backup versions","wbadmin get versions","Expected recovery points are listed"]].map(([title,cmd,result])=><div><h3>{title}</h3><pre style="overflow:auto;max-width:100%"><code>{cmd}</code></pre><p><strong>Expected:</strong> {result}</p></div>)}</details></section><section class="content-section"><details><summary>Related to the file server</summary><ul class="related-topics">{[["Group Policy","policies/"],["SMB","learn/smb/"],["NTFS","files/permissions/"],["DFS","files/dfs/"],["Shadow Copies","files/shadow-copies/"],["Active Directory","directory/"]].map(([label,route])=><li><a href={base+route}>{label}</a></li>)}{policies.map(p=><li><a href={base+"policies/"+p.slug+"/"}>{p.name}</a></li>)}</ul></details></section>
 <section class="content-section"><h2>Engineering journals</h2><p>The full original journals, with every command, test and screenshot.</p><div class="card-list">{records.map(([id,title,name])=><a class="system-card" href={base+"journals/"+name+"/"}><small>{id}</small><h3>{title}</h3><span class="readmore">Read original PDF and text →</span></a>)}</div><p class="journal-downloads">{records.map(([id,title,name])=><a href={pdf(name)}>{id} PDF</a>)}</p><p><a href={base+"journals/"}>All original journals →</a></p></section>
 </div>
 <aside><div class="sidebox"><h3>Technical Profile</h3><dl class="fact-list">{specs.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p class="muted">Hardware allocation: <a href={base+"reference/explore/virtualization/vms/104/"}>VM 104 recorded configuration</a>. </p></div></aside>

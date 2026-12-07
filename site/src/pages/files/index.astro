@@ -1,34 +1,172 @@
 ---
-import DetailGuide from "../../components/project/DetailGuide.astro";
-import FileShare from "../../components/nova/xf/FileShare.astro";
-import Files01DocumentImages from "../../components/Files01DocumentImages.astro";
+/**
+ * Company files: overview and the one departmental share catalogue (v2 §7.1). Old /files/shares/<id>/ pages
+ * redirect to #share-<id>; /files/volumes/ redirects to NOVA-FILES01 #storage. Data: src/data/file-catalogue.ts.
+ * The full SMB/NTFS entry list stays on /files/permissions/technical/; mechanisms have their own extended pages.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { shares, fileEvidence } from "../../data/fileCentre";
-const base=import.meta.env.BASE_URL;
+import ProfileShell from "../../components/profile/ProfileShell.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import Evidence from "../../components/machine/Evidence.astro";
+import OpenHashTarget from "../../components/machine/OpenHashTarget.astro";
+import StoryPanels from "../../components/profile/StoryPanels.astro";
+import FileShare from "../../components/nova/xf/FileShare.astro";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { icon } from "../../lib/project-first.mjs";
+import { shareRows, otherShares, aclCounts, aceHref } from "../../data/file-catalogue";
+import type { MachineMap as Map } from "../../components/machine/types";
+import type { Story } from "../../components/directory/types";
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const facts = [
+  { label: "File server", value: "NOVA-FILES01 · 10.10.20.20", href: "systems/nova-files01/" },
+  { label: "Company path", value: "\\\\nova.corp\\shares", href: "files/dfs/" },
+  { label: "Department shares", value: "IT, Finance, HR, Management, Sales" },
+  { label: "Access model", value: "Department group → resource group → share and folder permissions", href: "files/permissions/" },
+  { label: "Recorded entries", value: `${aclCounts.smb} share + ${aclCounts.ntfs} folder`, href: "files/permissions/technical/" },
+  { label: "Protection", value: "Shadow Copies and a nightly backup", href: "recovery/" },
+];
+const fullFacts = [
+  { label: "Data volume", value: "D:\\NovaData (D:, 59.98 GiB)", href: "systems/nova-files01/#storage" },
+  { label: "All SMB shares", value: `${aclCounts.shares}: five department, the namespace, five built-in` },
+  { label: "Drive mapping", value: "Group Policy logon script", href: "policies/drive-mapping/" },
+  { label: "Scope of the export", value: "11 shares and 14 folders; not a recursive scan or each user's effective access" },
+];
+const toc: [string, string][] = [["Where it fits", "where-it-fits"], ["How it works", "how-it-works"], ["Department shares", "shares"], ["File technologies", "technologies"], ["Related tests and incidents", "related"], ["Engineering journals", "journals"]];
+const map: Map = {
+  title: "How employees reach the company's documents",
+  outside: [{ zone: "outside", kicker: ["Remote", "Employee laptop"], nodes: ["staff"], note: "NOVA-LAP01 over the employee VPN: one narrow SMB rule." }, { link: "WireGuard, then the VPN_REMOTE rules" }],
+  host: { label: 'Single physical Windows host · <a href="/systems/nova-prox01/">NOVA-PROX01</a>', rows: [
+    { zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"], note: "Moyo's Z: drive → \\\\nova.corp\\shares\\IT" },
+    { link: "SMB on TCP 445, routed and checked by the firewall" },
+    { node: "fw" },
+    { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["files", "dc1", "dc2"], wide: true, note: "The domain controllers prove who is asking; NOVA-FILES01 checks the share and folder permissions." },
+    { link: "Copies of D: go to Shadow Copies and to the backup disk B:", kind: "backup" },
+    { node: "localbackup" },
+  ] },
+  caption: "DFS gives the stable path, SMB carries the connection, the domain proves the identity, and the permissions decide.",
+};
+const stories: Story[] = [
+  { id: "moyo-it", title: "Moyo opens her department's folder",
+    steps: [["Drive", "At sign-in a policy maps Z: to \\\\nova.corp\\shares\\IT."], ["Path", "DFS sends Windows to \\\\NOVA-FILES01\\IT; SMB opens the session."], ["Permissions", "IT_Users → DL_FS_IT_Modify: Change on the share, Modify on the folder."]],
+    takeaway: "Each layer has one job: the path finds the folder, the permissions decide.",
+    status: "Recorded test", proof: "The IT drive opened on the office PC; on the remote laptop all 8 file steps passed.",
+    evidence: ["dfs-client-mapped-drive", "cra:moyo-it-file-operations"], evidenceLabel: "See the drive and the file test",
+    links: [["IT share", "#share-it"], ["Moyo", "people/moyo/"]] },
+  { id: "moyo-other", title: "Moyo tries another department",
+    steps: [["Same path", "\\\\nova.corp\\shares\\Finance resolves exactly like IT."], ["No matching group", "Moyo is in none of Finance's groups."], ["Denied", "Finance, HR, Management and Sales each refused her."]],
+    takeaway: "Reaching the server is not access. One user's denial is her result, not a rule for everyone.",
+    status: "Recorded test", evidence: ["cra:moyo-four-denied"], evidenceLabel: "See the denials",
+    links: [["Finance share", "#share-finance"]] },
+  { id: "no-drive", title: "An account with no department",
+    steps: [["No group", "John Shaw is a contractor and in no department group."], ["No drive", "The mapping script gives him no department drive."], ["Denied", "All five department folders refused him."]],
+    takeaway: "No group, no drive and no access, without any per-person exception.",
+    status: "Recorded test", evidence: ["cra:john-five-denied"], evidenceLabel: "See John's results",
+    links: [["John Shaw", "people/john-shaw/"]] },
+];
+const technologies: [string, string, string][] = [
+  ["SMB", "learn/smb/", "Carries the file connection on TCP 445."],
+  ["NTFS permissions", "files/permissions/", "Share and folder permissions decide access."],
+  ["DFS namespace", "files/dfs/", "One stable company path, one target per department."],
+  ["Shadow Copies", "files/shadow-copies/", "Earlier versions on the same volume."],
+  ["Windows Server Backup", "files/backup/", "A nightly copy to a separate backup disk."],
+  ["Storage and volumes", "systems/nova-files01/#storage", "C:, D: and B:, and the virtual disks behind them."],
+  ["Recovery strategy", "recovery/", "How every copy fits together, and what is not proven."],
+];
+const related = [
+  { title: "A folder suddenly denied Moyo.", href: "incidents/file-permission-denial/", kind: "Blind fault injection", outcome: "One explicit Deny removed." },
+  { title: "One broken folder hid two faults.", href: "incidents/two-faults-one-symptom/", kind: "Blind fault injection", outcome: "DNS and IT membership repaired." },
+  { title: "The share failed by name but worked by IP address.", href: "incidents/dns-client-outage/", kind: "Planned test", outcome: "Workstation DNS corrected." },
+  { title: "The only DFS target went offline.", href: "incidents/dfs-single-target-outage/", kind: "Planned test", outcome: "Drive showed but did not open." },
+  { title: "Signed in on the laptop, but no departmental drive.", href: "incidents/missing-departmental-drive/", kind: "Unplanned", outcome: "Drive appeared after a restart." },
+  { title: "The access checker predicted a false denial.", href: "incidents/group-acl-name-mismatch/", kind: "Unplanned", outcome: "Comparison fixed." },
+  { title: "The backup disk disappeared.", href: "incidents/backup-target-unavailable/", kind: "Planned test", outcome: "File restored with matching SHA-256." },
+];
+const stateClass = (s: string) => s === "Recorded test" ? "recorded-test" : s === "Recorded configuration" ? "recorded-configuration" : "suggested-check";
+const entry = (a: { id: string; principal: string; access: string; action: string }) => `<a href="${base + aceHref(a.id)}"><code>${a.principal}</code></a> · ${a.action} ${a.access}`;
 ---
-<BaseLayout title="Company files" description="Explore the actual five shared departmental folders, identity-based access, DFS paths and permission checks." breadcrumbs={[{label:"Map",href:"map/"},{label:"Files"}]}>
-<section class="page-head"><div class="container">
-  <div class="eyebrow">Company files / Five departments</div>
-  <h1>Company File Center</h1>
-  <p class="lead" style="margin-top:18px">Nova Corp's file server holds five department folders. Each team has its own space, and company accounts decide who can open what.</p>
-</div></section>
-<DetailGuide />
-<section class="section compact"><div class="container"><details data-service-walkthrough><summary>Open the interactive walkthrough</summary><FileShare /></details></div></section>
-<section class="section compact"><div class="container">
-  <section class="content-section"><h2>Why does it exist?</h2><h3 class="file-problem">Problem</h3><p>Imagine <a href={base+"people/moyo/"}>Moyo</a> needs a support document but does not know which colleague or computer holds it. Even if she remembers a server name, a future storage move could change that address.</p><h3 class="file-solution">Solution</h3><p>I created a company file address with one folder for each department. <a href={base+"people/moyo/"}>Moyo</a> can open her department drive and find the shared document without asking a colleague where it is stored. DFS locates the folder; Windows checks whether she is authorized to open it.</p><Files01DocumentImages ids={["dfs-namespace-gui","dfs-client-mapped-drive"]}/></section><div class="section-heading"><div><div class="eyebrow">Choose a department</div><h2>Open a shared folder</h2></div><a class="text-link" href={base+"files/permissions/"}>Compare permissions →</a></div>
-  <div class="area-grid">
-  {shares.map((share,index)=><a class="area-card" href={base+"files/shares/"+share.id+"/"} style={"--accent:"+(share.id==="finance"?"#7C3AED":"#2563EB")}>
-    <div class="number"><span>{String(index+1).padStart(2,"0")} / SHARED FOLDER</span><span aria-hidden="true">→</span></div>
-    <h3>{share.name}</h3><p>{share.purpose}</p>
-    <span class="arrow-label">Open folder →</span>
-  </a>)}
-  </div>
-  <p class="muted" style="margin:18px 0"><a href={base+"files/permissions/technical/"}>Need the exact Windows access entries? Explore the complete 100-rule technical permission browser →</a></p>
+<BaseLayout title="Company files" description="Nova Corp's five department shares on NOVA-FILES01: paths, groups, share and folder permissions, protection and the recorded access results." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Company files" }]}>
+<ProfileShell title="Company files" role="Departmental file shares" logo={icon("folder")} lead="Each department keeps its documents in one shared folder on NOVA-FILES01. Employees open it from any domain computer, and their department group decides what they may do." facts={facts} fullFacts={fullFacts} fullFactsNote="From the saved share and folder export and the file-service journals." toc={toc} profileTitle="File services" pageClass="machine-profile object-profile files-page">
+  <section class="dc-section" aria-labelledby="what">
+    <h2 id="what">Why the company shares files this way</h2>
+    <p>If documents lived on individual PCs, nobody would know which copy is current, and a broken PC would lose them. NOVA-FILES01 keeps one copy per department, reached through one company path, <code>\\nova.corp\shares</code>.</p>
+    <p>Access is given to groups, never to individual people: Moyo is in <a href={base + "groups/it-users/"}>IT_Users</a>, which is a member of <a href={base + "groups/dl-fs-it-modify/"}>DL_FS_IT_Modify</a>, which holds the IT folder's permissions. A department folder in Active Directory (an OU) is a different object from the department's file share.</p>
+  </section>
 
-</div></section>
-<section class="section soft-band"><div class="container">
-<section class="content-section"><h2>Related tests and incidents</h2><div class="card-list">{[["Blind test · Folder access denied","An explicit deny blocked Moyo from an IT test folder.","file-permission-denial"],["Blind test · DNS failure","A wrong DNS setting stopped access by server name.","dns-client-outage"],["Blind test · Two independent faults","DNS repair revealed missing IT group membership.","two-faults-one-symptom"],["Unexpected · Access checker error","A script wrongly predicted denial because group names were compared in different formats.","group-acl-name-mismatch"]].map(([title,description,slug])=><a class="system-card" href={base+"incidents/"+slug+"/"}><h3>{title}</h3><p>{description}</p><span class="readmore">Read investigation →</span></a>)}</div></section><section class="content-section"><details><summary>Related file services</summary><p><a href={base+"files/dfs/"}>Company file addresses</a> · <a href={base+"files/permissions/"}>Folder permissions</a> · <a href={base+"files/backup/"}>Backup and recovery</a> · <a href={base+"learn/acl/"}>Access control lists</a></p></details></section><section class="content-section"><h2>Engineering journals</h2><p><a href={base+"pdf-journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping.pdf"}>CR-009 · Departmental shares</a></p><p><a href={base+"pdf-journals/NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED.pdf"}>CR-010 · DFS and Shadow Copies</a></p><p><a href={base+"pdf-journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence.pdf"}>CR-014 · Incident exercises</a></p><p><a href={base+"reference/explore/FILE_SERVICES/"}>Complete original file services reference</a></p></section><p class="source-line">The detailed access lists cover specified shares and folder levels, not every file recursively. <a href={fileEvidence.full}>Original engineering journal ↗</a></p>
-</div></section>
+  <section class="dc-section" aria-labelledby="where-it-fits">
+    <h2 id="where-it-fits">Where it fits</h2>
+    <MachineMap map={map} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How it works</h2>
+    <p>Three recorded results: an allowed folder, the same user refused elsewhere, and an account with no department.</p>
+    <StoryPanels stories={stories} />
+    <details class="cap-tech-detail mx-proof" data-service-walkthrough><summary>Try it: why a shared folder beats passing copies around</summary><FileShare /></details>
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="shares">
+      <h2 id="shares">Department shares</h2>
+      <p>Every recorded share on NOVA-FILES01. Open a department for its paths, group chain, exact permissions, protection and recorded results. Results are listed only where a journal records them.</p>
+      <div class="mx-table net-list share-list">
+        <div class="mx-head" aria-hidden="true"><span>Share</span><span>Group chain</span><span>Rights</span></div>
+        {shareRows.map((s) => <details class="mx-row" id={s.anchor} data-share-row={s.id}>
+          <summary><span class="mx-name">{s.name}<span class="mx-kind">Department share</span></span><span class="mx-purpose">{s.group} → {s.resourceGroup}</span><span class="mx-outcome">Change · Modify{s.exception ? " · +Full" : ""}</span></summary>
+          <div class="mx-body">
+            <dl class="mx-kv">
+              <div><dt>Purpose</dt><dd>{s.purpose}</dd></div>
+              <div><dt>Paths</dt><dd><ul class="rc-match"><li>Company path <code>{s.dfs}</code></li><li>Server share <code>{s.smb}</code></li><li>Folder <code>{s.ntfs}</code> on {s.volume}</li></ul></dd></div>
+              <div><dt>Mapped drive</dt><dd>{s.drive}</dd></div>
+              <div><dt>Group chain</dt><dd><a href={base + "groups/" + s.groupSlug + "/"}>{s.group}</a> → <a href={base + "groups/" + s.resourceSlug + "/"}>{s.resourceGroup}</a> → share Change, folder Modify{s.people.length > 0 && <Fragment><br />Direct members of {s.group}: {s.people.map((p, j) => <Fragment>{j > 0 && ", "}<a href={base + "people/" + p.slug + "/"}>{p.name}</a></Fragment>)}</Fragment>}</dd></div>
+              {s.exception && <div><dt>Exception</dt><dd><a href={base + "groups/management-users/"}>{s.exception.member}</a> → <a href={base + "groups/dl-fs-finance-fullcontrol/"}>{s.exception.group}</a>: {s.exception.smb} on the share, {s.exception.ntfs} on the folder. {s.exception.description}</dd></div>}
+              <div><dt>Share permissions</dt><dd><ul class="rc-match">{s.smbEntries.map((a) => <li set:html={entry(a)} />)}</ul></dd></div>
+              <div><dt>Folder permissions</dt><dd><ul class="rc-match">{s.ntfsEntries.map((a) => <li set:html={entry(a)} />)}</ul></dd></div>
+              <div><dt>Inheritance</dt><dd>{s.inheritance}{s.childScopes.length > 0 && <Fragment> Child folders: {s.childScopes.map((c, j) => <Fragment>{j > 0 && ", "}<code>{c.split("\\").at(-1)}</code></Fragment>)}.</Fragment>}</dd></div>
+              <div><dt>Protection</dt><dd><ul class="rc-match">{s.protection.map((p) => <li set:html={p} />)}</ul></dd></div>
+              <div><dt>Recorded results</dt><dd><ul class="rc-tests">{s.results.map((r) => <li><span class={"mx-state " + stateClass(r.state)}>{r.state}</span> {r.text}{r.links?.length ? <Fragment> {r.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</Fragment> : null}</li>)}</ul></dd></div>
+              {s.links.length > 0 && <div><dt>Related</dt><dd>{s.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>}
+              <div><dt>Source</dt><dd><a href={base + "reference/explore/files/" + s.id + "/"}>Original {s.name} folder record</a> · <a href={base + "files/permissions/technical/?q=" + encodeURIComponent(s.name)}>All {s.name} entries</a></dd></div>
+            </dl>
+            {[...s.results.flatMap((r) => r.evidence ?? []), ...s.evidence].length > 0 && <details class="mx-proof"><summary>See the recorded evidence</summary><Evidence ids={[...new Set([...s.results.flatMap((r) => r.evidence ?? []), ...s.evidence])]} /></details>}
+          </div>
+        </details>)}
+        {otherShares.map((o) => <details class="mx-row" id={o.anchor} data-share-row={o.anchor}>
+          <summary><span class="mx-name">{o.name}<span class="mx-kind">{o.anchor === "share-admin" ? "Built-in" : "Namespace"}</span></span><span class="mx-purpose">{o.path}</span><span class="mx-outcome">Not a department folder</span></summary>
+          <div class="mx-body"><dl class="mx-kv">
+            <div><dt>Purpose</dt><dd>{o.purpose}</dd></div>
+            <div><dt>Recorded access</dt><dd>{o.access}</dd></div>
+            <div><dt>Note</dt><dd>{o.note} <a href={base + o.link[1]}>{o.link[0]}</a></dd></div>
+          </dl></div>
+        </details>)}
+      </div>
+      <p class="mx-links"><a href={base + "files/permissions/technical/"}>All {aclCounts.total} recorded permission entries</a> · <a href={base + "files/permissions/"}>How the permissions work</a> · <a href={base + "reference/explore/files/SHARES/"}>Original share record</a></p>
+    </section>
+
+    <section class="dc-section" aria-labelledby="technologies">
+      <h2 id="technologies">File technologies</h2>
+      <p>Each mechanism has one page with its configuration, recorded tests and checks.</p>
+      <ul class="mx-records">{technologies.map(([t, h, d]) => <li><a href={base + h}>{t}</a> <span class="mx-outcome">{d}</span></li>)}</ul>
+    </section>
+
+    <section class="dc-section" aria-labelledby="related">
+      <h2 id="related">Related tests and incidents</h2>
+      <ul class="mx-records">{related.map((r) => <li><a href={base + r.href}>{r.title}</a> <span class="mx-kind">{r.kind}</span><span class="mx-outcome">{r.outcome}</span></li>)}</ul>
+    </section>
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "journals/NovaCorp_CR-008_File_Server_Deployment_Journal/"}>File server deployment journal</a></li>
+        <li><a href={base + "journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping/"}>Departmental shares and drive mapping journal</a></li>
+        <li><a href={base + "journals/NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED/"}>DFS and Shadow Copies journal</a></li>
+        <li><a href={base + "journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence/"}>Incident exercises journal</a></li>
+        <li><a href={base + "reference/explore/FILE_SERVICES/"}>Original file services reference</a></li>
+      </ul>
+      <p class="mx-links">Terms on this page: <a href={base + "glossary/#acl"}>ACL and ACE</a> · <a href={base + "glossary/#smb"}>SMB</a> · <a href={base + "glossary/#dfs"}>DFS</a> · <a href={base + "glossary/#ntfs"}>NTFS permissions</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
 </BaseLayout>
-
-<style>.content-section h2{font-size:clamp(1.65rem,2.6vw,2.35rem);line-height:1.2;margin:34px 0 16px}.content-section p{line-height:1.7;margin:0 0 15px}.content-section{margin-bottom:42px}.area-card{min-width:0}.section-heading{margin-top:44px}.file-problem{color:var(--c-red);margin:24px 0 8px;font-size:1.05rem}.file-solution{color:var(--c-green);margin:24px 0 8px;font-size:1.05rem}.prose,.content-section{min-width:0}.prose pre{max-width:100%;overflow-x:auto;box-sizing:border-box}.content-section details{margin:16px 0}.content-section summary{cursor:pointer;font-weight:650}</style>

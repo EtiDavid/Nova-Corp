@@ -1,23 +1,103 @@
 ---
-import DetailGuide from "../components/project/DetailGuide.astro";
-import FileRecovery from "../components/nova/xf/FileRecovery.astro";
+/**
+ * Central recovery architecture (v2 §7.3–7.4): every recorded protection mechanism with source, protected object,
+ * target, frequency, retention, recovery method, observed result and limitation; the physical-host boundary;
+ * five recovery stories; the gaps; the recorded checks. Data: src/data/recovery-catalogue.ts.
+ * Never shows the planned dedicated backup server as built; no RTO/RPO is claimed.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-const base=import.meta.env.BASE_URL;
-const options=[
-{title:"A deleted document",kind:"Recovery tested",copy:"Windows Server Backup restored a disposable file after a controlled target failure. The original and recovered fingerprints matched.",href:base+"incidents/backup-target-unavailable/",label:"Read the tested file restore"},
-{title:"An earlier document version",kind:"Recovery tested",copy:"A Shadow Copy preserved the earlier contents even after the live file changed. The fingerprints matched in this one test.",href:"https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/files/SHADOW_COPY_RECOVERY.md",label:"Read the earlier-version test"},
-{title:"A deleted directory account",kind:"Recovery tested",copy:"Active Directory Recycle Bin restored disposable objects with their original identity information preserved.",href:"https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/systems/NOVA-DC01.md",label:"Explore directory recovery"},
-{title:"A Domain Controller backup",kind:"Backup configured",copy:"DC01 has a daily System State backup and three available recovery versions at the November check. A complete System State restore has not been demonstrated.",href:base+"systems/nova-dc01/",label:"Open DC01"},
-{title:"An entire virtual machine",kind:"Archive available",copy:"Six Proxmox archive files exist for two machines. Their presence does not prove a complete virtual-machine restoration.",href:"https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/virtualization/BACKUPS.md",label:"Inspect backup coverage"},
-{title:"A firewall configuration change",kind:"Rollback artifacts",copy:"A known-good snapshot, a separate VM archive and a configuration export were recorded. These are different kinds of rollback evidence.",href:base+"systems/nova-fw01/",label:"Open firewall profile"}
+import ProfileShell from "../components/profile/ProfileShell.astro";
+import MachineMap from "../components/machine/MachineMap.astro";
+import Evidence from "../components/machine/Evidence.astro";
+import CheckTable from "../components/machine/CheckTable.astro";
+import OpenHashTarget from "../components/machine/OpenHashTarget.astro";
+import StoryPanels from "../components/profile/StoryPanels.astro";
+import FileRecovery from "../components/nova/xf/FileRecovery.astro";
+import "../styles/machine-profile.css";
+import "../styles/object-profile.css";
+import { icon } from "../lib/project-first.mjs";
+import { mechanisms, architectureMap, recoveryKinds, recoveryStories, recoveryGaps, recoveryChecks } from "../data/recovery-catalogue";
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const stateClass = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+const tested = mechanisms.filter((m) => m.state === "Recorded test").length;
+const facts = [
+  { label: "Mechanisms", value: `${mechanisms.length} recorded`, href: "recovery/#mechanisms" },
+  { label: "With a recorded test", value: String(tested) },
+  { label: "Outside the host", value: "One encrypted recovery medium", href: "recovery/#independent-media" },
+  { label: "Restores tested", value: "Files, earlier versions, directory objects, firewall service" },
+  { label: "Not tested", value: "Whole VM, domain controller, physical host", href: "recovery/#gaps" },
 ];
+const toc: [string, string][] = [["Snapshot, backup, replication", "kinds"], ["Architecture", "architecture"], ["Mechanisms", "mechanisms"], ["Recovery stories", "stories"], ["What is not proven", "gaps"], ["Checks", "checks"], ["Engineering journals", "journals"]];
+const fields: [keyof (typeof mechanisms)[number], string][] = [["source", "Source"], ["protects", "Protects"], ["target", "Target"], ["frequency", "Frequency"], ["retention", "Retention"], ["method", "Recovery method"], ["observed", "Observed result"], ["limit", "Limitation"]];
 ---
-<BaseLayout title="Recovery" description="Explore what Nova Corp actually tested, what is configured and what is not yet proven." breadcrumbs={[{label:"Map",href:"map/"},{label:"Recovery"}]}>
- <section class="page-head"><div class="container"><div class="eyebrow">Recovering company services</div><h1>What do you need to recover?</h1><p class="lead" style="margin-top:17px">Choose what needs to come back: an earlier file, a deleted account, a whole machine, or configuration settings. Each option shows which recovery checks were performed.</p></div></section>
-<DetailGuide />
-<section class="section compact"><div class="container"><details data-service-walkthrough><summary>Open the interactive walkthrough</summary><FileRecovery /></details></div></section>
- <section class="section compact"><div class="container">
-   <div class="area-grid">{options.map(o=><a class="area-card" style="--accent:#0F766E" href={o.href}><div class="number"><span>{o.kind}</span><span aria-hidden="true">{o.href.startsWith("http") ? "↗" : "→"}</span></div><h2>{o.title}</h2><p>{o.copy}</p><span class="arrow-label">{o.label} →</span></a>)}</div>
-   <div class="note warning" style="margin-top:25px"><strong>Recovery limits:</strong> The lab verified a file restore, earlier versions and directory object recovery. A complete domain controller or virtual machine restore remains unverified.</div>
- </div></section>
+<BaseLayout title="Recovery" description="How Nova Corp can get files, servers, configuration and access back: every recorded snapshot, backup, archive, copy and replication, what was restored, and what is not proven." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Recovery" }]}>
+<ProfileShell title="Recovery" role="Backup and recovery architecture" logo={icon("backup")} lead="Where every copy of Nova Corp's data and configuration lives, which ones have actually been restored, and what would be lost with the single physical host." facts={facts} toc={toc} profileTitle="Recovery architecture" pageClass="machine-profile object-profile recovery-page">
+  <section class="dc-section" aria-labelledby="what">
+    <h2 id="what">Why recovery needs more than one kind of copy</h2>
+    <p>A mistaken edit, a deleted account, a broken server and a lost computer need different answers. Nova Corp keeps quick copies close to the data and slower ones further away, and records which ones were actually restored. A copy that has never been restored is listed as a copy, not as a recovery.</p>
+  </section>
+
+  <section class="dc-section" aria-labelledby="kinds">
+    <h2 id="kinds">Snapshot, backup, archive, replication</h2>
+    <dl class="mx-kv rc-kinds">{recoveryKinds.map(([k, d]) => <div><dt>{k}</dt><dd set:html={d} /></div>)}</dl>
+  </section>
+
+  <section class="dc-section" aria-labelledby="architecture">
+    <h2 id="architecture">Where each copy lives</h2>
+    <MachineMap map={architectureMap} />
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="mechanisms">
+      <h2 id="mechanisms">Every recorded mechanism</h2>
+      <p>Open a mechanism for what it protects, where the copy goes, how often, how long it is kept, how to recover from it, what was observed and its limit. "Not recorded" means no journal states it.</p>
+      <div class="mx-table net-list mech-list">
+        <div class="mx-head" aria-hidden="true"><span>Mechanism</span><span>Target</span><span>State</span></div>
+        {mechanisms.map((m) => <details class="mx-row" id={m.id} data-mechanism={m.id}>
+          <summary><span class="mx-name">{m.name}<span class="mx-kind">{m.kind}</span></span><span class="mx-purpose">{m.target}</span><span class={"mx-state " + stateClass(m.state)}>{m.state}</span></summary>
+          <div class="mx-body">
+            <dl class="mx-kv">
+              {fields.map(([k, l]) => <div><dt>{l}</dt><dd>{m[k] as string}</dd></div>)}
+              <div><dt>Related</dt><dd>{m.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>
+            </dl>
+            {m.evidence?.length ? <details class="mx-proof"><summary>See the recorded evidence</summary><Evidence ids={m.evidence} /></details> : null}
+          </div>
+        </details>)}
+      </div>
+    </section>
+
+    <section class="dc-section" aria-labelledby="stories">
+      <h2 id="stories">Five recovery stories</h2>
+      <p>What would happen in five situations, and whether it has actually been done.</p>
+      <StoryPanels stories={recoveryStories} />
+      <details class="cap-tech-detail mx-proof" data-service-walkthrough><summary>Try it: get a file back</summary><FileRecovery /></details>
+    </section>
+
+    <section class="dc-section" aria-labelledby="gaps">
+      <h2 id="gaps">What is not proven</h2>
+      <ul class="rc-match">{recoveryGaps.map((g) => <li>{g}</li>)}</ul>
+      <p class="mx-links">A dedicated backup server is on the <a href={base + "roadmap/"}>roadmap</a> only; it is not part of the architecture above.</p>
+    </section>
+
+    <section class="dc-section" aria-labelledby="checks">
+      <h2 id="checks">Checks</h2>
+      <p>Read-only commands recorded in the journals. None of them starts a backup, a restore or a snapshot.</p>
+      <CheckTable checks={recoveryChecks} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "journals/NovaCorp_CR-010_DFS_and_Shadow_Copies_CORRECTED/"}>DFS and Shadow Copies journal</a></li>
+        <li><a href={base + "journals/CR-012_Windows_Server_Backup_and_Recovery_Journal/"}>Backup and recovery journal</a></li>
+        <li><a href={base + "journals/CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal/"}>AD resilience journal</a></li>
+        <li><a href={base + "journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence/"}>Incident exercises journal</a></li>
+        <li><a href={base + "journal-archive/cr-016/Journal-CR-016.html#chapter-3"}>Administrator VPN journal: recovery medium</a></li>
+        <li><a href={base + "reference/explore/virtualization/BACKUPS/"}>Original VM archive inventory</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
 </BaseLayout>

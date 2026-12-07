@@ -1,0 +1,39 @@
+---
+/**
+ * Focused machine map: a filtered view of the homepage model. Same node cards (nodeHtml), same zone colours,
+ * same host boundary. Lines are instructional relationships, not observed traffic.
+ */
+import { nodeHtml } from "../../lib/project-first.mjs";
+import type { MachineMap, MapRow } from "./types";
+interface Props { map: MachineMap; current?: string; headingLevel?: "h2" | "h3" }
+const { map, current, headingLevel = "h3" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const H = headingLevel;
+const card = (id: string) => {
+  let html = nodeHtml(id, base);
+  if (id === current) html = html.replace(/^<a class="node /, '<a aria-current="page" class="node is-current ');
+  return html;
+};
+const rowHtml = (r: MapRow): string => {
+  if ("zone" in r) {
+    const cols = Math.min(r.nodes.length, r.wide ? 3 : 2) || 1;
+    return `<div class="mm-zone mm-${r.zone}"><div class="mm-kicker"><span>${r.kicker[0]}</span><span>${r.kicker[1]}</span></div>`
+      + `<div class="mm-nodes" style="--cols:${cols}">${r.nodes.map(card).join("")}</div>`
+      + (r.note ? `<p class="mm-note">${r.note}</p>` : "") + `</div>`;
+  }
+  if ("node" in r) return `<div class="mm-single">${card(r.node)}</div>`;
+  if ("link" in r) return `<div class="mm-link mm-${r.kind ?? "network"}"><span class="mm-line" aria-hidden="true"></span><span class="mm-link-label">${r.link}</span></div>`;
+  if ("layers" in r) return `<ol class="mm-layers">${r.layers.map(l => `<li>${l}</li>`).join("")}</ol>`;
+  return `<p class="mm-text">${r.text}</p>`;
+};
+const rows = (list?: MapRow[]) => (list ?? []).map(rowHtml).join("");
+---
+<figure class="dc-lab machine-map">
+  <figcaption><H>{map.title}</H></figcaption>
+  <div class="dc-map mm">
+    {map.outside && <div class="mm-outside"><p class="mm-region">Outside the physical host</p><Fragment set:html={rows(map.outside)} /></div>}
+    {map.host && <div class="mm-host"><p class="dc-map-host"><span aria-hidden="true">▣</span> <Fragment set:html={map.host.label} /></p><Fragment set:html={rows(map.host.rows)} /></div>}
+    {map.after && <Fragment set:html={rows(map.after)} />}
+  </div>
+  <p>{map.caption} <span class="mm-legend">Lines show relationships described in the lab records, not live traffic.</span></p>
+</figure>

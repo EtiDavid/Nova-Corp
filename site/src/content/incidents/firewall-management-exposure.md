@@ -17,6 +17,6 @@ saw: "A normal employee PC could open firewall management pages it should not re
 cause: "A broad rule let office computers reach the page used to change firewall settings."
 fix: "The settings page moved to HTTPS. Two rules now block access to the settings page and management network before the general rule allows other traffic."
 proof: "The office PC could still find servers, sign in, open shared files and browse the internet. It could no longer open the management pages."
-limits: "This exercise covered the office PC. CR-016 later tested a separate administrator VPN and confirmed that the employee VPN could not reach Proxmox management."
+limits: "This exercise covered the office PC. A later change tested a separate administrator VPN and confirmed that the employee VPN could not reach Proxmox management."
 copyStatus: "rewritten"
 ---

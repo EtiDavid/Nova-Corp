@@ -1,3 +1,4 @@
+import { classifyRoute } from "../src/data/canonical-registry.mjs";
 import assert from "node:assert/strict";
 import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {relative,resolve,join,sep} from "node:path";
@@ -63,8 +64,10 @@ try{
    // DOMContentLoaded is sufficient for layout and native source text;
    // waiting for every remote image/font "load" on 355 pages is wasteful.
    const res=await page.goto(url,{waitUntil:"domcontentloaded",timeout:12000});
-   if(route.startsWith("areas/")||["explore/","company/","tour/","incidents/vpn-validation-deferred/"].includes(route)){
-    // Moved URLs intentionally redirect (to the map, or home for the old tour).
+   if(route.startsWith("areas/")||route.startsWith("directory/ous/")||classifyRoute(route)?.type==="redirect"||["explore/","company/","tour/","incidents/vpn-validation-deferred/"].includes(route)){
+    // Moved URLs intentionally redirect (to the map, home for the old tour, an OU folder in the directory explorer,
+    // or any route the canonical registry records as a redirect: computer accounts, merged AD/GPO pages,
+    // simple glossary terms and merged service explainers).
     await page.waitForURL(u=>u.pathname!=="/"+route,{timeout:4000}).catch(()=>{});
    }
    await page.waitForTimeout(35);

@@ -1,0 +1,128 @@
+/* Machine-profile template (v2 Step 3). Extends the approved DC01/DC02 profile shell; every size, colour and
+   radius comes from design-tokens.css / nova2.css so all seven machines match the reference. */
+
+/* Title block: approved logo + H1 + role label. */
+.nv .project-first.dc-profile .dc-title { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.nv .project-first.dc-profile .dc-title h1 { margin: 0; }
+.nv .project-first.dc-profile .dc-logo { flex: none; width: 56px; height: 56px; padding: 9px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--map-icon-bg); }
+.nv .project-first.dc-profile .dc-logo svg { display: block; width: 100%; height: 100%; }
+.nv .project-first.dc-profile .dc-role { margin: 4px 0 0; color: var(--muted); font-size: var(--type-meta); font-weight: var(--weight-strong); letter-spacing: .04em; text-transform: uppercase; }
+
+/* Rail additions: full profile disclosure and section jumps. */
+.nv .project-first.dc-profile .dc-full { margin-top: var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.nv .project-first.dc-profile .dc-full summary { cursor: pointer; font-weight: var(--weight-strong); font-size: var(--type-meta); color: var(--accent); }
+.nv .project-first.dc-profile .dc-full-note { font-size: var(--type-caption); color: var(--muted); margin: var(--space-2) 0 0; }
+.nv .project-first.dc-profile .dc-toc { margin-top: var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.nv .project-first.dc-profile .dc-toc h2 { font-size: var(--type-meta); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 var(--space-1); }
+.nv .project-first.dc-profile .dc-toc ul { list-style: none; margin: 0; padding: 0; }
+.nv .project-first.dc-profile .dc-toc li { margin: 0; }
+.nv .project-first.dc-profile .dc-toc a { display: block; padding: 5px 0; font-size: var(--type-meta); text-decoration: none; }
+.nv .project-first.dc-profile .dc-toc a:hover, .nv .project-first.dc-profile .dc-toc a:focus-visible { text-decoration: underline; }
+
+.nv .project-first.machine-profile .mx-intro { max-width: var(--reading-width); }
+.nv .project-first.machine-profile .mx-links { max-width: var(--reading-width); }
+.nv .project-first.machine-profile .mx-note { color: var(--muted); font-size: var(--type-meta); }
+.nv .project-first.machine-profile .mx-scenario { margin-block: var(--space-4) var(--space-5); }
+.nv .project-first.machine-profile .mx-scenario > p { max-width: var(--reading-width); }
+.nv .project-first.dc-profile .cap-example h3 { color: var(--example-ink); font-size: var(--type-h3); margin: 0; }
+.nv .project-first.dc-profile .cap-example-steps h4 { color: var(--example-ink); font-size: var(--type-h3-step); margin: 0 0 var(--space-1); }
+
+/* Focused map rows (homepage node cards inside zone bands). */
+.nv .project-first.dc-profile .mm-host { padding: 12px; border: 1px dashed var(--map-frame); border-radius: var(--radius-control); }
+.nv .project-first.dc-profile .mm-outside { margin-bottom: var(--space-2); }
+.nv .project-first.dc-profile .mm-region { margin: 0 0 var(--space-1); color: var(--map-host-ink); font-size: var(--type-caption); font-weight: var(--weight-strong); }
+.nv .project-first.dc-profile .mm-zone { margin-inline: auto; max-width: 560px; padding: 8px; border: 1px solid var(--map-zone-border); border-top: 2px solid var(--zc, var(--zone-infra)); border-radius: var(--radius-control); background: var(--map-zone); }
+.nv .project-first.dc-profile .mm-client { --zc: var(--zone-client); --zt: var(--zone-client-label); }
+.nv .project-first.dc-profile .mm-infra { --zc: var(--zone-infra); --zt: var(--zone-infra-label); }
+.nv .project-first.dc-profile .mm-mgmt { --zc: var(--zone-mgmt); --zt: var(--zone-mgmt-label); }
+.nv .project-first.dc-profile .mm-app { --zc: var(--zone-app); --zt: var(--zone-app-label); }
+.nv .project-first.dc-profile .mm-outside .mm-zone, .nv .project-first.dc-profile .mm-zone.mm-outside { --zc: var(--zone-outside); --zt: var(--zone-outside-label); }
+.nv .project-first.dc-profile .mm-guests { --zc: var(--map-frame); --zt: var(--map-host-ink); max-width: none; }
+.nv .project-first.dc-profile .mm-kicker { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: .7rem; font-weight: var(--weight-strong); color: var(--zt, var(--zone-infra-label)); }
+.nv .project-first.dc-profile .mm-nodes { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 8px; }
+.nv .project-first.dc-profile .mm-note { margin: 6px 0 0; color: var(--map-host-ink); font-size: var(--type-small); line-height: 1.4; }
+.nv .project-first.dc-profile .mm-single { width: min(100%, 260px); margin-inline: auto; }
+.nv .project-first.dc-profile .mm-link { display: flex; flex-direction: column; align-items: center; margin: 2px 0; }
+.nv .project-first.dc-profile .mm-line { width: 2px; height: 18px; background: var(--map-line); }
+.nv .project-first.dc-profile .mm-backup .mm-line { width: 0; background: none; border-left: 2px dotted var(--map-backup); }
+.nv .project-first.dc-profile .mm-hosting .mm-line { background: var(--map-zone-border); }
+.nv .project-first.dc-profile .mm-link-label { color: var(--map-host-ink); font-size: var(--type-small); text-align: center; padding: 2px 6px; }
+.nv .project-first.dc-profile .mm-layers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; list-style: none; margin: 0 0 6px; padding: 0; }
+.nv .project-first.dc-profile .mm-layers li { padding: 4px 8px; border: 1px solid var(--map-zone-border); border-radius: var(--radius-control); background: var(--map-zone); color: var(--map-host-ink); font-size: var(--type-small); }
+.nv .project-first.dc-profile .mm-layers li:not(:last-child)::after { content: "→"; margin-left: 10px; color: var(--map-line); }
+.nv .project-first.dc-profile .mm-text { margin: 8px 0 0; color: var(--map-host-ink); font-size: var(--type-small); line-height: 1.45; text-align: center; }
+.nv .project-first.dc-profile .mm-legend { color: var(--muted); }
+.nv .project-first.dc-profile .dc-map .node.is-current { border-color: var(--map-node-hover); box-shadow: 0 0 0 2px var(--map-node-hover); }
+.nv .project-first.dc-profile .dc-map .node.unbuilt { background: #e0e0e0; color: #525252; cursor: default; font: inherit; text-align: left; width: 100%; }
+.nv .project-first.dc-profile .dc-map .planned-note { display: none; }
+.nv .project-first.machine-profile .machine-map { margin-bottom: var(--space-4); }
+
+/* Expandable table rows: Inside this machine, technical checks. */
+.nv .project-first.machine-profile .mx-table { border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.nv .project-first.machine-profile .mx-head, .nv .project-first.machine-profile .mx-row > summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-3); align-items: center; padding: 10px var(--space-3); }
+.nv .project-first.machine-profile .mx-checks .mx-head, .nv .project-first.machine-profile .mx-checks .mx-row > summary { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 10.5rem; }
+.nv .project-first.machine-profile .mx-head { font-size: var(--type-meta); font-weight: var(--weight-strong); color: var(--muted); border-bottom: 1px solid var(--rule); }
+.nv .project-first.machine-profile .dc-section .mx-row { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--rule); }
+.nv .project-first.machine-profile .dc-section .mx-head + .mx-row { border-top: 0; }
+.nv .project-first.machine-profile .mx-row > summary { cursor: pointer; list-style: none; font-weight: var(--weight-regular, 400); }
+.nv .project-first.machine-profile .mx-row > summary::-webkit-details-marker { display: none; }
+.nv .project-first.machine-profile .mx-name { display: flex; align-items: center; gap: 8px; font-weight: var(--weight-strong); }
+.nv .project-first.machine-profile .mx-name::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+.nv .project-first.machine-profile .mx-row[open] > summary .mx-name::before { transform: rotate(90deg); }
+.nv .project-first.machine-profile .mx-icon { flex: none; width: 22px; height: 22px; padding: 2px; border-radius: var(--radius-control); background: var(--map-icon-bg); }
+.nv .project-first.machine-profile .mx-icon svg { display: block; width: 100%; height: 100%; }
+.nv .project-first.machine-profile .mx-purpose { color: var(--muted); }
+.nv .project-first.machine-profile .mx-method { font-family: var(--font-mono); font-size: var(--type-code, .85rem); overflow-wrap: anywhere; color: var(--ink); }
+.nv .project-first.machine-profile .mx-state { justify-self: start; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 999px; font-size: var(--type-small); font-weight: var(--weight-strong); }
+.nv .project-first.machine-profile .mx-state.recorded-test { border-color: var(--c-green); color: var(--c-green); }
+.nv .project-first.machine-profile .mx-state.recorded-configuration { border-color: var(--c-blue); color: var(--c-blue); }
+.nv .project-first.machine-profile .mx-state.suggested-check { color: var(--muted); }
+.nv .project-first.machine-profile .mx-state.not-tested { color: var(--muted); }
+.nv .project-first.machine-profile .mx-state.planned { color: var(--muted); border-style: dashed; }
+.nv .project-first.machine-profile .mx-state:is(.recorded-incident, .recorded-change) { border-color: var(--c-blue); color: var(--c-blue); }
+.nv .project-first.dc-profile .cap-example .mx-example { margin: var(--space-1) 0 0; }
+.nv .project-first.machine-profile .mx-body { padding: 0 var(--space-3) var(--space-3) calc(var(--space-3) + 22px); }
+.nv .project-first.machine-profile .mx-body ul { margin: 0; padding-inline-start: 18px; }
+.nv .project-first.machine-profile .mx-body li { margin-block: 4px; }
+.nv .project-first.machine-profile .mx-body pre { overflow: auto; max-width: 100%; margin: 4px 0; }
+.nv .project-first.machine-profile .mx-kv { margin: 0; }
+.nv .project-first.machine-profile .mx-kv > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-2); padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.nv .project-first.machine-profile .mx-kv > div:last-child { border: 0; }
+.nv .project-first.machine-profile .mx-kv dt { font-weight: var(--weight-strong); font-size: var(--type-meta); color: var(--c-blue); }
+.nv .project-first.machine-profile .mx-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* Related tests and incidents: compact DC-style list with the kind and outcome. */
+.nv .project-first.machine-profile .mx-records { list-style: none; padding: 0; margin: 0; max-width: var(--reading-width); }
+.nv .project-first.machine-profile .mx-records li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.nv .project-first.machine-profile .mx-records li:last-child { border: 0; }
+.nv .project-first.machine-profile .mx-records a { font-weight: var(--weight-strong); }
+.nv .project-first.machine-profile .mx-kind { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--rule); border-radius: var(--radius-control); font-size: var(--type-small); color: var(--muted); white-space: nowrap; }
+.nv .project-first.machine-profile .mx-outcome { display: block; margin-top: 3px; color: var(--muted); font-size: var(--type-meta); }
+
+/* Evidence figures in context, same look as the approved FILES01 figures. */
+.nv .project-first.machine-profile .machine-evidence figure { margin: var(--space-3) 0; min-width: 0; }
+.nv .project-first.machine-profile .machine-evidence img { display: block; width: 100%; height: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.nv .project-first.machine-profile .machine-evidence figcaption { text-align: center; padding-top: 10px; font-size: var(--type-caption); line-height: 1.5; color: var(--ink); }
+.nv .project-first.machine-profile .machine-evidence figcaption strong { display: block; font-size: var(--type-meta); }
+.nv .project-first.machine-profile .machine-evidence figcaption p { margin: 5px 0 0; }
+
+@media (max-width: 700px) {
+  .nv .project-first.machine-profile .mx-head { display: none; }
+  .nv .project-first.machine-profile .mx-row > summary, .nv .project-first.machine-profile .mx-checks .mx-row > summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .nv .project-first.machine-profile .mx-purpose, .nv .project-first.machine-profile .mx-method, .nv .project-first.machine-profile .mx-state { margin-left: 22px; }
+  .nv .project-first.machine-profile .mx-body { padding-left: var(--space-3); }
+  .nv .project-first.machine-profile .mx-kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .nv .project-first.dc-profile .dc-logo { width: 44px; height: 44px; padding: 7px; }
+}
+@media (max-width: 460px) {
+  .nv .project-first.dc-profile .mm-nodes { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Paragraph rhythm inside profile sections (matches the DC reference reading spacing). */
+.nv .project-first.machine-profile .dc-section > p, .nv .project-first.machine-profile .mx-scenario > p, .nv .project-first.machine-profile .mx-intro { margin-block: 0 var(--space-2); }
+.nv .project-first.machine-profile .dc-section > h2 { margin-bottom: var(--space-2); }
+.nv .project-first.machine-profile .mx-compare { width: 100%; max-width: var(--reading-width); margin: 0 0 var(--space-4); border-collapse: collapse; font-size: var(--type-meta); }
+.nv .project-first.machine-profile .mx-compare caption { text-align: left; font-weight: var(--weight-strong); margin-bottom: var(--space-1); }
+.nv .project-first.machine-profile .mx-compare th, .nv .project-first.machine-profile .mx-compare td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--rule); }
+.nv .project-first.machine-profile .mx-compare th { background: var(--surface); }
+.nv .project-first.machine-profile .mx-embed { margin-top: var(--space-2); }

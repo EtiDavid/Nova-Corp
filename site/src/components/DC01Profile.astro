@@ -3,6 +3,9 @@ import CapabilityExample from "./project/CapabilityExample.astro";
 import Files01DocumentImages from "./Files01DocumentImages.astro";
 import { nodeHtml } from "../lib/project-first.mjs";
 import { linksForSystem } from "../data/policies";
+import ProfileShell from "./profile/ProfileShell.astro";
+import CheckGroup from "./profile/CheckGroup.astro";
+import RecordList from "./profile/RecordList.astro";
 
 interface Props { secondary?: boolean }
 const { secondary = false } = Astro.props;
@@ -68,17 +71,20 @@ const journals = [
   ["Original system reference", "reference/explore/systems/" + name + "/"],
   ["Exact VM configuration", "reference/explore/virtualization/vms/" + vm + "/"],
 ];
+const lead = (secondary ? "Nova Corp’s second directory server keeps a copy of the company’s accounts and helps employees sign in when DC01 is unavailable." : "Nova Corp’s first directory server keeps company accounts in one place and helps employees sign in and find services.") + " Both servers can answer requests and accept account changes.";
+const facts = specFacts.map(([label, value]) => ({ label, value, href: label === "Hypervisor" ? "systems/nova-prox01/" : undefined }));
+const records = [
+  ...journals.map(([label, href]) => ({ label, href })),
+  { label: "File server subnet investigation", href: "incidents/fileserver-subnet/" },
+  { label: "Workstation DNS investigation", href: "incidents/dns-client-outage/" },
+];
 ---
-<div class="nv"><article class="project-first dc-profile"><section class="route"><div class="wrap">
-  <div class="dc-layout">
-  <div class="dc-main">
-  <h1>{name}</h1>
-  <p class="lead">{secondary ? "Nova Corp’s second directory server keeps a copy of the company’s accounts and helps employees sign in when DC01 is unavailable." : "Nova Corp’s first directory server keeps company accounts in one place and helps employees sign in and find services."} Both servers can answer requests and accept account changes.</p>
+<ProfileShell title={name} lead={lead} facts={facts}>
   <p><a href={base+"systems/"+partner.toLowerCase()+"/"}>Meet {partner}</a> · <a href={base+"capabilities/identity/"}>How employee access works</a> · <a href={base+"map/?focus="+name.toLowerCase()}>Show on the map</a></p>
 
   <section class="dc-section" aria-labelledby="dc-ad">
     <h2 id="dc-ad">What Active Directory does</h2>
-    <p><a href={base+"learn/active-directory/"}>Active Directory</a> is the lab’s shared directory of user accounts, computers and groups. When Moyo signs in to NOVA-CLIENT, Windows contacts an available domain controller to check her company account. Both DC01 and DC02 run Active Directory for the same domain, <code>nova.corp</code>.</p>
+    <p><a href={base+"directory/"}>Active Directory</a> is the lab’s shared directory of user accounts, computers and groups. When Moyo signs in to NOVA-CLIENT, Windows contacts an available domain controller to check her company account. Both DC01 and DC02 run Active Directory for the same domain, <code>nova.corp</code>.</p>
     <figure class="dc-lab">
       <figcaption><h3>Where DC01 and DC02 fit in the home lab</h3></figcaption>
       <div class="dc-map">
@@ -124,21 +130,12 @@ const journals = [
     </details>
   </section>
 
-  </div>
-  <aside class="dc-sidebar" aria-labelledby="dc-technical">
-    <h2 id="dc-technical">Technical Profile</h2>
-    <dl class="dc-facts">
-      {specFacts.map(([label,value])=><div><dt>{label}</dt><dd>{label === "Hypervisor" ? <a href={base+"systems/nova-prox01/"}>{value}</a> : value}</dd></div>)}
-    </dl>
-  </aside>
-  <div class="dc-main">
+  <Fragment slot="after">
   <section class="dc-section" aria-labelledby="dc-checks">
     <h2 id="dc-checks">Technical checks</h2>
-    <details>
-      <summary>Server configuration checks</summary>
-      {checks.map(([label,command,expected])=><div class="dc-check"><h3>{label}</h3><pre><code>{command}</code></pre><p>{expected}</p></div>)}
+    <CheckGroup summary="Server configuration checks" checks={checks.map(([label,command,expected])=>({label,command,expected}))}>
       <p>{secondary ? "The published inventory has no recorded Proxmox archive for DC02." : "DC01 has a daily System State backup at 23:00. A complete System State restoration remains untested."} The saved DC policy sets LDAP signing to None. Effective signing needs a separate check.</p>
-    </details>
+    </CheckGroup>
     {secondary ? <details id="fsmo-roles">
       <summary>Directory responsibilities and time synchronization</summary>
       <p>DC02 holds five special responsibilities called FSMO roles. They cover directory structure, domain names, account identifiers, password coordination and references between domains. DC02 uses its configured external time source. DC01 follows the domain time hierarchy.</p>
@@ -147,100 +144,12 @@ const journals = [
       <summary>Directory object and policies</summary>
       <ul>
         <li><a href={base+"computers/"+name.toLowerCase()+"/"}>AD computer object</a></li>
-        <li><a href={base+"directory/ous/domain-controllers/"}>Domain Controllers OU</a></li>
+        <li><a href={base+"directory/#domain-controllers"}>Domain Controllers OU</a></li>
         {linksForSystem(name.toLowerCase()).map(policy=><li><a href={base+"policies/"+policy.slug+"/"}>{policy.name}</a></li>)}
       </ul>
     </details>
   </section>
 
-  <section class="dc-section">
-    <h2>Engineering journals and investigations</h2>
-    <p>The CR-004 journal records the original controller deployment and the failure whose cause remained unresolved.</p>
-    <ul class="dc-records">
-      {journals.map(([label,route])=><li><a href={base+route}>{label}</a></li>)}
-      <li><a href={base+"incidents/fileserver-subnet/"}>File server subnet investigation</a></li>
-      <li><a href={base+"incidents/dns-client-outage/"}>Workstation DNS investigation</a></li>
-    </ul>
-  </section>
-  </div>
-
-  </div>
-</div></section></article></div>
-
-<style>
-.dc-profile .wrap { width: min(100% - 40px, 1200px); margin-inline: auto; padding: 48px 0 64px; }
-.dc-profile h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin-block: 0 12px; }
-.dc-profile .lead { max-width: 73ch; font-size: 1.12rem; margin-bottom: 20px; }
-.dc-profile :global(.cap-example) { margin: 0 0 18px; padding: clamp(16px, 3vw, 24px); background: #262626; color: #f4f4f4; border: 1px solid #525252; border-radius: 4px; }
-.dc-profile :global(.cap-example-steps) {
-  display: grid;
-  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
-  gap: 24px;
-  list-style: none;
-  padding: 0;
-  margin-block: 16px;
-}
-.dc-profile :global(.cap-example-steps li) { position: relative; padding: 14px; background: #393939; border: 1px solid #8d8d8d; border-radius: 4px; }
-.dc-profile :global(.cap-example-steps li:not(:last-child)::after) { content: ""; position: absolute; inset: 50% -25px auto auto; width: 24px; border-top: 2px solid #78a9ff; }
-.dc-profile :global(.cap-example h2) { color: #f4f4f4; font-size: clamp(1.45rem, 3vw, 2rem); }
-.dc-profile :global(.cap-example-steps h3) { color: #f4f4f4; font-size: 1.05rem; margin: 0 0 6px; }
-.dc-profile :global(.cap-example p) { color: #e0e0e0; margin: 0; }
-@media (max-width: 760px) {
-  .dc-profile :global(.cap-example-steps) { grid-template-columns: 1fr; gap: 16px; }
-  .dc-profile :global(.cap-example-steps li:not(:last-child)::after) { inset: 100% auto auto 24px; width: 0; height: 17px; border-top: 0; border-left: 2px solid #78a9ff; }
-}
-.dc-profile a { text-decoration: underline; text-underline-offset: .18em; }
-.dc-section { margin-block: 32px; }
-.dc-section > p { max-width: 73ch; }
-.dc-section details { margin-block: 12px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
-.dc-section summary { cursor: pointer; font-weight: 600; }
-.dc-section details > :last-child { margin-bottom: 0; }
-.dc-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 27vw, 330px); gap: 32px; align-items: start; }
-.dc-main { min-width: 0; }
-.dc-sidebar { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 88px; max-height: calc(100dvh - 112px); overflow: auto; padding: 24px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
-.dc-sidebar h2 { font-size: 1.25rem; }
-.dc-facts { margin: 12px 0 0; }
-.dc-facts div { padding: 12px 0; border-block-end: 1px solid var(--rule); }
-.dc-facts div:last-child { border: 0; }
-.dc-facts dt { font-weight: 600; font-size: .88rem; color: var(--c-blue); }
-.dc-lab { margin: 16px 0 0; padding: 16px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
-.dc-lab figcaption h3 { font-size: 1.15rem; }
-.dc-map { margin-block: 12px; padding: 14px; border: 1px solid #658698; border-radius: 4px; background: #262626; }
-.dc-map .dc-map-host { margin: 0 0 12px; color: #deebf2; font-size: .85rem; font-weight: 600; }
-.dc-map-host a { color: #a6c8ff; }
-.dc-map-zone { margin-inline: auto; padding: 8px; border: 1px solid #525252; border-radius: 4px; background: #303030; }
-.dc-map-client { width: min(100%, 260px); border-top: 2px solid #ffb784; }
-.dc-map-infra { max-width: 520px; border-top: 2px solid #78a9ff; }
-.dc-map-zone-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: .7rem; font-weight: 600; color: #9fc9ff; }
-.dc-map-client .dc-map-zone-label { color: #f8d7a2; }
-.dc-map-firewall { width: min(100%, 248px); margin-inline: auto; }
-.dc-map-line { width: 2px; height: 16px; margin-inline: auto; background: #78a9ff; }
-.dc-map-branch { position: relative; height: 12px; width: 50%; margin-inline: auto; border: 2px solid #78a9ff; border-bottom: 0; border-radius: 3px 3px 0 0; }
-.dc-map-branch::before { content: ""; position: absolute; width: 2px; height: 30px; background: #78a9ff; left: calc(50% - 1px); bottom: 100%; }
-.dc-map-controllers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.dc-map :global(.node) { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 59px; padding: 8px; border: 1px solid #dae7eb; border-radius: 4px; background: #fff; color: #161616; text-decoration: none; }
-.dc-map :global(.node:hover) { border-color: #0f62fe; }
-.dc-map :global(.icon) { width: 28px; height: 28px; flex: none; padding: 3px; border-radius: 4px; background: #eef3f6; }
-.dc-map :global(.icon svg) { width: 100%; height: 100%; display: block; }
-.dc-map :global(.text) { min-width: 0; }
-.dc-map :global(.label), .dc-map :global(.sub) { display: block; overflow-wrap: anywhere; }
-.dc-map :global(.label) { font-weight: 600; font-size: .85rem; line-height: 1.25; }
-.dc-map :global(.sub) { margin-top: 3px; color: #525252; font-size: .72rem; line-height: 1.35; }
-.dc-map :global(.status), .dc-map :global(.net) { display: none; }
-.dc-lab > p { margin-bottom: 0; }
-@media (max-width: 900px) {
-  .dc-layout { grid-template-columns: minmax(0, 1fr); }
-  .dc-sidebar { grid-column: auto; grid-row: auto; position: static; max-height: none; overflow: visible; }
-}
-@media (max-width: 460px) {
-  .dc-map-branch::before { display: none; }
-  .dc-map-controllers { grid-template-columns: 1fr; border-inline-start: 2px solid #78a9ff; padding-inline-start: 10px; }
-  .dc-map-branch { width: 2px; margin-inline: 0; border: 0; border-radius: 0; background: #78a9ff; }
-}
-.dc-facts dd { margin: 0; overflow-wrap: anywhere; }
-.dc-check { margin-block: 16px; }
-.dc-check pre { overflow: auto; }
-.dc-records { padding-inline-start: 20px; }
-.dc-records li { margin-block: 6px; }
-#fsmo-roles { scroll-margin-top: 100px; }
-</style>
+  <RecordList intro="The CR-004 journal records the original controller deployment and the failure whose cause remained unresolved." records={records} />
+  </Fragment>
+</ProfileShell>

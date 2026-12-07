@@ -1,15 +1,77 @@
 ---
+/**
+ * Canonical alias catalogue (v2 §6.3). Old /network/aliases/<slug>/ pages redirect to #<slug>.
+ * Members are the recorded, public-safe entries; withheld members say so.
+ */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { aliases, networkEvidence } from "../../../data/network";
-const base=import.meta.env.BASE_URL;
+import ProfileShell from "../../../components/profile/ProfileShell.astro";
+import OpenHashTarget from "../../../components/machine/OpenHashTarget.astro";
+import "../../../styles/machine-profile.css";
+import "../../../styles/object-profile.css";
+import { catalogueAliases, ruleById, ruleHref, interfaceBySlug } from "../../../data/network-catalogue";
+const base = import.meta.env.BASE_URL;
+const saved = catalogueAliases.filter((a) => a.layer === "Saved").length;
+const facts = [
+  { label: "Saved aliases", value: `${saved} in the earlier saved configuration` },
+  { label: "Later aliases", value: `${catalogueAliases.length - saved} described in later records` },
+  { label: "Used on", value: "VPN_REMOTE, CLIENT, WAN and VPN_ADMIN" },
+  { label: "Rules", value: "Firewall rule catalogue", href: "network/rules/" },
+];
+const ifaceName = (slug: string) => slug === "floating" ? "Floating" : interfaceBySlug(slug)?.name ?? slug;
 ---
-<BaseLayout title="Firewall aliases" description="Understand five reusable lists of hosts, networks and ports in Nova Corp firewall rules." breadcrumbs={[{label:"Network",href:"network/"},{label:"Aliases"}]}>
-<section class="page-head"><div class="container">
-<h1>Firewall aliases</h1>
-<p class="lead">An alias gives a list of servers, networks or ports a short name. For example, one rule can use NOVA_DOMAIN_CONTROLLERS to cover both directory servers. The rule decides whether to allow the connection.</p>
-<p><a href={base+"network/rules/"}>See where the five saved lists appear in the firewall rules</a></p></div></section>
-<section class="section compact"><div class="container">
-<div class="card-list">{aliases.map(a=><a class="system-card" href={base+"network/aliases/"+a.slug+"/"}><small>{a.kind} alias · {a.members.length} entries</small><h2>{a.name}</h2><p>{a.description}</p><span class="readmore">Open alias and related rules →</span></a>)}</div>
-<div class="note" style="margin-top:22px">The original engineering source preserves exact host addresses, subnet entries and ports. Open each alias to see its exact documented entries and the rules that reference it. <a href={networkEvidence.aliases}>See the documented source ↗</a>.</div>
-</div></section>
+<BaseLayout title="Firewall aliases" description="The named lists of hosts, networks and ports used in Nova Corp's pfSense rules, with their recorded members and the rules that use them." breadcrumbs={[{ label: "Network", href: "network/" }, { label: "Firewall aliases" }]}>
+<ProfileShell title="Firewall aliases" lead="An alias gives a list of servers, networks or ports one name. A rule can say NOVA_DOMAIN_CONTROLLERS instead of repeating two addresses. The alias only names the list; the rule decides what happens." facts={facts} profileTitle="Alias catalogue" pageClass="machine-profile object-profile network-page aliases-page">
+  <section class="dc-section" aria-labelledby="al-how">
+    <h2 id="al-how">Follow a rule to a system</h2>
+    <p>Example: <a href={base + ruleHref("1785002175")}>the employee VPN's directory rule</a> sends TCP to <a href="#nova-domain-controllers">NOVA_DOMAIN_CONTROLLERS</a> on <a href="#nova-ad-tcp-ports">NOVA_AD_TCP_PORTS</a>. The first alias expands to <a href={base + "systems/nova-dc01/"}>NOVA-DC01</a> and <a href={base + "systems/nova-dc02/"}>NOVA-DC02</a>; the second to eight port entries.</p>
+  </section>
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="aliases">
+      <h2 id="aliases">All aliases</h2>
+      <div class="ox-filter" hidden data-al-tools>
+        <label for="al-search">Search the aliases</label>
+        <input id="al-search" type="search" autocomplete="off" placeholder="Try 10.10.20.10, 3268 or RDP" data-al-search />
+      </div>
+      <div class="mx-table al-list">
+        <div class="mx-head" aria-hidden="true"><span>Alias</span><span>What it lists</span></div>
+        {catalogueAliases.map((a) => <details class="mx-row" id={a.slug} data-al-row data-text={[a.name, a.kind, a.purpose, ...a.members].join(" ").toLowerCase()}>
+          <summary><span class="mx-name">{a.name}<span class="mx-kind">{a.layer === "Saved" ? a.kind : "Later"}</span></span><span class="mx-purpose">{a.purpose}</span></summary>
+          <div class="mx-body">
+            <dl class="mx-kv">
+              <div><dt>Type</dt><dd>{a.kind}</dd></div>
+              <div><dt>Recorded members</dt><dd><ul>{a.members.map((m) => <li><code>{m}</code></li>)}</ul></dd></div>
+              {a.memberLinks.length > 0 && <div><dt>Where they are</dt><dd>{a.memberLinks.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={base + h}>{l}</a></Fragment>)}</dd></div>}
+              <div><dt>Used by</dt><dd>{a.rules.length ? <ul>{a.rules.map((id) => { const r = ruleById(id)!; return <li><a href={base + ruleHref(id)}>{r.title}</a> · {ifaceName(r.iface)} · {r.action}</li>; })}</ul> : "No referencing rule is recorded."}</dd></div>
+              {a.note && <div><dt>Note</dt><dd>{a.note}</dd></div>}
+              <div><dt>Source</dt><dd><a href={base + a.source[1].replace(/^\//, "")}>{a.source[0]}</a></dd></div>
+            </dl>
+          </div>
+        </details>)}
+      </div>
+      <p class="gl-empty" hidden data-al-empty>No alias matches that search.</p>
+    </section>
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "reference/explore/network/ALIASES/"}>Original alias inventory</a></li>
+        <li><a href={base + "journal-archive/cr-016/Journal-CR-016.html#chapter-9"}>Administrator VPN journal: WAN rules and aliases</a></li>
+      </ul>
+      <p class="mx-links"><a href={base + "network/rules/"}>Firewall rules</a> · <a href={base + "network/"}>Network and VLANs</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
+<script>
+  const input = document.querySelector<HTMLInputElement>("[data-al-search]");
+  const tools = document.querySelector<HTMLElement>("[data-al-tools]");
+  const empty = document.querySelector<HTMLElement>("[data-al-empty]");
+  const rows = [...document.querySelectorAll<HTMLDetailsElement>("[data-al-row]")];
+  if (tools) tools.hidden = false;
+  input?.addEventListener("input", () => {
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of rows) { const show = words.every((w) => (r.dataset.text ?? "").includes(w)); r.hidden = !show; if (show) n++; }
+    if (empty) empty.hidden = n > 0;
+  });
+</script>
 </BaseLayout>

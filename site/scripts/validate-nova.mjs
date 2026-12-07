@@ -12,7 +12,7 @@ const read = (p) => JSON.parse(readFileSync(join(root, "nova", p), "utf8"));
 const dir = (d) => readdirSync(join(root, "nova", d)).filter(f => f.endsWith(".json")).map(f => ({ file: `${d}/${f}`, data: read(`${d}/${f}`) }));
 const errors = [];
 const fail = (m) => errors.push(m);
-const check = (schema, items, label) => items.map(({ file, data }) => { const r = schema.safeParse(data); if (!r.success) { r.error.issues.forEach(i => fail(`${file}: ${i.path.join(".") || "(root)"} ${i.message}`)); return null; } if (file.replace(/^.*\//, "").replace(".json", "") !== data.id) fail(`${file}: id "${data.id}" must match the file name`); return r.data; }).filter(Boolean);
+const check = (schema, items, label) => items.map(({ file, data }) => { const r = schema.safeParse(data); if (!r.success) { r.error.issues.forEach(i => fail(`${file}: ${i.path.join(".") || "(root)"} ${i.message}`)); return null; } if (!file.includes("#") && file.replace(/^.*\//, "").replace(".json", "") !== data.id) fail(`${file}: id "${data.id}" must match the file name`); return r.data; }).filter(Boolean);
 
 const lines = read("lines.json").map(d => lineSchema.parse(d));
 const zones = read("zones.json").map(d => zoneSchema.parse(d));
@@ -20,7 +20,8 @@ const facts = factsSchema.parse(read("facts.json"));
 const systems = check(systemSchema, dir("systems"), "system");
 const services = check(serviceSchema, dir("services"), "service");
 const changes = check(changeSchema, dir("changes"), "change");
-const glossary = check(glossarySchema, dir("glossary"), "glossary");
+import { glossary as glossaryEntries } from "../src/data/glossary.mjs";
+const glossary = check(glossarySchema, glossaryEntries.map(data => ({ file: "src/data/glossary.mjs#" + data.id, data })), "glossary");
 const journeys = check(journeySchema, dir("journeys"), "journey");
 
 const unique = (list, name) => { const seen = new Set(); list.forEach(x => { if (seen.has(x.id)) fail(`duplicate ${name} id: ${x.id}`); seen.add(x.id); }); return seen; };
@@ -62,7 +63,10 @@ services.forEach(v => {
   v.dependsOn.forEach(d => { if (!svcIds.has(d)) fail(`service ${v.id}: dependsOn unknown service ${d}`); });
   if (!lineSet.has(v.line)) fail(`service ${v.id}: unknown line ${v.line}`);
 });
-glossary.forEach(g => g.seeAlso.forEach(x => { if (!glossIds.has(x) && !sysIds.has(x) && !svcIds.has(x)) fail(`glossary ${g.id}: seeAlso ${x} is not a term, service or system`); }));
+glossary.forEach(g => {
+  for (const [, href] of [...g.related, ...(g.explore ? [g.explore] : [])]) { const m = href.match(/^glossary\/#(.+)$/); if (m && !glossIds.has(m[1])) fail(`glossary ${g.id}: links to missing term #${m[1]}`); }
+  for (const text of [g.meaning, g.example]) if (/\bCR-?[0-9A-Z]{1,3}\b|\b20\d\d-\d\d-\d\d\b/.test(text)) fail(`glossary ${g.id}: change IDs and dates belong in journals, not definitions`);
+});
 journeys.forEach(j => j.steps.forEach(st => { if (!sysIds.has(st.at)) fail(`journey ${j.id}: unknown station ${st.at}`); }));
 const segIds = new Set(systems.flatMap(s => s.links.map(l => `${l.line}:${s.id.replace(/^nova-/, "")}-${l.to.replace(/^nova-/, "")}`)));
 journeys.forEach(j => j.steps.forEach(st => { if (st.segment && !segIds.has(st.segment)) fail(`journey ${j.id}: unknown segment ${st.segment}`); }));

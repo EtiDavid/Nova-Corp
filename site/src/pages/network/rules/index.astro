@@ -1,14 +1,58 @@
 ---
+/**
+ * Canonical firewall rule catalogue (v2 §6.2). One shared component renders the rules; NOVA-FW01 embeds the
+ * compact view of the same data. Old /network/rules/<tracker-id>/ pages redirect to #rule-<tracker-id>.
+ */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import FirewallPolicy from "../../../components/project/FirewallPolicy.astro";
+import ProfileShell from "../../../components/profile/ProfileShell.astro";
+import RuleCatalogue from "../../../components/network/RuleCatalogue.astro";
+import "../../../styles/machine-profile.css";
+import "../../../styles/object-profile.css";
+import { ruleCoverage as c, coverageCaveat, ruleHref } from "../../../data/network-catalogue";
 const base = import.meta.env.BASE_URL;
+const facts = [
+  { label: "Saved list", value: `${c.saved} explicit rules · ${c.savedPass} pass, ${c.savedBlock} block · ${c.savedInterfaces} interfaces` },
+  { label: "Later changes", value: `${c.later} recorded rules, plus ${c.automatic} automatic rule seen in a later screenshot` },
+  { label: "Interfaces", value: "Floating, WAN, LAN, five VLANs, employee and administrator VPNs" },
+  { label: "Complete current export", value: "Not verified" },
+  { label: "Firewall", value: "NOVA-FW01 · pfSense", href: "systems/nova-fw01/" },
+];
 ---
-<BaseLayout title="Firewall rule order" description="Read what pfSense allows or blocks on each documented lab interface." breadcrumbs={[{label:"Network",href:"network/"},{label:"Firewall rules"}]}>
-<section class="page-head"><div class="container">
-<h1>What the firewall allows and blocks</h1>
-<p class="lead">Start with the network the request comes from. For an office PC, choose CLIENT. Read down the list until a rule matches. A rule shared across several networks can stop the request before it reaches that list.</p>
-<p>The November export shows all 17 rules in order. December’s journal records changes and test results for each affected network. It does not include a full replacement rule list.</p>
-<p><a href={base+"systems/nova-fw01/"}>NOVA-FW01 firewall profile</a> · <a href={base+"network/"}>How the lab networks connect</a></p>
-</div></section>
-<section class="section compact"><div class="container"><FirewallPolicy /></div></section>
+<BaseLayout title="Firewall rules" description="Every recorded pfSense rule in Nova Corp, grouped by the interface where it is read, with what it matches, why it exists and how it was tested." breadcrumbs={[{ label: "Network", href: "network/" }, { label: "Firewall rules" }]}>
+<ProfileShell title="Firewall rules" lead="What NOVA-FW01 allows and blocks, interface by interface. Open a rule to see what it matches, why it exists and what the lab recorded when it was tested." facts={facts} profileTitle="Rule catalogue" pageClass="machine-profile object-profile network-page rules-page">
+  <section class="dc-section" aria-labelledby="rc-how">
+    <h2 id="rc-how">How to read the rules</h2>
+    <p>pfSense checks a new connection on the interface where it <strong>arrives</strong>. A request from the office PC is read against the CLIENT list, even when it is going to the management network. Rules are read top to bottom and the first match decides. Floating rules marked “quick” are read before an interface's own list.</p>
+    <p>pfSense is <strong>stateful</strong>: once a connection is allowed, its replies come back without needing a rule of their own. A tunnel or VLAN boundary is not permission by itself; each server still checks the account. Example: the office PC opening a file is allowed by <a href={base + ruleHref("1782219813")}>the third CLIENT rule</a>, after <a href={base + ruleHref("1795199640")}>two management blocks</a>.</p>
+    <p class="mx-outcome"><strong>Coverage.</strong> {coverageCaveat} The saved list holds {c.saved} explicit rules in their saved order. Later changes are marked “Later change” with the position the records show. Where a later position was not recorded, it says so. A rule that is missing from an incomplete export is not proof that traffic is denied.</p>
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="rules">
+      <h2 id="rules">All recorded rules</h2>
+      <RuleCatalogue />
+    </section>
+    <section class="dc-section" aria-labelledby="rc-not-here">
+      <h2 id="rc-not-here">Controls that are not pfSense rules</h2>
+      <p>Some decisions happen on the destination, not on the firewall. These are kept on their machine pages:</p>
+      <ul class="dc-records">
+        <li><a href={base + "systems/nova-prox01/#management"}>Proxmox host firewall</a>: scoped rules for SSH and the web UI on the management address.</li>
+        <li><a href={base + "systems/nova-dc01/"}>Windows Remote Desktop rule</a> on DC01, DC02 and FILES01: TCP 3389 from the two administrator peer addresses only, with Network Level Authentication.</li>
+        <li><a href={base + "systems/nova-files01/"}>Share and folder permissions</a> on FILES01: who may open which folder once the firewall has let the connection through.</li>
+        <li>The home router's port forwarding: two UDP ports only. See <a href={base + "network/#nat"}>NAT and port forwarding</a>.</li>
+      </ul>
+    </section>
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "reference/explore/network/RULES/"}>Complete saved rule inventory</a></li>
+        <li><a href={base + "journals/change_request_cr002/"}>Network installation journal</a></li>
+        <li><a href={base + "journal-archive/cr-016/Journal-CR-016.html#chapter-7"}>Administrator VPN and management isolation journal</a></li>
+        <li><a href="https://github.com/EtiDavid/Nova-Corp/blob/main/docs/Documentation/Change-Requests/CR-A_Remote_Workstation_Onboarding.md">Remote laptop onboarding journal</a></li>
+        <li><a href={base + "changes/CR-016/#access"}>Later access change and tests</a></li>
+      </ul>
+      <p class="mx-links"><a href={base + "network/aliases/"}>Firewall aliases</a> · <a href={base + "network/"}>Network and VLANs</a> · <a href={base + "learn/wireguard/"}>WireGuard</a> · <a href={base + "glossary/#firewall-rules"}>Firewall rules in the glossary</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
 </BaseLayout>

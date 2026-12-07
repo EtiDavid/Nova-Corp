@@ -354,7 +354,7 @@
     },
     "dc1": {
       "id": "dc1",
-      "title": "Active Directory · primary DC",
+      "title": "Active Directory · first DC",
       "sub": "NOVA-DC01 · Windows Server 2025",
       "icon": "windows",
       "cap": "identity",
@@ -367,7 +367,7 @@
     },
     "dc2": {
       "id": "dc2",
-      "title": "Active Directory · secondary DC",
+      "title": "Active Directory · second DC",
       "sub": "NOVA-DC02 · Windows Server 2025",
       "icon": "windows",
       "cap": "identity",
@@ -822,7 +822,7 @@
       "id": "subnet",
       "title": "The same network failure returned — this time I found the cause",
       "category": "Networking",
-      "kind": "Unexpected incident",
+      "kind": "Unplanned",
       "cr": "CR-008",
       "icon": "network",
       "problem": "During the file-server build, I again saw working ping and failing application ports.",
@@ -846,7 +846,7 @@
       "id": "dc-outage",
       "title": "One controller failed. Employees could still sign in.",
       "category": "Identity",
-      "kind": "Controlled test",
+      "kind": "Planned test",
       "cr": "CR-013",
       "icon": "windows",
       "problem": "I deliberately stopped the primary domain controller to test identity continuity.",
@@ -868,7 +868,7 @@
       "id": "acl",
       "title": "A monitoring script exposed a privilege risk",
       "category": "Security",
-      "kind": "Unexpected finding",
+      "kind": "Unplanned",
       "cr": "CR-016",
       "icon": "shield",
       "problem": "While deploying monitoring, I discovered ordinary authenticated users could modify scripts intended to run as SYSTEM.",
@@ -892,7 +892,7 @@
       "id": "backup",
       "title": "The backup disk disappeared. I recovered the file.",
       "category": "Storage & recovery",
-      "kind": "Controlled test",
+      "kind": "Planned test",
       "cr": "CR-014",
       "icon": "backup",
       "problem": "I deliberately tested a missing backup destination; the backup operation failed.",
@@ -913,7 +913,7 @@
       "id": "automation",
       "title": "A failed onboarding left half-created accounts",
       "category": "Automation",
-      "kind": "Unexpected incident",
+      "kind": "Unplanned",
       "cr": "CR-011",
       "icon": "powershell",
       "problem": "I found a script could leave disabled partial AD accounts after a password error.",
@@ -934,7 +934,7 @@
       "id": "console",
       "title": "How the lab recovered when the firewall went offline",
       "category": "System administration",
-      "kind": "Controlled test",
+      "kind": "Planned test",
       "cr": "CR-016",
       "icon": "proxmox",
       "problem": "The lab stopped the firewall in a controlled exercise. Because the normal remote route to Proxmox went through that firewall, remote access stopped too.",
@@ -957,12 +957,12 @@
       "id": "dc02-tcp",
       "title": "Ping worked, but DC02 could not connect to DC01",
       "category": "Networking",
-      "kind": "Unexpected incident",
+      "kind": "Unplanned",
       "cr": "CR-004",
       "icon": "network",
       "problem": "I could ping both domain controllers, but TCP 445 and 135 failed from DC02 to DC01. The domain join and promotion could not continue.",
       "investigation": "I traced the SYN/SYN-ACK through Windows, Wireshark and the Proxmox bridge. I isolated multiple possibilities without proving the cause.",
-      "result": "I restored the known-good snapshots and verified the domain join, promotion and replication. CR-008 later revealed a similar subnet fault; the CR-004 cause remains unproven.",
+      "result": "I restored the known-good snapshots and verified the domain join, promotion and replication. A later file-server investigation found a similar subnet fault; the cause of this earlier failure remains unproven.",
       "tags": [
         "SMB 445",
         "RPC 135",
@@ -980,7 +980,7 @@
       "id": "two-faults",
       "title": "One failed file share hid two separate faults",
       "category": "Identity",
-      "kind": "Blind investigation",
+      "kind": "Blind fault injection",
       "cr": "CR-014",
       "icon": "windows",
       "problem": "I had to diagnose why the IT shared folder looked as if it did not exist, without knowing the injected faults.",
@@ -1429,35 +1429,16 @@
     },
     "monitor": {
       "ids": [
-        "localmon",
         "dc1",
         "dc2",
         "files",
         "prox"
       ],
-      "edges": [
-        [
-          "localmon",
-          "dc1"
-        ],
-        [
-          "localmon",
-          "dc2"
-        ],
-        [
-          "localmon",
-          "files"
-        ],
-        [
-          "localmon",
-          "prox"
-        ]
-      ],
-      "text": "The existing scheduled checks are distributed on four hosts, not a central server. The arrows identify monitored systems, not remote polling."
+      "edges": [],
+      "text": "Scheduled checks run locally on these four systems and record their results there. There is no central monitoring server yet."
     },
     "recovery": {
       "ids": [
-        "localbackup",
         "dc1",
         "files",
         "external",
@@ -1465,14 +1446,6 @@
         "prox"
       ],
       "edges": [
-        [
-          "localbackup",
-          "dc1"
-        ],
-        [
-          "localbackup",
-          "files"
-        ],
         [
           "external",
           "fw"

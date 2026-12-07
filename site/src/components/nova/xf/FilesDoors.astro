@@ -24,14 +24,14 @@ const scenarios: any[] = [
     { say: "Access denied. Finance documents stay protected.", do: [{t:"state",id:"fldr",value:"bad"},{t:"text",id:"chk",value:"Recorded result: IT access did not grant Finance access."}] },
   ]},
   { id: "deny", label: "Restricted subfolder", steps: [
-    { say: "Moyo opens a subfolder inside the IT share: CR014-IncidentLab.", why: "This is the real CR-014 investigation, not an invented example.", do: intro("IT subfolder", "Moyo  →  IT_Users  →  DL_FS_IT_Modify   +   a Deny entry for Moyo") },
+    { say: "Moyo opens a subfolder inside the IT share: CR014-IncidentLab.", why: "This is the real recorded investigation, not an invented example.", do: intro("IT subfolder", "Moyo  →  IT_Users  →  DL_FS_IT_Modify   +   a Deny entry for Moyo") },
     { say: "Door 1: the server is found.", do: door(1,"Found","good","DNS answers: NOVA-FILES01 is at 10.10.20.20.") },
     { say: "Door 2: she may use the IT share.", why: "Her group is on the share's list, so she can connect.", do: door(2,"Allowed","good","Her IT group is on the share's list.") },
     { say: "Door 3: an explicit Deny entry for Moyo blocks this folder.", term:["Explicit Deny","a rule that names one person and says no. In Windows a Deny beats any Allow."], why: "It overrides the Modify she inherits from her IT group.", do: door(3,"Denied","bad","Deny for NOVA\\moyo on this folder overrides her group's Modify.").concat([{t:"show",ids:["no3"]}]) },
-    { say: "She can use the IT share, but not this folder.", why: "Access to a share does not mean access to everything inside it.", do: [{t:"state",id:"fldr",value:"bad"},{t:"text",id:"chk",value:"Cause found in CR-014: one explicit Deny entry."}] },
+    { say: "She can use the IT share, but not this folder.", why: "Access to a share does not mean access to everything inside it.", do: [{t:"state",id:"fldr",value:"bad"},{t:"text",id:"chk",value:"Cause found: one explicit Deny entry."}] },
   ]},
   { id: "dns", label: "Server not found (DNS)", steps: [
-    { say: "The IT folder will not open by its name. Employees think the server is down.", why: "This is the recorded incident INC-CR014-02.", do: intro("IT folder", "Moyo's laptop  →  asks a DNS server for NOVA-FILES01") },
+    { say: "The IT folder will not open by its name. Employees think the server is down.", why: "This is a recorded planned test in the lab.", do: intro("IT folder", "Moyo's laptop  →  asks a DNS server for NOVA-FILES01") },
     { say: "Door 1 fails: nobody answers the name lookup.", term:["Resolver","the DNS server a laptop asks. This one had been set to 192.0.2.53, not to the lab's domain controllers."], why: "The other two doors are never reached.", do: [{t:"text",id:"chk",value:"Resolve-DnsName timed out. The folder path returned False."},{t:"glide",path:"p1",dot:"d1",ms:900,keep:true},{t:"state",id:"k1",value:"bad"},{t:"text",id:"r1",value:"No answer"},{t:"show",ids:["r1","chk","no1"]},{t:"state",id:"k2",value:"off"},{t:"state",id:"k3",value:"off"}] },
     { say: "The server itself was healthy all along.", why: "Connecting by its address (10.10.20.20, port 445) worked, so the fault was the lookup, not the server.", do: [{t:"state",id:"k2",value:"off"},{t:"state",id:"k3",value:"off"},{t:"state",id:"k1",value:"bad"},{t:"show",ids:["r1","no1"]},{t:"text",id:"r1",value:"No answer"},{t:"text",id:"chk",value:"Test-NetConnection 10.10.20.20 -Port 445: TcpTestSucceeded True."}] },
     { say: "Fix: point the laptop's DNS back at the two domain controllers.", why: "After that the name resolved again and the folder opened.", do: [{t:"hide",ids:["no1"]},{t:"state",id:"k1",value:"good"},{t:"text",id:"r1",value:"Found"},{t:"state",id:"k2",value:""},{t:"state",id:"k3",value:""},{t:"text",id:"chk",value:"DNS set to 10.10.20.10 and 10.10.20.11. NOVA-FILES01 resolves again."}] },
@@ -43,14 +43,14 @@ const checks = [
   { what: "Which groups is Moyo in?", cmd: "whoami /groups", where: "Moyo's session" },
   { what: "Door 2: who may use the share?", cmd: "Get-SmbShareAccess -Name IT", where: "NOVA-FILES01" },
   { what: "Door 3: who may use the folder?", cmd: "icacls D:\\NovaData\\IT", where: "NOVA-FILES01" },
-  { what: "The restricted subfolder (CR-014)", cmd: "icacls D:\\NovaData\\IT\\CR014-IncidentLab", where: "NOVA-FILES01" },
+  { what: "The restricted subfolder", cmd: "icacls D:\\NovaData\\IT\\CR014-IncidentLab", where: "NOVA-FILES01" },
 ];
 const doors = [{n:1,x:190,t:"Locate the server",s:"DNS",ic:"#ic-globe"},{n:2,x:360,t:"Share permissions",s:"SMB",ic:"#ic-lock"},{n:3,x:530,t:"Folder permissions",s:"NTFS",ic:"#ic-lock"}];
 ---
 <Explainer id="xf-files" start={start} title="Three doors between a person and a folder"
   intro="To open a folder on the file server, three checks must all say yes."
   scenarios={scenarios} alt="Animated diagram: Moyo passes three checks, finding the file server, share permissions and folder permissions, to reach a folder on NOVA-FILES01. Three stories: allowed, wrong department, restricted subfolder."
-  note="Based on the CR-014 permission tests and the directory snapshot. The recorded Finance test shows IT access did not grant Finance access; both permission lists must agree, so either can refuse."
+  note="Based on the recorded permission tests and the directory snapshot. The recorded Finance test shows IT access did not grant Finance access; both permission lists must agree, so either can refuse."
   evidence={[{label:"Change CR-014", href:"/changes/CR-014/"}]}
   checks={checks}>
   <Icons />

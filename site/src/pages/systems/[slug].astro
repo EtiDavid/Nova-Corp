@@ -1,53 +1,17 @@
 ---
-import InfrastructureProfile from "../../components/InfrastructureProfile.astro";
-import ClientProfile from "../../components/ClientProfile.astro";
-import DC01Profile from "../../components/DC01Profile.astro";
-import Files01Pilot from "../../components/Files01Pilot.astro";
+// All seven machine profiles use one template (v2 Step 3). Content lives in src/data/machines.ts.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SystemTop from "../../components/nova/SystemTop.astro";
-import EvidenceFigure from "../../components/nova/EvidenceFigure.astro";
-import { getArea } from "../../data/areas";
+import MachineProfile from "../../components/machine/MachineProfile.astro";
+import { machines } from "../../data/machines";
 import { systems, type Entity } from "../../data/model";
 export function getStaticPaths() {
   return systems.map(system => ({params:{slug:system.slug},props:{system}}));
 }
 interface Props { system: Entity }
 const { system } = Astro.props;
-const id = system.id;
-const base = import.meta.env.BASE_URL;
-const area = getArea(system.area);
+const machine = machines[system.id];
+if (!machine) throw new Error("No machine profile for " + system.id);
 ---
-<BaseLayout title={system.name} description={system.summary} breadcrumbs={[{label:"Map",href:"map/"},{label:area?.name||"Systems",href:"map/"},{label:system.name}]}>
-  {id === "nova-dc01" || id === "nova-dc02" ? <DC01Profile secondary={id === "nova-dc02"} />
-  : <div class="system-profile-stage">
-    {id === "nova-files01" ? <Files01Pilot><SystemTop {id} /></Files01Pilot>
-    : id === "nova-client" ? <ClientProfile><SystemTop {id} /></ClientProfile>
-    : id === "nova-fw01" || id === "nova-prox01" ? <InfrastructureProfile firewall={id === "nova-fw01"}><SystemTop {id} /></InfrastructureProfile>
-    : <section class="section compact"><div class="container grid-main deep-system-profile">
-      <article>
-        <SystemTop {id} />
-        {id === "nova-lap01" && <section class="content-section">
-          <h2>What worked on the phone hotspot</h2>
-          <p>During the onboarding test, the laptop used the staff WireGuard tunnel and found NOVA-DC01. A later missing-drive investigation followed a separate issue after sign-in.</p>
-          <EvidenceFigure id="hotspot-dc-locator" />
-          <p><a href={base+"changes/CR-A/"}>Read the external workstation onboarding record</a></p>
-        </section>}
-        <section class="content-section"><h2>Original engineering record</h2>
-          {system.limitations.length>0&&<ul>{system.limitations.map(item=><li>{item}</li>)}</ul>}
-          <p><a href={base+"reference/explore/systems/"+system.name.toUpperCase()+"/"}>Read the original system reference</a></p>
-        </section>
-      </article>
-      <aside><div class="sidebox"><h2>Technical Profile</h2><dl class="fact-list">
-        {system.details.map(({label,value})=><div><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl></div></aside>
-    </div></section>}
-  </div>}
+<BaseLayout title={machine.name} description={machine.lead} breadcrumbs={[{label:"Infrastructure",href:"infrastructure/"},{label:machine.name}]}>
+  <MachineProfile machine={machine} />
 </BaseLayout>
-<style>
-.system-profile-stage :global(.deep-system-profile) { max-width: 1200px; gap: 32px; }
-.system-profile-stage :global(.deep-system-profile > *) { min-width: 0; }
-.system-profile-stage :global(.deep-system-profile aside h2) { font-size: 1.15rem; }
-@media (min-width: 901px) {
-  .system-profile-stage :global(.deep-system-profile aside) { position: sticky; top: 88px; max-height: calc(100dvh - 112px); overflow: auto; }
-}
-</style>

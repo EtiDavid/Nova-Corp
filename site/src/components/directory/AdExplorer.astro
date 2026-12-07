@@ -1,0 +1,109 @@
+---
+/**
+ * ADUC / GPMC-style explorer. Renders one tree (the directory by default, or the Group Policy tree),
+ * expandable like the Windows consoles, with a search filter and deep links.
+ * A URL hash such as #it, #user-moyo or #gp-workstations opens that row and all its parents, then scrolls to it.
+ * Legacy /directory/ous/<slug>/ pages redirect here with that hash. Works without JavaScript (folders still open).
+ */
+import AdFolder from "./AdFolder.astro";
+import { directoryTree, folderAncestors, unlinkedPolicies, type TreeFolder } from "../../data/directory-tree";
+interface Props { tree?: TreeFolder; ancestors?: Record<string, string[]>; showUnlinked?: boolean; searchLabel?: string; placeholder?: string }
+const {
+  tree = directoryTree,
+  ancestors = folderAncestors,
+  showUnlinked = tree === directoryTree,
+  searchLabel = "Find an account, group, computer or OU",
+  placeholder = "Try Moyo, IT_Users, NOVA-CLIENT or Contractors",
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+const searchId = "ad-search-" + tree.id;
+---
+<div class="ad-explorer" data-ad-explorer data-ancestors={JSON.stringify(ancestors)}>
+  <div class="ad-toolbar" hidden data-ad-toolbar>
+    <label class="ad-search-label" for={searchId}>{searchLabel}</label>
+    <div class="ad-search-row">
+      <input id={searchId} type="search" autocomplete="off" placeholder={placeholder} data-ad-search />
+      <button type="button" data-ad-expand>Expand all</button>
+      <button type="button" data-ad-collapse>Collapse all</button>
+    </div>
+    <p class="ad-status" role="status" aria-live="polite" data-ad-status></p>
+  </div>
+  <AdFolder folder={tree} />
+  {showUnlinked && unlinkedPolicies.length > 0 && <p class="ad-unlinked">Not linked anywhere: {unlinkedPolicies.map((p, i) => <>{i > 0 && ", "}<a href={base + "policies/" + p.slug + "/"}>{p.name}</a></>)}. A Group Policy Object only takes effect once it is linked to the domain or an OU.</p>}
+</div>
+
+<script>
+  function openTarget(explorer: HTMLElement, scroll: boolean) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const ancestors: Record<string, string[]> = JSON.parse(explorer.dataset.ancestors || "{}");
+    if (!(id in ancestors)) return;
+    for (const a of [...ancestors[id], id]) {
+      const el = document.getElementById(a);
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    }
+    explorer.querySelectorAll(".is-target").forEach(el => el.classList.remove("is-target"));
+    const target = document.getElementById(id);
+    target?.classList.add("is-target");
+    if (scroll) target?.scrollIntoView({ block: "start" });
+  }
+  function filter(explorer: HTMLElement, query: string) {
+    const q = query.trim().toLowerCase();
+    const status = explorer.querySelector<HTMLElement>("[data-ad-status]");
+    const folders = [...explorer.querySelectorAll<HTMLDetailsElement>("details.ad-folder")];
+    const items = [...explorer.querySelectorAll<HTMLElement>("li[data-ad-text]")];
+    if (!q) {
+      items.forEach(li => (li.hidden = false));
+      folders.forEach(f => (f.hidden = false));
+      if (status) status.textContent = "";
+      return;
+    }
+    let hits = 0;
+    items.forEach(li => { const m = (li.dataset.adText || "").includes(q); li.hidden = !m; if (m) hits++; });
+    // Deepest folders first, so a parent knows whether any child stayed visible.
+    for (const f of folders.reverse()) {
+      const self = (f.dataset.adText || "").includes(q);
+      if (self) hits++;
+      const visibleChild = [...f.querySelectorAll<HTMLElement>(":scope > .ad-body > details.ad-folder, :scope > .ad-body li[data-ad-text]")].some(x => !x.hidden);
+      f.hidden = !(self || visibleChild);
+      if (!f.hidden) f.open = true;
+    }
+    if (status) status.textContent = hits === 0 ? "Nothing matches “" + query.trim() + "”." : hits + (hits === 1 ? " match" : " matches") + ". Clear the search to see the whole tree.";
+  }
+  for (const explorer of document.querySelectorAll<HTMLElement>("[data-ad-explorer]")) {
+    const toolbar = explorer.querySelector<HTMLElement>("[data-ad-toolbar]");
+    if (toolbar) toolbar.hidden = false;
+    const folders = () => explorer.querySelectorAll<HTMLDetailsElement>("details.ad-folder");
+    const search = explorer.querySelector<HTMLInputElement>("[data-ad-search]");
+    explorer.querySelector("[data-ad-expand]")?.addEventListener("click", () => folders().forEach(d => (d.open = true)));
+    explorer.querySelector("[data-ad-collapse]")?.addEventListener("click", () => {
+      if (search && search.value) { search.value = ""; filter(explorer, ""); }
+      folders().forEach((d, i) => (d.open = i === 0));
+    });
+    search?.addEventListener("input", () => filter(explorer, search.value));
+    openTarget(explorer, true);
+    window.addEventListener("hashchange", () => openTarget(explorer, true));
+  }
+</script>
+
+<style>
+.ad-explorer { margin-top: 12px; padding: 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+.ad-toolbar { margin: 0 0 8px; }
+.ad-toolbar[hidden] { display: none; }
+.ad-search-label { display: block; margin: 0 0 6px; font-size: .85rem; font-weight: 600; }
+.ad-search-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-search-row input {
+  flex: 1 1 16rem; min-width: 0; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--paper, transparent); color: inherit; font: inherit; font-size: .95rem;
+}
+.ad-search-row input:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.ad-toolbar button {
+  padding: 6px 12px; border: 1px solid var(--rule); border-radius: 4px; background: transparent;
+  color: inherit; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+}
+.ad-toolbar button:hover { border-color: var(--c-blue); }
+.ad-toolbar button:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.ad-status { margin: 6px 0 0; font-size: .85rem; min-height: 1.2em; }
+.ad-status:empty { display: none; }
+.ad-unlinked { margin: 12px 12px 4px; font-size: .9rem; }
+</style>

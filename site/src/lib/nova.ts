@@ -1,5 +1,6 @@
 // Loads the Nova content model and derives everything the site draws from it: the map, counts, cross-links.
 // Nothing here is hand-edited per page. Every count is computed. Planned work never appears as built.
+import { glossary as glossaryEntries, termHref } from "../data/glossary.mjs";
 import { getCollection } from "astro:content";
 import facts from "../content/nova/facts.json";
 import { factsSchema } from "./novaSchemas.mjs";
@@ -11,7 +12,7 @@ const strip = (id: string) => id.replace(/^nova-/, "");
 export const segmentId = (line: string, from: string, to: string) => `${line}:${strip(from)}-${strip(to)}`;
 const px = (n: number) => Math.round(n * GRID * 100) / 100;
 
-export const typeLabel: Record<string, string> = { real: "Unexpected", controlled: "Controlled test", blind: "Blind test", tabletop: "Tabletop" };
+export const typeLabel: Record<string, string> = { real: "Unplanned", controlled: "Planned test", blind: "Blind fault injection", tabletop: "Tabletop (not performed)" };
 
 // The four short fields of an incident are read differently by type. Unexpected and blind: what users saw, what was wrong, what fixed it, how I proved it.
 // Controlled tests are not repairs. Tabletop exercises were never executed. Defined once here and used on the home cards and the incident pages.
@@ -41,7 +42,8 @@ export async function loadNova() {
   const systems = (await getCollection("novaSystems")).map((e: any) => e.data).filter((s: any) => s.status === "live");
   const services = (await getCollection("novaServices")).map((e: any) => e.data);
   const changes = (await getCollection("novaChanges")).map((e: any) => e.data).sort((a: any, b: any) => a.id.localeCompare(b.id));
-  const glossary = (await getCollection("novaGlossary")).map((e: any) => e.data);
+  // Derived from the one authoritative glossary (src/data/glossary.mjs).
+  const glossary = glossaryEntries.map((g) => ({ id: g.id, term: g.term, aliases: g.aliases, short: g.meaning, inNova: g.example, category: g.category, href: termHref(g), seeAlso: [] as string[] }));
   const journeys = (await getCollection("novaJourneys")).map((e: any) => e.data);
   const incidentEntries = await getCollection("incidents");
 

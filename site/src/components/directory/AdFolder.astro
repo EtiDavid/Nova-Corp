@@ -1,0 +1,83 @@
+---
+/**
+ * One folder (OU or container) in the Active Directory explorer, rendered like ADUC.
+ * The summary only expands or collapses; objects inside are separate links, so a click
+ * on an account never toggles a folder by accident. Works without JavaScript.
+ */
+import type { TreeFolder } from "../../data/directory-tree";
+import AdIcon from "./AdIcon.astro";
+interface Props { folder: TreeFolder; depth?: number }
+const { folder, depth = 0 } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const count = folder.objects.length + folder.children.length;
+const countLabel = count === 0 ? (folder.id.startsWith("gp-") ? "No policies linked" : "No objects listed") : count === 1 ? "1 item" : count + " items";
+---
+<details class="ad-folder" id={folder.id} open={depth === 0} data-depth={depth} data-ad-text={(folder.name + " " + folder.kind).toLowerCase()}>
+  <summary>
+    <AdIcon type={folder.kind === "OU" || folder.kind === "Built-in OU" ? "ou" : "container"} />
+    <span class="ad-head">
+      <span class="ad-name">{folder.name}</span>
+      <span class="ad-meta">{folder.kind} · {countLabel}</span>
+      <span class="ad-purpose">{folder.purpose}</span>
+    </span>
+  </summary>
+  <div class="ad-body">
+    {folder.policies.length > 0 && <p class="ad-gpo"><AdIcon type="gpo" /><span>Group Policy linked here: {folder.policies.map((p, i) => <>{i > 0 && ", "}<a href={base + "policies/" + p.slug + "/"}>{p.name}</a></>)}</span></p>}
+    {folder.note && <p class="ad-note">{folder.note}</p>}
+    {folder.children.map(child => <Astro.self folder={child} depth={depth + 1} />)}
+    {folder.objects.length > 0 && <ul class="ad-objects">
+      {folder.objects.map(o => <li id={o.id} data-ad-text={(o.name + " " + o.detail).toLowerCase()}>
+        <a class="ad-object" href={base + o.href}>
+          <AdIcon type={o.type} />
+          <span class="ad-head">
+            <span class="ad-name">{o.name}{o.disabled && <span class="ad-disabled">Disabled</span>}</span>
+            <span class="ad-purpose">{o.detail}</span>
+          </span>
+        </a>
+      </li>)}
+    </ul>}
+    {folder.empty && <p class="ad-empty">{folder.empty}</p>}
+  </div>
+</details>
+
+<style>
+.ad-folder { margin: 0; }
+.ad-folder[hidden], li[hidden] { display: none; }
+/* The profile shell boxes every <details>; tree folders must stay flat, like ADUC, not nested boxes. */
+:global(.nv .project-first.dc-profile .dc-section) details.ad-folder { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+:global(.nv .project-first.dc-profile .dc-section) .ad-folder > summary { font-weight: 400; }
+.ad-folder > summary {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  list-style: none; cursor: pointer; border-radius: 4px;
+}
+.ad-folder > summary::-webkit-details-marker { display: none; }
+.ad-folder > summary::before {
+  content: ""; flex: none; width: 8px; height: 8px; margin: 9px 2px 0 0;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+.ad-folder[open] > summary::before { transform: rotate(45deg); }
+.ad-folder > summary:hover { background: color-mix(in srgb, var(--c-blue) 8%, transparent); }
+.ad-folder > summary:focus-visible, .ad-object:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.ad-folder:target > summary, .ad-folder.is-target > summary, li.is-target > .ad-object, li:target > .ad-object { background: color-mix(in srgb, var(--c-blue) 14%, transparent); }
+.ad-head { display: grid; gap: 2px; min-width: 0; }
+.ad-name { font-weight: 600; overflow-wrap: anywhere; }
+.ad-meta { font-size: .78rem; color: var(--c-blue); font-weight: 600; }
+.ad-purpose { font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ad-body { margin-left: 21px; padding-left: 14px; border-left: 1px solid var(--rule); }
+.ad-objects { list-style: none; margin: 2px 0 6px; padding: 0; }
+.ad-object {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 4px;
+  color: inherit; text-decoration: none !important;
+}
+.ad-object .ad-name { text-decoration: underline; text-underline-offset: .18em; }
+.ad-object:hover { background: color-mix(in srgb, var(--c-blue) 8%, transparent); }
+.ad-disabled {
+  margin-left: 8px; padding: 1px 6px; border: 1px solid var(--rule); border-radius: 3px;
+  font-size: .72rem; font-weight: 600; text-decoration: none; display: inline-block;
+}
+.ad-gpo { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 6px; padding: 8px 12px; font-size: .9rem; }
+.ad-note, .ad-empty { margin: 4px 12px 8px; font-size: .9rem; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .ad-folder > summary::before { transition: none; } }
+@media (max-width: 460px) { .ad-body { margin-left: 8px; padding-left: 8px; } }
+</style>

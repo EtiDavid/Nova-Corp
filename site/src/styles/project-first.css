@@ -518,3 +518,46 @@
 .nv .incident-command summary, .nv .incident-context summary {cursor:pointer;font-weight:600}
 .nv .project-first :is(#validation,#change-details,#journal,#page-transcription,#illustrated-journal,.native-pdf-page){scroll-margin-top:100px}
 .project-first .record-head{min-height:0;padding-bottom:14px}
+
+/* Homepage four-section structure (v2 Step 2). Theme tokens only. */
+.nv .project-first .about-me .kicker{margin:0;font-size:11px;line-height:1.3}
+.nv .project-first .about-me p{font-size:14px;line-height:1.55;color:var(--muted);margin:8px 0 10px;max-width:46ch}
+.nv .project-first .about-me .more-link{font-size:13px;font-weight:600}
+.nv .project-first .case-list{display:grid;gap:8px;max-width:980px}
+.nv .project-first .case-row{border:1px solid var(--rule);border-radius:4px;background:var(--paper)}
+.nv .project-first .case-row>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;font-weight:600;color:var(--ink)}
+.nv .project-first .case-row>summary::-webkit-details-marker{display:none}
+.nv .project-first .case-row>summary::before{content:"";flex:none;width:8px;height:8px;margin-right:2px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
+.nv .project-first .case-row[open]>summary::before{transform:rotate(45deg)}
+.nv .project-first .case-row .case-title{flex:1;min-width:0;font-size:16px;line-height:1.35}
+.nv .project-first .case-row .case-type{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border:1px solid var(--rule);border-radius:3px}
+.nv .project-first .case-body{padding:0 16px 14px 36px;display:grid;gap:6px}
+.nv .project-first .case-body p{font-size:14px;line-height:1.55;max-width:80ch}
+.nv .project-first .case-body b{color:var(--ink)}
+.nv .project-first .case-link{justify-self:start;margin-top:4px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+.nv .project-first .case-all{margin-top:16px}
+@media(max-width:540px){.nv .project-first .case-row>summary{flex-wrap:wrap;padding:12px}.nv .project-first .case-row .case-type{order:3;margin-left:20px}.nv .project-first .case-body{padding:0 12px 12px 12px}}
+
+/* Planned, not built: a non-link with an explanatory note on hover, keyboard focus or tap. */
+.project-first button.node{font:inherit;cursor:default;-webkit-appearance:none;appearance:none}
+.project-first .node .planned-note{display:none;position:absolute;left:6px;right:6px;top:calc(100% + 4px);z-index:20;padding:6px 8px;border-radius:4px;background:#161616;color:#f4f4f4;border:1px solid #8d8d8d;font-size:11px;font-weight:600;line-height:1.35;text-align:left;box-shadow:0 6px 18px #0006}
+.project-first .node.unbuilt:hover .planned-note,.project-first .node.unbuilt:focus-visible .planned-note,.project-first .node.unbuilt[aria-expanded=true] .planned-note{display:block}
+.project-first .node.unbuilt:hover,.project-first .node.unbuilt:focus-visible{z-index:21}
+
+/* Shared map viewer: the same map on every screen, with pan, pinch/zoom, fit and fullscreen. */
+.project-first .map-scroll{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.project-first .map-scroll.grabbing{cursor:grabbing;user-select:none}
+.project-first .map-scroll:not(.grabbing) .diagram{cursor:grab}
+.project-first .map-scroll .node{cursor:pointer}
+.project-first .map-scroll button.node{cursor:default}
+.project-first .map-controls .zoom-level{min-width:44px;text-align:center;font-size:12px;font-weight:600;color:#ecf5f8}
+.project-first .map-panel.is-fullscreen{position:fixed;inset:0;z-index:60;border-radius:0;overflow:auto;display:flex;flex-direction:column}
+.project-first .map-panel.is-fullscreen .map-scroll{flex:1}
+.project-first .outside-row{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}
+.nv .project-first .outside-row #recovery-group{grid-column:1;grid-row:1}
+.nv .project-first .outside-row .outside-note{grid-column:2;grid-row:1;align-self:center}
+@media(max-width:540px){
+ .nv .project-first .map-controls .zoom{display:inline-flex;min-width:40px;min-height:40px;align-items:center;justify-content:center}
+ .nv .project-first .map-controls{flex-wrap:wrap}
+ .nv .project-first .map-toolbar{align-items:flex-start}
+}

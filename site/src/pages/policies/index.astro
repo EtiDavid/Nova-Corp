@@ -1,52 +1,143 @@
 ---
-import DetailGuide from "../../components/project/DetailGuide.astro";
+/**
+ * Canonical Group Policy page (v2 §4.6). Merges the former Group Policy learning page and service explainer.
+ * Order: Group Policy → Where it fits → How it works → Inside Group Policy (GPMC-style tree) →
+ * Technical checks, related tests and journals. Every link in the tree opens the one canonical GPO page.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProfileShell from "../../components/profile/ProfileShell.astro";
+import AdExplorer from "../../components/directory/AdExplorer.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import Evidence from "../../components/machine/Evidence.astro";
+import CheckTable from "../../components/machine/CheckTable.astro";
+import OpenHashTarget from "../../components/machine/OpenHashTarget.astro";
+import { adIconSvg } from "../../components/directory/ad-icon-svg";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
 import { companyPolicies, policySourceIndex } from "../../data/policies";
-const base=import.meta.env.BASE_URL;
-const linked=companyPolicies.filter(p=>p.link);
-const empty=companyPolicies.find(p=>!p.link);
+import { policyTree, policyAncestors } from "../../data/policy-tree";
+import type { Check, MachineMap as Map } from "../../components/machine/types";
+const base = import.meta.env.BASE_URL;
+const linked = companyPolicies.filter(p => p.link);
+const facts = [
+  { label: "Policy objects", value: `${companyPolicies.length} · ${linked.length} linked, 1 empty and unlinked`, href: "policies/#gp-objects" },
+  { label: "Linked at the domain", value: "Default Domain Policy", href: "policies/domain-password/" },
+  { label: "Linked to OUs", value: "Domain Controllers, Nova Users, Contractors, Workstations", href: "policies/#inside-group-policy" },
+  { label: "Links", value: "All enabled, none enforced" },
+  { label: "Security filtering", value: "Authenticated Users on every policy" },
+  { label: "Stored on", value: "NOVA-DC01 and NOVA-DC02 (SYSVOL)", href: "systems/nova-dc01/" },
+];
+const fullFacts = [
+  { label: "WMI filters", value: "None reported" },
+  { label: "Recorded results", value: "gpresult for two accounts; one disabled-link test; one USB test" },
+  { label: "Source", value: "Seven saved GPO reports", href: policySourceIndex },
+];
+const toc: [string, string][] = [["Where it fits", "where-it-fits"], ["How it works", "how-it-works"], ["Inside Group Policy", "inside-group-policy"], ["Technical checks", "checks"], ["Related tests and incidents", "related"], ["Engineering journals", "journals"]];
+const map: Map = {
+  title: "How a policy reaches a workstation",
+  host: {
+    label: 'Single physical Windows host · <a href="' + base + 'systems/nova-prox01/">NOVA-PROX01</a>',
+    rows: [
+      { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["dc1", "dc2"], note: "Each controller stores the policies: settings in the directory, files in SYSVOL." },
+      { link: "Policy settings and SYSVOL files", kind: "network" },
+      { node: "fw" },
+      { link: "Over the directory and SMB ports the firewall allows", kind: "network" },
+      { zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"], note: "Computer settings apply at start-up; user settings at sign-in, then refresh in the background." },
+    ],
+  },
+  caption: "IT writes a policy once on a controller. Each computer and user in scope fetches it.",
+};
+const stories = [
+  {
+    id: "user-vs-computer", title: "User settings and computer settings",
+    steps: [["Computer configuration", "Applies to computers in the linked OU when they start, whoever signs in. The workstation baseline is one."], ["User configuration", "Applies to users in the linked OU when they sign in, on whichever computer they use. The wallpaper is one."], ["Where they are linked", "So computer policies are linked where computers live (Workstations) and user policies where users live (Nova Users)."]] as [string, string][],
+    takeaway: "A user policy linked to a computer OU would do nothing for staff, and the reverse. Nova Corp links each side where its objects are.",
+    links: [["Workstation baseline", "policies/workstation-baseline/"], ["Company wallpaper", "policies/corporate-wallpaper/"]] as [string, string][],
+  },
+  {
+    id: "links-and-inheritance", title: "Links and inheritance",
+    steps: [["Link", "A policy does nothing until it is linked to the domain or an OU."], ["Inheritance", "A link on Nova Users reaches IT, Finance, HR, Management, Sales and Contractors below it."], ["Order", "Domain policy applies first, then each OU on the way down; a lower link wins on a conflict."], ["Extra for one OU", "Contractors get one more policy than everyone else: no removable storage."]] as [string, string][],
+    takeaway: "Moyo, in IT, receives the wallpaper and drive mapping from Nova Users and the account rules from the domain. John, in Contractors, also receives the USB restriction.",
+    links: [["Moyo", "people/moyo/#group-policy"], ["John Shaw", "people/john-shaw/#usb-restriction"]] as [string, string][],
+  },
+  {
+    id: "processing", title: "Configured is not the same as applied",
+    steps: [["Configured", "The setting is saved in the policy."], ["Linked", "The policy is linked where the account or computer lives."], ["Processed", "gpresult on the computer lists it under Applied Group Policy Objects."], ["Working", "A behaviour test shows the setting doing its job, such as a refused USB drive."]] as [string, string][],
+    takeaway: "Each step needs its own proof. When the wallpaper link was disabled on purpose, the policy and SYSVOL were fine but the wallpaper stopped; re-enabling the link fixed it.",
+    evidence: ["gpo-disabled-link"], links: [["The disabled-link investigation", "incidents/gpo-link-disabled/"], ["Contractor USB: all four proofs", "policies/contractor-usb/#usb-test"]] as [string, string][],
+  },
+];
+const checks: Check[] = [
+  { name: "Applied user policies", why: "Shows which user policies a real session processed.", where: "A domain computer, signed in as the user", method: "gpresult /scope user /r", expected: "The user policies linked to the user’s OU and above.", observed: "Recorded for John Shaw (contractor restriction and wallpaper) and for Moyo (wallpaper and drive mapping).", interpretation: "Processing for those accounts, not a behaviour test.", state: "Recorded test" },
+  { name: "Applied computer policies", why: "Shows which computer policies the machine processed.", where: "A domain computer, elevated", method: "gpresult /scope computer /r", expected: "The computer policies linked to the computer’s OU and above.", observed: "Recorded on the remote laptop: the Default Domain Policy was listed; the workstation baseline was not.", interpretation: "That gap is recorded, not explained; see the workstation baseline.", state: "Recorded test" },
+  { name: "Links and inheritance on an OU", why: "Shows what reaches a location before testing a computer.", where: "Domain controller or management PC with the GroupPolicy module", method: 'Get-GPInheritance -Target "OU=Contractors,OU=Nova Users,DC=nova,DC=corp"', expected: "The contractor policy linked here, plus wallpaper and drive mapping inherited from Nova Users and the Default Domain Policy.", observed: "Links recorded in the saved reports; the inheritance output itself is not recorded.", interpretation: "Configuration only.", state: "Suggested check" },
+  { name: "Full report for one policy", why: "Every setting, link and filter in one file.", where: "Domain controller or management PC with the GroupPolicy module", method: 'Get-GPOReport -Name "NOVA-SEC-Workstation-Baseline" -ReportType Html -Path .\\baseline.html', expected: "The settings shown on the policy’s page.", observed: "Recorded: the saved reports are the source of every policy page.", interpretation: "Configuration, not a result on any computer.", state: "Recorded configuration" },
+  { name: "Policy refresh is a change, not a check", why: "gpupdate /force re-applies policy and can change settings.", where: "Only in an approved test on a lab computer", method: "gpupdate /force", expected: "Policy processing completes.", observed: "Used in recorded tests; not run against the lab for this site.", interpretation: "Inspect with gpresult; refresh only as part of an approved change.", state: "Suggested check" },
+];
+const related = [
+  { title: "The company wallpaper vanished because its GPO link was disabled.", href: "incidents/gpo-link-disabled/", kind: "Blind fault injection", outcome: "Policy link re-enabled; processing verified." },
+  { title: "An IT admin blocked from PowerShell by a lockdown policy meant for other departments.", href: "incidents/gpo-parent-lockdown/", kind: "Tabletop (not performed)", outcome: "Reasoned through on paper; never executed." },
+  { title: "The employee could sign in, but her departmental drive was missing.", href: "incidents/missing-departmental-drive/", kind: "Unplanned", outcome: "Drive mapped after a restart; no policy root cause claimed." },
+];
+const journals: [string, string][] = [
+  ["Group Policy management (CR-006)", "journals/CR-006_Group_Policy_Management_Beautified/"],
+  ["Departmental shares and drive mapping (CR-009)", "journals/NovaCorp_CR-009_Departmental_Shares_and_Drive_Mapping/"],
+  ["Controlled incidents (CR-014)", "journals/Nova_Corp_CR-014_Engineering_Journal_and_Evidence/"],
+  ["Remote laptop onboarding: USB test (CR-A)", "changes/CR-A/"],
+  ["All saved GPO reports", "reference/explore/POLICIES/"],
+];
 ---
-<BaseLayout title="Company policies & Group Policy" description="Seven Group Policy objects in Nova Corp: what each one sets, where it is linked, and what I tested." breadcrumbs={[{label:"Map",href:"map/"},{label:"Workstation rules"}]}>
-<section class="page-head"><div class="container">
-<div class="eyebrow">Identity / Group Policy</div>
-<h1>Company policies and Group Policy</h1>
-<p class="lead" style="margin-top:18px">Nova Corp sets passwords, workstation security, wallpaper and mapped drives with Group Policy. Each policy is linked to a part of the directory. Open one to see what it sets and what I tested.</p>
-<div class="button-row" style="margin-top:24px">
-<a class="btn" href={base+"policies/contractor-usb/"}>Follow the contractor restriction →</a>
-<a class="btn ghost" href={base+"directory/"}>Open the directory</a>
-</div>
-</div></section>
-<DetailGuide />
-<section class="section compact"><div class="container">
-<div class="stats-strip" style="margin-bottom:32px">
-<div class="stat"><b>{companyPolicies.length}</b><span>Policies in the lab</span></div>
-<div class="stat"><b>{linked.length}</b><span>Linked, not enforced</span></div>
-<div class="stat"><b>1</b><span>Empty and unlinked</span></div>
-</div>
-<div class="paper panel" style="margin-bottom:30px">
- <p class="kicker">Three questions, three kinds of proof</p>
- <div class="proof-grid">
-  <div><strong>1. Configured</strong><p>What is saved in the policy?</p></div>
-  <div><strong>2. Linked</strong><p>Which domain or OU gets it?</p></div>
-  <div><strong>3. Tested</strong><p>Did a real account or workstation process it, and did the rule work?</p></div>
- </div>
- <p class="muted" style="margin-top:18px">A link does not prove the policy was applied. A <code>gpresult</code> entry does not prove a USB drive was refused.</p>
-</div>
-<div class="section-heading"><div><div class="eyebrow">The seven policies</div><h2>Policies linked to the company</h2></div><a class="text-link" href={policySourceIndex}>Source records ↗</a></div>
-<div class="card-list">
- {linked.map(p=><a class="system-card" href={base+"policies/"+p.slug+"/"}>
-  <small>{p.side} settings · Link enabled, not enforced</small>
-  <h3>{p.name}</h3><p>{p.summary}</p>
-  <p class="tag-line"><span class="mini-badge">Linked to {p.link?.label}</span></p>
-  <span class="readmore">See the settings and what I tested →</span>
- </a>)}
-</div>
-{empty&&<div class="paper panel" style="margin-top:28px">
- <p class="kicker">Recorded but not deployed</p>
- <h3 style="margin:11px 0">{empty.name}</h3>
- <p class="muted">The keyboard policy exists but has no settings and no link. I found keyboard preferences in the Domain Controllers policy instead.</p>
- <a class="evidence-link" href={base+"policies/"+empty.slug+"/"}>See why it does nothing →</a>
-</div>}
-<div class="note" style="margin-top:26px">I exported all seven policies. Each one lets Authenticated Users apply it. Who actually gets it still depends on the link, inheritance and filtering.</div>
-</div></section>
+<BaseLayout title="Group Policy" description="How Nova Corp configures users and computers centrally: user and computer settings, links, inheritance and processing, and every policy in a Group Policy Management view." breadcrumbs={[{label:"Map",href:"map/"},{label:"Group Policy"}]}>
+<ProfileShell title="Group Policy" role="Central configuration · nova.corp" logo={adIconSvg("gpo", 48)} lead="Group Policy lets Nova Corp set security rules, the wallpaper and mapped drives once, on the domain controllers, instead of on every computer." facts={facts} fullFacts={fullFacts} toc={toc} profileTitle="Group Policy profile" pageClass="ad-page machine-profile object-profile">
+  <section class="dc-section" aria-labelledby="group-policy">
+    <h2 id="group-policy">Group Policy</h2>
+    <p>If IT configured every workstation by hand, security settings and desktops would drift apart. Instead, IT creates a Group Policy Object (GPO), puts settings in it and links it to the domain or an OU. Windows then applies the settings to every eligible user or computer there.</p>
+    <p>Nova Corp has seven GPOs. Six are linked: passwords and lockout for the whole domain, protections for the domain controllers, the company wallpaper and department drive mapping for staff, a USB restriction for contractors and a security baseline for workstations. One keyboard policy exists but is empty and unlinked.</p>
+  </section>
+
+  <section class="dc-section" aria-labelledby="where-it-fits">
+    <h2 id="where-it-fits">Where it fits</h2>
+    <MachineMap map={map} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How it works</h2>
+    {stories.map((s, i) => <div class="mx-scenario" id={s.id}>
+      <figure class="cap-focus-map cap-example" data-capability-example>
+        <figcaption><h3>{i + 1}. {s.title}</h3></figcaption>
+        <ol class="cap-example-steps" style={`--steps: ${s.steps.length}`}>{s.steps.map(([l, t]) => <li><h4>{l}</h4><p>{t}</p></li>)}</ol>
+        <p>{s.takeaway}</p>
+      </figure>
+      {s.evidence?.length ? <details class="mx-proof"><summary>See the recorded evidence</summary><Evidence ids={[...s.evidence, "gpo:05-firewall-gpo-configuration.png"]} /></details> : null}
+      <p class="mx-links">{s.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={base + h}>{l}</a></Fragment>)}</p>
+    </div>)}
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="inside-group-policy">
+      <h2 id="inside-group-policy">Inside Group Policy</h2>
+      <p>The domain as Group Policy Management shows it: each OU with the policies linked to it, and every policy object at the bottom, linked or not. Select a policy to open its settings.</p>
+      <AdExplorer tree={policyTree} ancestors={policyAncestors} showUnlinked={false} searchLabel="Find a policy or OU" placeholder="Try wallpaper, Contractors or Workstations" />
+    </section>
+
+    <section class="dc-section" aria-labelledby="checks">
+      <h2 id="checks">Technical checks</h2>
+      <p>Read-only checks first. gpupdate /force changes the computer, so it is listed separately and is not run against the lab for this site.</p>
+      <CheckTable checks={checks} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="related">
+      <h2 id="related">Related tests and incidents</h2>
+      <ul class="mx-records">{related.map((r) => <li><a href={base + r.href}>{r.title}</a> <span class="mx-kind">{r.kind}</span><span class="mx-outcome">{r.outcome}</span></li>)}</ul>
+    </section>
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">{journals.map(([l, h]) => <li><a href={base + h}>{l}</a></li>)}</ul>
+      <p class="mx-links">Related technologies: <a href={base + "glossary/#sysvol"}>SYSVOL</a> · <a href={base + "glossary/#netlogon"}>NETLOGON</a> · <a href={base + "directory/"}>Active Directory</a></p>
+      <p class="mx-links">Original PDF: <a href={base + "pdf-journals/CR-006_Group_Policy_Management_Beautified.pdf"}>Group Policy management</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
 </BaseLayout>

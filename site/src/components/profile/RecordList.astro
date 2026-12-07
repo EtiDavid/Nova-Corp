@@ -1,0 +1,14 @@
+---
+/** The approved DC01/DC02 list of journals and investigations: descriptive titles, direct links. */
+export type Record = { label: string; href: string };
+interface Props { title?: string; intro?: string; records: Record[]; id?: string }
+const { title = "Engineering journals and investigations", intro, records, id } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<section class="dc-section" aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  {intro && <p>{intro}</p>}
+  <ul class="dc-records">
+    {records.map(({ label, href }) => <li><a href={href.startsWith("http") ? href : base + href}>{label}</a></li>)}
+  </ul>
+</section>

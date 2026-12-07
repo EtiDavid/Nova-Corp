@@ -112,7 +112,7 @@
           "state": "ok"
         }
       ],
-      "link": "services/group-policy/",
+      "link": "policies/",
       "scope": "Group Policy applies company settings to many computers from one place."
     },
     {
@@ -282,7 +282,7 @@
           "state": "ok"
         }
       ],
-      "link": "services/vlan-segmentation/",
+      "link": "network/#vlans",
       "scope": "Illustrates intended design; CR-008 demonstrated why inconsistent prefix lengths can defeat direct same-subnet behavior."
     }
   ],

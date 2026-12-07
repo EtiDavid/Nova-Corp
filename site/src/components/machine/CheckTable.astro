@@ -1,0 +1,28 @@
+---
+/**
+ * Expandable technical-checks table shared by machine, account, group and policy profiles.
+ * Each row: Check · Method · State, expanding into What/why, Run where, Command, Expected, Observed, Interpretation, Evidence.
+ */
+import type { Check } from "./types";
+interface Props { checks: Check[] }
+const { checks } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+---
+<div class="mx-table mx-checks">
+  <div class="mx-head" aria-hidden="true"><span>Check</span><span>Method</span><span>State</span></div>
+  {checks.map((c) => <details class="mx-row" id={c.id}>
+    <summary><span class="mx-name">{c.name}</span><code class="mx-method">{c.method.split("\n")[0]}</code><span class={"mx-state " + c.state.toLowerCase().replace(/\s+/g, "-")}>{c.state}</span></summary>
+    <div class="mx-body">
+      <dl class="mx-kv">
+        <div><dt>What / why</dt><dd>{c.why}</dd></div>
+        <div><dt>Run where</dt><dd>{c.where}</dd></div>
+        <div><dt>Command or method</dt><dd><pre><code>{c.method}</code></pre></dd></div>
+        <div><dt>Expected</dt><dd>{c.expected}</dd></div>
+        <div><dt>Observed</dt><dd>{c.observed}</dd></div>
+        <div><dt>Interpretation</dt><dd>{c.interpretation}</dd></div>
+        {c.evidence?.length ? <div><dt>Evidence</dt><dd>{c.evidence.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div> : null}
+      </dl>
+    </div>
+  </details>)}
+</div>
