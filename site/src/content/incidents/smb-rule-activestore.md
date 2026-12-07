@@ -32,6 +32,8 @@ Get-NetTCPConnection -LocalPort 445 -State Listen | Format-Table LocalAddress,Lo
 Get-Process -Id 4
 ```
 
+**Expected:** a listening socket on TCP 445 owned by the System process.
+
 **Actual:** the listener existed on TCP 445, owned by process 4 (System). That separates "the network can reach the host" from "the SMB server has a listening socket".
 
 ### 2. Which rule allows it?

@@ -233,6 +233,43 @@ await step("No built page links through a redirected file page", async () => {
   assert.deepEqual(bad, []);
 });
 
+await step("Final correction FILE-01 and REC-01/02: scoped group wording, two separate stale-backup events, unique evidence ids", async () => {
+  const raw = (r) => readFileSync(join(dist, r, "index.html"), "utf8");
+  const text = (r) => raw(r).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  for (const r of ["files", "files/permissions"]) { const t = text(r); assert(t.includes("rather than to each person"), r); assert(!/never to (individual people|one person)/.test(t), r + " absolute wording"); }
+  // The earlier 48.82-hour alert and the later 56.94-hour gap are told as two events, earlier first.
+  for (const r of ["systems/nova-dc01", "files/backup", "capabilities/monitoring", "recovery"]) {
+    const t = text(r), a = t.indexOf("48.82"), b = t.indexOf("56.94");
+    assert(a >= 0 && b > a, r + ": both events, earlier first");
+    assert(/three (recovery |catalogue )?versions/.test(t) && /seven|7/.test(t), r + ": three versions against seven");
+    assert(!/(most recent|latest|last recorded) check[^.:]{0,40}48\.82/.test(t), r + ": 48.82 not called the latest check");
+  }
+  assert(text("files/backup").includes("does not attribute it to the same cause"), "second cause not asserted");
+  // The original incident keeps its 48.82-hour title and source.
+  assert(text("incidents/dc-backup-stale").includes("48.82 hours old"));
+  // Both original records are linked from DC01.
+  const dc = raw("systems/nova-dc01");
+  assert(dc.includes("journals/CR-012_Windows_Server_Backup_and_Recovery_Journal/#page-31") && dc.includes("journals/Journal-CR-016/#page-42"));
+  // Every id on the recovery and file pages is unique; the first copy keeps the plain evidence anchor.
+  for (const r of ["recovery", "systems/nova-dc01", "files/backup", "files/permissions", "capabilities/recovery", "capabilities/monitoring"]) {
+    const ids = [...raw(r).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], r + " duplicate ids");
+  }
+  assert(raw("recovery").includes('id="ev-backup-sha256-match"') && raw("recovery").includes('id="ev-backup-sha256-match-2"'));
+  // Recovery limits are kept.
+  const rec = text("recovery");
+  for (const s of ["No RTO or RPO has been measured", "No System State or domain controller restore has been tested", "verified by hash only, not restored", "continuity, not a backup", "A dedicated backup server is only on the roadmap"]) assert(rec.includes(s), "recovery: " + s);
+  const p = await page();
+  await p.goto(host + "/systems/nova-dc01/#protect-directory", { waitUntil: "networkidle" });
+  for (const f of ["31-dc-backup-alert", "35-dc-backup-recovered"]) {
+    const img = p.locator(`#protect-directory img[src*="${f}"]`);
+    assert.equal(await img.count(), 1, f);
+    await p.locator("#protect-directory .mx-proof > summary").first().click().catch(() => {});
+    await img.scrollIntoViewIfNeeded(); assert(await img.evaluate((i) => i.complete && i.naturalWidth > 0), f + " loads");
+  }
+  await p.close();
+});
+
 await browser.close();
 if (errors.length) { console.error("FILES QA FAILED: " + errors.join(", ")); process.exit(1); }
 console.log(`All file service and recovery checks PASS (${passed} steps; 7 share rows, 100 permission entries, 5 technology pages, 11 recovery mechanisms, 5 stories). Automated; a person still needs to read each entry.`);

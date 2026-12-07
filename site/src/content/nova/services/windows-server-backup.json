@@ -8,7 +8,7 @@
   ],
   "dependsOn": [],
   "summary": "Scheduled backups of the file server and of DC01's System State.",
-  "inNova": "FILES01 backs up to a separate disk and a deleted file was restored with a matching SHA-256 hash. A DC01 backup was once 48.82 hours old because DC01 was off, which led to a monitor.",
+  "inNova": "FILES01 backs up to a separate disk and a deleted file was restored with a matching SHA-256 hash. The DC01 backup-age check caught a 48.82-hour gap after DC01 had been powered off and, later, a separate 56.94-hour gap; a subsequent backup restored freshness.",
   "builtBy": [
     "CR-012"
   ],

@@ -127,7 +127,7 @@ export const ntfs: TechnologyProfileData = {
   whatTitle: "What NTFS permissions do",
   what: [
     "Every folder carries an access control list (ACL): a list of entries (ACEs), each naming a user or group and what it may do, such as Read, Modify or FullControl. Child folders normally <em>inherit</em> their parent's entries. An explicit <strong>Deny</strong> overrides an inherited Allow.",
-    "A request over the network passes two checks: the <a href=\"/learn/smb/\">share's</a> permission and the folder's NTFS permission. The more restrictive one wins. Nova Corp gives rights to resource groups, never to individual people, so adding Moyo to IT_Users is enough.",
+    "A request over the network passes two checks: the <a href=\"/learn/smb/\">share's</a> permission and the folder's NTFS permission. The more restrictive one wins. For ordinary departmental access Nova Corp gives rights to the department’s resource group rather than to each person, alongside the administrative and SYSTEM entries, so adding Moyo to IT_Users is enough.",
   ],
   map: fileMap("Where the permission check happens", "Group membership is not network traffic: the file server reads Moyo's groups from her ticket and compares them with the folder's entries.", ["Moyo", "IT_Users (department group)", "DL_FS_IT_Modify (resource group)", "Share IT: Change", "Folder D:\\NovaData\\IT: Modify"]),
   howIntro: "Three recorded results from the same permission chain.",
@@ -167,7 +167,7 @@ export const ntfs: TechnologyProfileData = {
       links: [["Share catalogue", "files/#shares"], ["Groups", "groups/"]] },
     { id: "share-vs-ntfs", name: "Share and folder together", purpose: "Why there are two layers.", items: ["The share layer applies only to network access; the folder layer applies always", "Change on the share and Modify on the folder allow the same everyday work", "The more restrictive of the two wins"] },
     { id: "inheritance", name: "Inheritance", purpose: "How child folders get their entries.", items: ["Root entries are explicit, applied to this folder, subfolders and files", "Three recorded IT test folders inherit the same three entries", "A child can add explicit entries that change the outcome"], links: [["IT entries", "files/permissions/technical/#scope-novadata-it"]] },
-    { id: "explicit-deny", name: "Explicit Deny", purpose: "The strongest single entry.", items: ["Overrides an inherited Allow", "Used once in a controlled test and removed; none remains in the saved export"], links: [["Folder denial investigation", "incidents/file-permission-denial/"]] },
+    { id: "explicit-deny-entry", name: "Explicit Deny", purpose: "The strongest single entry.", items: ["Overrides an inherited Allow", "Used once in a controlled test and removed; none remains in the saved export"], links: [["Folder denial investigation", "incidents/file-permission-denial/"]] },
     { id: "finance-exception", name: "Finance exception", purpose: "A deliberate second path.", items: ["DL_FS_Finance_FullControl: Full on the share, FullControl on the folder", "Management_Users is its member, so authorized managers have broader Finance access"], links: [["Finance share", "files/#share-finance"], ["Maria Manager", "people/maria-manager/"]] },
     { id: "namespace-entries", name: "Namespace folders", purpose: "Entries that look broad but are referrals.", items: ["C:\\DFSRoots\\shares and its five referral folders each have 8 entries", "Numeric inherited masks and InheritOnly are recorded verbatim", "They do not grant access to department data on D:"], links: [["DFS", "files/dfs/"]] },
     { id: "limitations", name: "Verification and limits", purpose: "What the export does and does not show.", items: ["Not a recursive scan of every file", "Not each user's effective access token", "Group changes take effect at the user's next sign-in"] },
@@ -193,7 +193,7 @@ export const ntfs: TechnologyProfileData = {
     ["Original ACL tables", "reference/explore/files/TECHNICAL_ACL_DETAILS/"],
   ],
   terms: [["ACL and ACE", "glossary/#acl"], ["Kerberos", "learn/kerberos/"]],
-  sources: [["All recorded permission entries", "files/permissions/technical/"], ["Company files", "files/"]],
+  sources: [["All recorded permission entries", "files/permissions/technical/"], ["Company files", "files/"], ["Recovering files and folders", "recovery/"]],
 };
 
 export const dfs: TechnologyProfileData = {
@@ -389,11 +389,11 @@ export const windowsServerBackup: TechnologyProfileData = {
       evidence: ["backup-disk-offline", "backup-file-recovery", "backup-sha256-match", "backup-original-recovered-hash"], evidenceLabel: "See the failure and the restore",
       links: [["Backup disk offline", "incidents/backup-target-unavailable/"]] },
     { id: "stale-backup", title: "The domain controller backup goes stale",
-      steps: [["Alert", "The local health check reported the last successful System State backup as too old."], ["Cause", "The schedule existed, but the VM had been powered off."], ["Back to green", "A later backup succeeded and the catalogue listed three versions with System State."]],
+      steps: [["Earlier alert", "The local health check reported the last successful System State backup as 48.82 hours old. The schedule existed, but the VM had been powered off."], ["Later alert", "A separate, later check found a 56.94-hour gap and two System State versions. The record does not attribute it to the same cause."], ["Back to green", "A subsequent backup succeeded and the catalogue listed three versions with System State."]],
       takeaway: "Freshness was restored; depth (3 of 7) and retention are still open.",
-      status: "Recorded test", proof: "The health check failed at 48.82 hours; a later event 4 recorded success.",
-      evidence: ["dc-backup-health-failed"], evidenceLabel: "See the failed health check",
-      links: [["Stale backup investigation", "incidents/dc-backup-stale/"], ["DC01 System State", "systems/nova-dc01/#system-state"]] },
+      status: "Recorded test", proof: "The earlier check failed at 48.82 hours and the later one at 56.94 hours; a subsequent backup success event and a three-version catalogue were then recorded.",
+      evidence: ["dc-backup-health-failed", "cr16:31-dc-backup-alert.png", "cr16:35-dc-backup-recovered.png"], evidenceLabel: "See both alerts and the recovered catalogue",
+      links: [["Stale backup investigation (earlier alert)", "incidents/dc-backup-stale/"], ["Later alert and recovery (journal, pp. 42–45)", "journals/Journal-CR-016/#page-42"], ["DC01 System State", "systems/nova-dc01/#system-state"]] },
   ],
   inNova: [
     "Each protected server got its own backup disk, separate from its system and data disks: 100 GiB on FILES01 (B: NovaBackup) and 60 GiB on DC01 (B: NovaDCBackup). Both are virtual disks stored on the Proxmox nova-backup storage, which is itself a separate disk inside the same physical computer.",

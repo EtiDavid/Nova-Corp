@@ -167,7 +167,7 @@ export const companyPolicies:CompanyPolicy[]=[
  {
   slug:"workstation-baseline",name:"Workstation security baseline",technicalName:"NOVA-SEC-Workstation-Baseline",
   guid:"3b481639-a09c-413c-8dc5-3501cd977a51",
-  summary:"The security settings every employee workstation gets.",
+  summary:"The security settings configured for computers in the Workstations OU.",
   why:"Windows Firewall stays on, AutoPlay is turned off and the old SMBv1 protocol is disabled.",
   side:"Computer",link:link("Workstations OU","nova.corp/Nova-Computers/Workstations","workstations"),status:"Linked: configured",
   sections:[

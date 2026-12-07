@@ -39,7 +39,7 @@ const ouFolder = (slug: string, purpose: string, children: TreeFolder[] = []): T
     children,
     policies: [],
     note: inh.length ? "Also inherited from above: " + inh.join(", ") + ", plus the Default Domain Policy from the domain." : undefined,
-    empty: !objects.length && !children.length && !inh.length ? "No Group Policy is linked here. Only the domain-wide Default Domain Policy reaches objects in this OU." : undefined,
+    empty: !objects.length && !children.length && !inh.length ? "No Group Policy is linked here. Only the domain-wide Default Domain Policy is in scope for objects in this OU." : undefined,
   };
 };
 
@@ -49,12 +49,12 @@ export const policyTree: TreeFolder = {
   id: "gp-domain",
   name: "nova.corp",
   kind: "Domain",
-  purpose: "Policies linked to the domain itself reach every user and computer in it.",
+  purpose: "Policies linked to the domain itself put every user and computer in it in scope.",
   objects: [{ ...linkObj("domain", domainPolicy), id: "gp-link-domain-" + domainPolicy.slug }],
   policies: [],
   children: [
     ouFolder("domain-controllers", "The two domain controllers get their own, stricter policy."),
-    ouFolder("nova-users", "User settings linked here reach every department OU below it.", [
+    ouFolder("nova-users", "User settings linked here are inherited by every department OU below it; a policy report shows whether they actually applied.", [
       ouFolder("it", "IT accounts, including Moyo."),
       ouFolder("finance", "Finance accounts."),
       ouFolder("hr", "HR accounts."),

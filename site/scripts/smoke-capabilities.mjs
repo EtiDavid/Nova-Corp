@@ -74,6 +74,24 @@ await step("Related incidents are real; planned areas invent none", async () => 
     if (planned.includes(id)) { assert.equal(n, 0, id); assert.match(await p.locator("#related ~ p").innerText(), /No documented incident/); }
     else assert(n >= 3, id + " has " + n);
     for (const href of await p.locator("[data-related] > a").evaluateAll((a) => a.map((x) => x.getAttribute("href")))) assert(/^\/(incidents|case-studies)\//.test(href), href);
+    // CAP-01: a compact disclosure, collapsed by default, with the count in its summary; case studies say so.
+    const d = p.locator("[data-related-disclosure]");
+    if (planned.includes(id)) { assert.equal(await d.count(), 0, id + " has no empty disclosure"); continue; }
+    assert.equal(await d.count(), 1, id);
+    assert.equal(await d.evaluate((e) => e.open), false, id + " starts collapsed");
+    assert.equal(await d.locator("summary").innerText(), `View related investigations (${n})`);
+    assert.equal(await p.locator("[data-related-disclosure] .mx-scenario").count(), 0, id + " processes stay outside the disclosure");
+    for (const row of await p.locator("[data-related]").evaluateAll((li) => li.map((x) => [x.querySelector("a").getAttribute("href"), x.querySelector(".mx-kind").textContent]))) {
+      if (row[0].startsWith("/case-studies/")) assert.match(row[1], /^Case study · /, id + " " + row[0]);
+      else assert.doesNotMatch(row[1], /Case study/, id + " " + row[0]);
+    }
+    await d.locator("summary").click();
+    assert(await p.locator("[data-related] > a").first().isVisible(), id + " opens");
+  }
+  // A targeted link (current or former anchor) opens the disclosure.
+  for (const h of ["related"]) {
+    await p.goto(host + "/capabilities/identity/#" + h, { waitUntil: "networkidle" });
+    assert(await p.locator("[data-related-disclosure]").evaluate((e) => e.open), "#" + h + " opens Related incidents");
   }
   await p.close();
 });

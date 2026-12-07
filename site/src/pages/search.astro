@@ -22,7 +22,7 @@ const index=[
 ...allTerms.map(term=>({name:term.word,kind:term.category==="Extended"?"Technology":"Glossary term",description:term.brief,url:base+term.href})),
 ...originalDocs.map((doc: CollectionEntry<"reference">)=>({name:doc.data.title,kind:"Original engineering Markdown",description:doc.data.sourcePath,url:base+"reference/"+doc.id+"/"})),
 ...pdfDocs.map((doc: CollectionEntry<"pdfJournals">)=>({name:journalTitle(doc.data).title,kind:"Original full PDF journal",description:doc.data.pageCount+" pages, including original screenshots and native text · "+doc.data.originalName,url:base+"journals/"+doc.id+"/"})),
-...areas.map(item=>({name:item.name,kind:"Company area",description:item.description,url:base+"map/"})),
+...areas.map(item=>({name:item.name,kind:"Company area",description:item.description,url:base+"infrastructure/"})),
 ...systems.map(item=>({name:item.name,kind:item.category,description:item.summary,url:base+"systems/"+item.slug+"/"})),
 ...shares.map(item=>({name:item.name+" department share",kind:"Shared folder",description:item.purpose,url:base+"files/#share-"+item.id})),
 ...organizationalUnits.map(item=>({name:item.name,kind:"Organizational Unit",description:item.meaning,url:base+"directory/#"+item.slug})),

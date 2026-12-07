@@ -69,10 +69,10 @@
       "block": 2,
       "sourceImageSha256": "14944c5cc65c8293382f1a8c64d3b44575377ca28388d044100c8d207543e523",
       "ext": "jpeg",
-      "title": "SYSVOL and authorized share available via DC02",
+      "title": "DC02 served SYSVOL; the IT share on NOVA-FILES01 stayed available",
       "caption": "The real Moyo session accesses NOVA-DC02 SYSVOL and lists the authorized NOVA-FILES01 IT share during the DC01 outage exercise.",
       "subject": "incidents/dc01-outage",
-      "alt": "Original Nova Corp engineering journal screenshot, PDF Nova_Corp_CR-014_Engineering_Journal_and_Evidence, page 28: SYSVOL and authorized share available via DC02",
+      "alt": "Original Nova Corp engineering journal screenshot, PDF Nova_Corp_CR-014_Engineering_Journal_and_Evidence, page 28: DC02 served SYSVOL; the IT share on NOVA-FILES01 stayed available",
       "classification": "original already-public lab screenshot; historical evidence, not live telemetry",
       "review": "visually inspected source screenshot and accompanying PDF context; no visible passwords or private WireGuard keys"
     },

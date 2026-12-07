@@ -6,7 +6,7 @@
  * Legacy /directory/ous/<slug>/ pages redirect here with that hash. Works without JavaScript (folders still open).
  */
 import AdFolder from "./AdFolder.astro";
-import { directoryTree, folderAncestors, unlinkedPolicies, type TreeFolder } from "../../data/directory-tree";
+import { directoryTree, folderAncestors, unlinkedPolicies, unplacedGroups, type TreeFolder } from "../../data/directory-tree";
 interface Props { tree?: TreeFolder; ancestors?: Record<string, string[]>; showUnlinked?: boolean; searchLabel?: string; placeholder?: string }
 const {
   tree = directoryTree,
@@ -29,6 +29,7 @@ const searchId = "ad-search-" + tree.id;
     <p class="ad-status" role="status" aria-live="polite" data-ad-status></p>
   </div>
   <AdFolder folder={tree} />
+  {showUnlinked && unplacedGroups.objects.length > 0 && <div class="ad-unplaced"><AdFolder folder={unplacedGroups} depth={1} /></div>}
   {showUnlinked && unlinkedPolicies.length > 0 && <p class="ad-unlinked">Not linked anywhere: {unlinkedPolicies.map((p, i) => <>{i > 0 && ", "}<a href={base + "policies/" + p.slug + "/"}>{p.name}</a></>)}. A Group Policy Object only takes effect once it is linked to the domain or an OU.</p>}
 </div>
 
@@ -106,4 +107,5 @@ const searchId = "ad-search-" + tree.id;
 .ad-status { margin: 6px 0 0; font-size: .85rem; min-height: 1.2em; }
 .ad-status:empty { display: none; }
 .ad-unlinked { margin: 12px 12px 4px; font-size: .9rem; }
+.ad-unplaced { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--rule); }
 </style>

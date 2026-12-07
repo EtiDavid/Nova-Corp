@@ -32,6 +32,8 @@ Get-DfsnFolderTarget -Path "\\nova.corp\shares\Sales" | Format-Table Path,Target
 Test-Path "\\nova.corp\shares\Sales"
 ```
 
+**Expected:** the target is Online and the path is reachable.
+
 **Actual:** the target was Online and the path was reachable.
 
 ### 2. Take the target offline
@@ -40,7 +42,11 @@ Test-Path "\\nova.corp\shares\Sales"
 Set-DfsnFolderTarget -Path "\\nova.corp\shares\Sales" -TargetPath "\\nova-files01\Sales" -State Offline
 ```
 
-I did the same for IT so I could see the impact from Moyo's workstation. **Actual:** Moyo's Z: mapping was still there as a drive, but Windows could not open the DFS path.
+I did the same for IT so I could see the impact from Moyo's workstation.
+
+**Expected:** with the only target offline, the folder cannot be opened, because a single target gives no fallback.
+
+**Actual:** Moyo's Z: mapping was still there as a drive, but Windows could not open the DFS path.
 
 **What it proves:** the drive mapping exists, the namespace exists and the share on the server exists, but the DFS target is offline, so file access fails.
 
@@ -49,4 +55,8 @@ I did the same for IT so I could see the impact from Moyo's workstation. **Actua
 
 ### 3. Bring it back
 
-I set both targets back to Online with the same command. **Actual:** `Test-Path "Z:\"` returned True.
+**Method:** I set both targets back to Online with the same `Set-DfsnFolderTarget` command, then checked `Test-Path "Z:\"`.
+
+**Expected:** the drive opens again.
+
+**Actual:** `Test-Path "Z:\"` returned True.

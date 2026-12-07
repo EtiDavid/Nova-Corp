@@ -42,7 +42,8 @@
     "test:files": "node scripts/smoke-files.mjs",
     "test:capabilities": "node scripts/smoke-capabilities.mjs",
     "test:incidents-ui": "node scripts/smoke-incidents.mjs",
-    "test:journeys": "node scripts/smoke-journeys.mjs"
+    "test:journeys": "node scripts/smoke-journeys.mjs",
+    "test:maps": "node scripts/smoke-maps.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.0",

@@ -45,6 +45,8 @@ Test-NetConnection 10.10.20.10 -Port 445
 
 **Method:** I checked the Active Directory, File and Printer Sharing and RPC rule groups on DC01, then turned the firewall off completely.
 
+**Expected:** if Windows Firewall were blocking the traffic, turning it off would let 445 and 135 connect.
+
 **Actual:** all three rule groups were enabled, the network profile was `DomainAuthenticated`, and there were no block rules. With the firewall off: **same result.**
 
 **Interpretation:** not the firewall.
@@ -55,6 +57,8 @@ Test-NetConnection 10.10.20.10 -Port 445
 nslookup nova.corp
 Resolve-DnsName nova.corp
 ```
+
+**Expected:** if DNS were the problem, the domain name or its service records would not resolve.
 
 **Actual:** I asked [[DNS]] for both names. Both resolved, and the LDAP and Kerberos SRV records were there.
 
@@ -67,6 +71,8 @@ Resolve-DnsName nova.corp
 
 **Method:** a capture on DC02 with Wireshark.
 
+**Expected:** a complete TCP handshake: SYN, SYN-ACK, ACK.
+
 **Actual:** DC02 sent a SYN, DC01 answered with a SYN-ACK, but DC02 never received it. DC02 kept resending the SYN until DC01 reset the connection.
 
 **Interpretation:** a working ping had told me nothing about whether TCP would connect.
@@ -76,6 +82,8 @@ Resolve-DnsName nova.corp
 ```
 pktmon start --etw -m real-time
 ```
+
+**Expected:** if Windows on DC01 were dropping the reply, the SYN-ACK would never leave.
 
 **Actual:** on DC01, the SYN arrived and the SYN-ACK left. Now and then a `land attack` drop showed up.
 
@@ -87,6 +95,8 @@ pktmon start --etw -m real-time
 tcpdump -i vmbr1 -nn host 10.10.20.10 or host 10.10.20.11
 ```
 
+**Expected:** if the bridge were at fault, some packets would arrive without being forwarded.
+
 **Actual:** the Proxmox bridge saw the SYN, the SYN-ACK and every retransmission, and it forwarded all of them. ARP was fine.
 
 **Interpretation:** this was the most useful test: it put the problem below Windows on DC01 and the bridge, and showed the bridge was not at fault.
@@ -95,11 +105,17 @@ tcpdump -i vmbr1 -nn host 10.10.20.10 or host 10.10.20.11
 
 **Why:** two hosts on the same VLAN are switched at the bridge, so this traffic never reaches pfSense.
 
+**Method:** the VLAN 20 firewall rules and the bridge capture (exact screens not recorded).
+
+**Expected:** no pfSense involvement in traffic between two hosts on VLAN 20.
+
 **Actual:** I checked the VLAN 20 rules anyway, and the capture agreed.
 
 ### 9. Is DC02 itself broken?
 
 **Method:** I built a fresh Windows Server, promoted it in a separate temporary domain, and connected to it from DC02 on 445 and 135.
+
+**Expected:** if DC02 itself were broken, these connections would fail too.
 
 **Actual:** both worked at once.
 

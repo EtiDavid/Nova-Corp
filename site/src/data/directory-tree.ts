@@ -6,8 +6,11 @@
  *  - Directory inventory snapshot (16 OUs, 20 users, 62 groups, 4 computers): docs/explore/DIRECTORY_SNAPSHOT_2026-11-22.md
  *  - NOVA-LAP01 computer object, CN=NOVA-LAP01,OU=Workstations,OU=Nova-Computers,DC=nova,DC=corp,
  *    verified with Get-ADComputer and gpresult during the external workstation onboarding (private CR-A journal, CP-A05).
- *  - Group OU: the ACL evidence records CN=DL_FS_Finance_FullControl and CN=DL_FS_Management_Modify in
- *    OU=Nova Security groups. The inventory does not record the location of the other nine company groups.
+ *  - Group OU (final correction ID-03): only recorded locations are drawn in the tree.
+ *      · CN=DL_FS_Finance_FullControl and CN=DL_FS_Management_Modify,OU=Nova Security groups — ACL evidence (CR-009 journal).
+ *      · IT_Users, HR_Users, Finance_Users, Sales_Users, Management_Users — "created inside Nova Security Groups" (CR-005 journal, p.14).
+ *    No public or private record gives the location of DL_FS_IT_Modify, DL_FS_Finance_Modify, DL_FS_HR_Modify or
+ *    DL_FS_Sales_Modify; they are listed separately as "location not verified", never inside an OU.
  */
 import { organizationalUnits, identities } from "./directory";
 import { accessGroups } from "./groups";
@@ -26,7 +29,7 @@ export type TreeObject = {
 export type TreeFolder = {
   id: string;            // anchor id, also the legacy /directory/ous/<slug>/ target
   name: string;
-  kind: "OU" | "Container" | "Built-in OU" | "Domain";
+  kind: "OU" | "Container" | "Built-in OU" | "Domain" | "Unplaced";
   purpose: string;
   objects: TreeObject[];
   children: TreeFolder[];
@@ -94,13 +97,32 @@ const laterWorkstations: TreeObject[] = [{
   detail: "Physical remote laptop, joined over the staff VPN after the directory inventory.",
 }];
 
-const companyGroups: TreeObject[] = accessGroups.map(g => ({
+const groupObject = (g: (typeof accessGroups)[number]): TreeObject => ({
   id: "group-" + g.slug,
   name: g.name,
   type: "group",
   href: "groups/" + g.slug + "/",
   detail: g.scope === "Global" ? "Global group · collects a department’s accounts" : "Domain local group · granted access on a shared folder",
-}));
+});
+// Groups whose OU is recorded: the five department groups were created in Nova Security Groups (CR-005 journal),
+// and the ACL evidence gives the full distinguished names of two resource groups (CR-009 journal).
+export const groupOuSource: Record<string, string> = {
+  DL_FS_Finance_FullControl: "distinguished name in the access evidence",
+  DL_FS_Management_Modify: "distinguished name in the access evidence",
+};
+export const placedGroupNames = new Set(["IT_Users", "HR_Users", "Finance_Users", "Sales_Users", "Management_Users", "DL_FS_Finance_FullControl", "DL_FS_Management_Modify"]);
+const companyGroups: TreeObject[] = accessGroups.filter(g => placedGroupNames.has(g.name)).map(groupObject);
+
+/** Company groups with no recorded OU. Shown beside the tree, never inside an invented OU. */
+export const unplacedGroups: TreeFolder = {
+  id: "unverified-groups",
+  name: "Other documented groups — OU location not verified",
+  kind: "Unplaced",
+  purpose: "These company groups exist and are used on the folder permissions, but no saved record shows which OU holds them. This is a list, not a folder in Active Directory.",
+  objects: accessGroups.filter(g => !placedGroupNames.has(g.name)).map(groupObject),
+  children: [],
+  policies: [],
+};
 
 export const directoryTree: TreeFolder = {
   id: "nova-corp",
@@ -122,7 +144,7 @@ export const directoryTree: TreeFolder = {
         }),
       ],
     }),
-    folder("nova-users", "Company people, grouped by department. Wallpaper and drive-mapping policies are linked here and reach every department below.", {
+    folder("nova-users", "Company people, grouped by department. Wallpaper and drive-mapping policies are linked here and inherited by every department OU below.", {
       children: [
         department("it", "IT"),
         department("finance", "Finance"),
@@ -134,12 +156,12 @@ export const directoryTree: TreeFolder = {
     }),
     folder("security-groups", "The company-created groups that connect people to shared folders.", {
       objects: companyGroups,
-      note: "The access evidence places DL_FS_Finance_FullControl and DL_FS_Management_Modify in this OU. The inventory does not record where the other nine are stored. The remaining 51 of the domain’s 62 groups are Windows built-in groups.",
+      note: "Shown here only where a record gives the location: the five department groups were created in this OU, and the access evidence records DL_FS_Finance_FullControl and DL_FS_Management_Modify here. Where the other four company groups are stored is not recorded; they are listed below the tree. The remaining 51 of the domain’s 62 groups are Windows built-in groups.",
     }),
     folder("service-accounts", "Accounts created for services rather than people. An account existing here does not prove a service signs in with it.", {
       objects: usersIn("service-accounts"),
     }),
-    folder("disabled-objects", "Accounts switched off and moved here when someone leaves or a test ends, so they are kept but cannot sign in.", {
+    folder("disabled-objects", "Accounts switched off and moved here when someone leaves or a test ends, so they are kept but cannot start new sign-ins.", {
       objects: usersIn("disabled-objects"),
     }),
     folder("administrative-accounts", "An OU set aside for administrator accounts, kept apart from everyday staff accounts.", {
@@ -178,6 +200,6 @@ export const treeAncestors = (tree: TreeFolder) => {
   walk(tree, []);
   return map;
 };
-export const folderAncestors = treeAncestors(directoryTree);
+export const folderAncestors = { ...treeAncestors(directoryTree), ...treeAncestors(unplacedGroups) };
 
 export const unlinkedPolicies = companyPolicies.filter(p => !p.link).map(p => ({ name: p.technicalName, slug: p.slug }));

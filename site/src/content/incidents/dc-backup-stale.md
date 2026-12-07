@@ -27,6 +27,10 @@ copyStatus: "rewritten"
 
 The backup job was scheduled, so I expected a recent backup. The monitor said otherwise.
 
+```powershell
+& "C:\NovaAdmin\Scripts\Test-NovaDCBackupHealth.ps1"
+```
+
 **Expected:** a recent successful domain controller backup, because the job was scheduled.
 
 **Observed:** the latest successful domain controller backup was 48.82 hours old.

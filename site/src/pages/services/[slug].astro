@@ -45,7 +45,7 @@ const needs = v.dependsOn.map((d: string) => nova.services.find((x: any) => x.id
 ---
 {movedTo ? <LegacyRedirect to={movedTo[0]} label={movedTo[1]} title={movedTo[2]} /> : <NovaLayout title={v.name} description={v.summary.length < 70 ? `${v.summary} How it works in the Nova Corp lab, and where it broke.` : v.summary} current="map">
   <section class:list={["incident-head",{"service-network":id==="pfsense-firewall"}]}><div class="wrap prose-narrow">
-    <p class="tiny"><a href={base + "map/?line=" + v.line}>← {line.name} line on the map</a></p>
+    <p class="tiny"><a href={base + "infrastructure/?line=" + v.line}>← {line.name} line on the map</a></p>
     <h1 style="margin-top:10px">{v.name}</h1>
     <p class="lead">{id==="pfsense-firewall"?"pfSense is the software on NOVA-FW01 that connects the lab’s networks. It checks each new connection against a list of rules.":v.summary}</p>
   </div></section>

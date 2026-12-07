@@ -28,7 +28,7 @@ const facts = [
 const search = (t: (typeof terms)[number]) => [t.term, t.full ?? "", ...t.aliases, t.meaning, t.example].join(" ").toLowerCase();
 const href = (h: string) => base + h;
 ---
-<BaseLayout title="Glossary" description="Every technical term used across Nova Corp, explained in plain language with a real example from the lab. Simple terms are complete here; extended technologies link to their one full page." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Glossary" }]}>
+<BaseLayout title="Glossary" description="Every technical term used across Nova Corp, explained in plain language with a real example from the lab. Simple terms are complete here; extended technologies link to their one full page." breadcrumbs={[{ label: "Map", href: "infrastructure/" }, { label: "Glossary" }]}>
 <ProfileShell title="Glossary" lead="Understand the technologies used throughout Nova Corp. Each term has a plain meaning and one real example from the lab." facts={facts} profileTitle="Glossary" pageClass="machine-profile object-profile glossary-page">
   <section class="dc-section" aria-labelledby="gl-how">
     <h2 id="gl-how">How to use it</h2>

@@ -23,6 +23,8 @@ const { slug, title, type, status, parts, problemProof = [], journal, figures = 
 const base = import.meta.env.BASE_URL;
 const isTabletop = type === "tabletop";
 const isTest = type === "controlled" || type === "blind";
+// A fault that was recovered (for example by rollback) without a proven cause is never headed as a confirmed root cause.
+const causeUnproven = /cause not proven|unproven|no (policy )?root cause/i.test(status);
 ---
 <div class="nv"><article class={"project-first dc-profile machine-profile object-profile inc-page inc-" + type} data-incident={slug} data-incident-type={type}><section class="route"><div class="wrap">
   <header class="inc-head">
@@ -55,7 +57,7 @@ const isTest = type === "controlled" || type === "blind";
     </section>}
 
   <section class="dc-section" aria-labelledby="cause">
-    <h2 id="cause">{isTabletop ? "Simulated finding" : isTest ? "Root cause / finding" : "Root cause"}</h2>
+    <h2 id="cause">{isTabletop ? "Simulated finding" : causeUnproven ? "Finding (cause not proven)" : isTest ? "Root cause / finding" : "Root cause"}</h2>
     <div class="inc-prose" set:html={parts.cause} />
   </section>
 

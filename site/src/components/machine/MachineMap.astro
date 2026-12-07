@@ -5,6 +5,7 @@
  */
 import { nodeHtml } from "../../lib/project-first.mjs";
 import type { MachineMap, MapRow } from "./types";
+import { nextMapId } from "./map-id";
 interface Props { map: MachineMap; current?: string; headingLevel?: "h2" | "h3" }
 const { map, current, headingLevel = "h3" } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -27,13 +28,30 @@ const rowHtml = (r: MapRow): string => {
   return `<p class="mm-text">${r.text}</p>`;
 };
 const rows = (list?: MapRow[]) => (list ?? []).map(rowHtml).join("");
+// The viewer keeps the desktop arrangement on every screen: below this width the canvas stops shrinking and the
+// viewer scales and pans it instead (same behaviour as the homepage map). A three-column zone needs a wider canvas.
+const allRows = [...(map.outside ?? []), ...(map.host?.rows ?? []), ...(map.after ?? [])];
+const wide = allRows.some((r) => "zone" in r && r.wide && r.nodes.length >= 3);
+const id = nextMapId(map.title);
 ---
-<figure class="dc-lab machine-map">
+<figure class="dc-lab machine-map" data-mm-viewer id={id}>
   <figcaption><H>{map.title}</H></figcaption>
-  <div class="dc-map mm">
-    {map.outside && <div class="mm-outside"><p class="mm-region">Outside the physical host</p><Fragment set:html={rows(map.outside)} /></div>}
-    {map.host && <div class="mm-host"><p class="dc-map-host"><span aria-hidden="true">▣</span> <Fragment set:html={map.host.label} /></p><Fragment set:html={rows(map.host.rows)} /></div>}
-    {map.after && <Fragment set:html={rows(map.after)} />}
+  <div class="mm-viewer">
+    <div class="mm-toolbar" role="group" aria-label={`Map controls: ${map.title}`}>
+      <button type="button" class="mm-zoom" data-mm-out aria-label="Zoom out" aria-controls={id + "-scroll"}>−</button>
+      <button type="button" class="mm-zoom" data-mm-in aria-label="Zoom in" aria-controls={id + "-scroll"}>+</button>
+      <output class="mm-level" data-mm-level aria-live="polite">100%</output>
+      <button type="button" class="mm-zoom" data-mm-fit aria-label="Fit the whole map" aria-controls={id + "-scroll"}>Fit</button>
+      <button type="button" data-mm-expand aria-pressed="false" aria-controls={id + "-scroll"}>Fullscreen ⤢</button>
+    </div>
+    <div class="mm-scroll" id={id + "-scroll"} tabindex="0" role="region" aria-label={`${map.title}. Drag or scroll to move around; use the zoom buttons, pinch, or the plus and minus keys to zoom.`}>
+      <div class:list={["dc-map mm", { "mm-wide": wide }]} data-mm-canvas>
+        {map.outside && <div class="mm-outside"><p class="mm-region">Outside the physical host</p><Fragment set:html={rows(map.outside)} /></div>}
+        {map.host && <div class="mm-host"><p class="dc-map-host"><span aria-hidden="true">▣</span> <Fragment set:html={map.host.label} /></p><Fragment set:html={rows(map.host.rows)} /></div>}
+        {map.after && <Fragment set:html={rows(map.after)} />}
+      </div>
+    </div>
   </div>
   <p>{map.caption} <span class="mm-legend">Lines show relationships described in the lab records, not live traffic.</span></p>
 </figure>
+<script>import "../../scripts/machine-map.js";</script>

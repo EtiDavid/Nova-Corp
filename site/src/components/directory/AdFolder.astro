@@ -10,14 +10,15 @@ interface Props { folder: TreeFolder; depth?: number }
 const { folder, depth = 0 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const count = folder.objects.length + folder.children.length;
+const kindLabel = folder.kind === "Unplaced" ? "Not an OU · location not verified" : folder.kind;
 const countLabel = count === 0 ? (folder.id.startsWith("gp-") ? "No policies linked" : "No objects listed") : count === 1 ? "1 item" : count + " items";
 ---
 <details class="ad-folder" id={folder.id} open={depth === 0} data-depth={depth} data-ad-text={(folder.name + " " + folder.kind).toLowerCase()}>
   <summary>
-    <AdIcon type={folder.kind === "OU" || folder.kind === "Built-in OU" ? "ou" : "container"} />
+    <AdIcon type={folder.kind === "OU" || folder.kind === "Built-in OU" ? "ou" : folder.kind === "Unplaced" ? "group" : "container"} />
     <span class="ad-head">
       <span class="ad-name">{folder.name}</span>
-      <span class="ad-meta">{folder.kind} · {countLabel}</span>
+      <span class="ad-meta">{kindLabel} · {countLabel}</span>
       <span class="ad-purpose">{folder.purpose}</span>
     </span>
   </summary>

@@ -37,10 +37,18 @@ systeminfo
 
 ### 2. Remove the competitor
 
-**Method:** I disabled Hyper-V, Virtualization Based Security and the other conflicting Windows virtualization features, then rebooted the host.
+**Method:** I disabled Hyper-V, Virtualization Based Security and the other conflicting Windows virtualization features, then rebooted the host. The journal lists these actions but does not record the exact commands or settings screens used.
+
+**Expected:** with no Windows hypervisor holding them, the CPU's virtualization extensions are free for VMware.
+
+**Actual:** the features were disabled and the host was rebooted.
 
 ### 3. Check again
 
-**Actual:** after the reboot I revalidated that virtualization support was available.
+**Method:** the journal records that virtualization support was revalidated and the installer retried; the exact check is not recorded.
+
+**Expected:** VMware no longer reports AMD-V / RVI as unavailable, and the Proxmox installer boots.
+
+**Actual:** after the reboot virtualization support was available and the Proxmox installer booted.
 
 **Interpretation:** VMware could then pass the instructions through to Proxmox with nested virtualization.

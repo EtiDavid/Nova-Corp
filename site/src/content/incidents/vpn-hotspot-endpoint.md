@@ -36,17 +36,29 @@ Test-NetConnection 10.10.20.10 -Port 53
 
 ### 2. Compare with home
 
+**Method:** the same two commands, back on the home Wi-Fi.
+
+**Expected:** if the network path was the difference, they would work again at home.
+
 **Actual:** back on the home Wi-Fi, TCP 53 and the SRV results worked again.
 
 **What it means:** the network path was the difference. The private endpoint (the firewall's address on the home network) could not be reached from outside, so there was no working handshake, even though the tunnel adapter existed.
 
 ### 3. Check the router
 
+**Method:** the home router's port-forwarding list, then the laptop's WireGuard peer settings.
+
+**Expected:** UDP 51820 forwarded to the firewall, so a public endpoint would work from outside.
+
 **Actual:** the router already forwarded UDP 51820 to the firewall, with no exposed host. Its separate IPsec VPN entry is not this tunnel and was not changed. 
 
 **Method:** I changed only the peer's endpoint to the router's public address on port 51820. No firewall rule was changed.
 
 ### 4. Test again on the hotspot
+
+**Method:** the same DNS and port tests, plus the domain-controller locator and a seven-port TCP check against both domain controllers.
+
+**Expected:** TCP 53 and the SRV queries succeed through the staff VPN.
 
 **Actual:** TCP 53 was True through the staff VPN from 10.10.60.11. Four explicit SRV queries (LDAP and Kerberos, against both domain controllers) returned DC01 and DC02, and the locator found DC01. Both domain controllers also passed the seven-port TCP matrix, 14 of 14. That tests the transport, not sign-in.
 

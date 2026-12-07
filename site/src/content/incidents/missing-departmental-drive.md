@@ -26,6 +26,16 @@ copyStatus: "rewritten"
 
 ### 1. Stage one: the firewall
 
+```powershell
+Get-PSDrive -PSProvider FileSystem
+net use
+Test-NetConnection 10.10.20.20 -Port 445
+```
+
+**Method:** the commands above on the laptop, then the pfSense firewall log.
+
+**Expected:** if the staff VPN rules allowed file servers, TCP 445 to FILES01 would succeed.
+
 **Actual:** with the original VPN rules, direct SMB to FILES01 was denied. The firewall counter showed blocked traffic, and the INFRA rule was blocking TCP 445. Access to the domain controllers still passed.
 
 **Interpretation:** that was the design: the staff VPN did not allow file servers.
@@ -37,7 +47,9 @@ copyStatus: "rewritten"
 
 ### 2. A narrow rule
 
-**Method:** I added one rule, above the INFRA block: pass TCP 445 from 10.10.60.11 to 10.10.20.20, logged.
+**Method:** I added one rule, above the INFRA block: pass TCP 445 from 10.10.60.11 to 10.10.20.20, logged. Then I tested ports 445, 3389 and 5985 on FILES01 and the directory ports with `Test-NetConnection`.
+
+**Expected:** TCP 445 to FILES01 succeeds; Remote Desktop (3389) and WinRM (5985) stay blocked; directory access is unchanged.
 
 **Actual:** after it, FILES01 on TCP 445 was True, while 3389 and 5985 were False, and domain controller ports 53 and 88 and the locator still worked, 6 of 6.
 
@@ -48,6 +60,14 @@ copyStatus: "rewritten"
 
 ### 3. Stage two: the drive
 
+```powershell
+gpupdate /target:user /force
+Get-PSDrive -PSProvider FileSystem
+net use
+```
+
+**Expected:** with SMB now allowed, the drive-mapping policy maps Z: to the IT folder.
+
 **Actual:** after a user policy refresh the user policy completed, but the laptop still had only C: and no connections listed. The name resolved and TCP worked. Browsing the DFS namespace directly showed the same five folders.
 
 **Interpretation:** DFS itself worked. The drive was still missing.
@@ -57,7 +77,9 @@ copyStatus: "rewritten"
 
 ### 4. Restart
 
-**Method:** I did not map the drive by hand or change any policy, and restarted the laptop.
+**Method:** I did not map the drive by hand or change any policy, and restarted the laptop. The result was checked in Explorer.
+
+**Expected:** if the mapping needed a fresh sign-in or startup, Z: would appear without any other change.
 
 **Actual:** after the restart, Z: appeared automatically, pointing to the IT share.
 
@@ -65,6 +87,10 @@ copyStatus: "rewritten"
 
 
 ### 5. What Moyo and John could do
+
+**Method:** a synthetic test file on Z: as Moyo, then an access attempt on each department folder as Moyo and as John. The exact commands are shown in the screenshots.
+
+**Expected:** Moyo can work in IT only; John, a contractor, reaches no department folder.
 
 **Actual:** Moyo created, wrote, read, appended to and deleted a synthetic test file on Z: (8 of 8 steps), and the file was gone after cleanup. Finance, HR, Management and Sales were each denied. John, in the Contractors OU, had no mapped drive and was denied all five department folders, 7 of 7 checks including his identity.
 
@@ -76,6 +102,10 @@ copyStatus: "rewritten"
 
 
 ### 6. Check the firewall again
+
+**Method:** the pfSense firewall log after the change.
+
+**Expected:** SMB to FILES01 passes under the new rule; Remote Desktop and WinRM are still blocked.
 
 **Actual:** new logs showed RDP and WinRM attempts blocked and SMB allowed.
 

@@ -27,6 +27,13 @@ DC01 had just come back after the outage test, and the replication summary was n
 
 ### 1. Why I did not panic
 
+```cmd
+repadmin /replsummary
+repadmin /showrepl NOVA-DC01
+```
+
+**Expected:** eventually 0 of 5 failing on both controllers.
+
 **Observed:** 2 of 5 failing, with errors 1722 and 1908. **But:** three of the five were already succeeding. A total routing, DNS or RPC failure would not look like that.
 
 {{evidence:repl-summary-1722-1908}}
@@ -34,13 +41,31 @@ DC01 had just come back after the outage test, and the replication summary was n
 
 ### 2. Test what the errors point at
 
+```powershell
+nltest /dsgetdc:nova.corp /force
+nltest /dsgetdc:nova.corp /kdc /force
+Resolve-DnsName -Type SRV "_ldap._tcp.dc._msdcs.nova.corp"
+Get-Service Kdc,Netlogon,W32Time
+w32tm /query /status
+Test-NetConnection nova-dc02.nova.corp -Port 88   # also 135 and 389
+```
+
+**Expected:** discovery succeeds, both controllers are advertised, the services and time source are healthy, and Kerberos, RPC and LDAP connect.
+
 Error 1908 means the domain controller could not be found, so I tested discovery, the DNS records, the KDC, Netlogon and time services, the time source, Kerberos on TCP 88, the RPC endpoint mapper on TCP 135 and LDAP on TCP 389, and watched showrepl repeatedly.
 
 **Actual:** everything was healthy, and the directory converged without a forced sync.
 
 ### 3. Read the timestamps
 
-On DC02, an older consecutive-failure line for 1722 stayed visible even though the current attempts were successful. A fresh summary settled it. An old error line is not a current failure.
+```cmd
+repadmin /showrepl NOVA-DC02
+repadmin /replsummary
+```
+
+**Expected:** if the condition had recovered, the current attempts succeed for all five naming contexts.
+
+**Actual:** on DC02, an older consecutive-failure line for 1722 stayed visible even though the current attempts were successful. A fresh summary settled it. An old error line is not a current failure.
 
 {{evidence:repl-stale-1722-line}}
 

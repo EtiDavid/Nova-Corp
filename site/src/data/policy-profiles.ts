@@ -44,8 +44,8 @@ const purpose: Record<string, string> = {
   "Computer-side settings": "Settings under Computer Configuration.",
   "OU/domain links": "Where the policy is linked.",
   "Where keyboard preferences actually appear": "Where the keyboard registry preferences were found instead.",
-  "All Removable Storage classes: Deny all access": "Blocks reading and writing on every kind of removable storage.",
-  "Removable Disks: Deny write access": "Blocks writing to removable disks such as USB drives.",
+  "All Removable Storage classes: Deny all access": "Configured to deny reading and writing on all removable storage classes. The recorded test used one USB flash drive.",
+  "Removable Disks: Deny write access": "Configured to deny writing to removable disks such as USB drives.",
   "Domain profile": "Windows Defender Firewall when the computer is on the company network.",
   "Private profile": "Windows Defender Firewall on a network marked private.",
   "Public profile": "Windows Defender Firewall on a public network.",
@@ -69,7 +69,7 @@ const extras: Record<string, Extra> = {
       { ad: "ou", label: "nova.corp", sub: "The whole domain", href: "policies/#gp-domain", link: "reaches" },
       { ad: "user", label: "Every domain account", sub: "20 user accounts and all computers", href: "directory/#nova-corp" },
     ],
-    chainCaption: "Password and lockout rules only take effect from a policy linked at the domain, so this one reaches every account.",
+    chainCaption: "Password and lockout rules only take effect from a policy linked at the domain, so this one sets the rules for domain accounts. No fine-grained password policy is recorded.",
     story: {
       id: "lockout", title: "Five wrong passwords, then a locked account",
       steps: [["Configured", "Lockout after 5 failed attempts, for 15 minutes."], ["Linked", "At the domain, so it covers every account."], ["Tested", "Wrong passwords were entered for the Finance test account until it locked."], ["Investigated", "The lockout event on NOVA-DC01 named the account; Unlock-ADAccount cleared it."]],
@@ -86,7 +86,7 @@ const extras: Record<string, Extra> = {
       { ad: "ou", label: "Domain Controllers", sub: "Built-in OU", href: "policies/#gp-domain-controllers", link: "applies to" },
       { node: "dc1" }, { node: "dc2" },
     ],
-    chainCaption: "Windows keeps every domain controller in this OU, so the policy reaches both.",
+    chainCaption: "Windows keeps every domain controller in this OU, so both are in scope for the policy.",
   },
   "corporate-wallpaper": {
     tested: "Processed for two accounts; removed and restored in a test",

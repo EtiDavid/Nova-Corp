@@ -223,6 +223,20 @@ await step("No built page links through a redirected network page", async () => 
   assert.deepEqual(bad, []);
 });
 
+await step("Final correction NET-01–NET-03: tested scopes, VLAN routing wording, public checks", async () => {
+  const text = (r) => readFileSync(join(dist, r, "index.html"), "utf8").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  const wg = text("learn/wireguard");
+  for (const s of ["Direct public management port checks", "All five TCP tests False; ICMP ping answered.", "not an all-port, all-protocol or IPv6 audit", "A TCP result is not a sign-in test", "logged block rule for IPv4 and IPv6"]) assert(wg.includes(s), "WireGuard: " + s);
+  assert(text("capabilities/network").includes("Traffic inside one VLAN does not cross pfSense"));
+  assert(text("systems/nova-fw01").includes("traffic inside one VLAN does not"));
+  assert(text("capabilities/identity").includes("Pre-logon tunnel availability was not tested"));
+  // The absolute claims are gone everywhere.
+  const bad = [];
+  const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const x = join(d, f.name); if (f.isDirectory()) { if (!/journal|reference|pdf-/.test(f.name)) walk(x); } else if (f.name === "index.html") { const t = readFileSync(x, "utf8"); if (/Every connection between these networks passes through pfSense|Only directory services are allowed into INFRA/.test(t)) bad.push(x.slice(dist.length)); } } };
+  walk(dist);
+  assert.deepEqual(bad, []);
+});
+
 await browser.close();
 if (errors.length) { console.error("NETWORK QA FAILED: " + errors.join(", ")); process.exit(1); }
 console.log(`All network, firewall and WireGuard checks PASS (${passed} steps; 9 interfaces, 28 rules: 17 saved, 10 later, 1 automatic; 8 aliases). Automated; a person still needs to read each entry.`);

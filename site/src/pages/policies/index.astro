@@ -56,8 +56,8 @@ const stories = [
   },
   {
     id: "links-and-inheritance", title: "Links and inheritance",
-    steps: [["Link", "A policy does nothing until it is linked to the domain or an OU."], ["Inheritance", "A link on Nova Users reaches IT, Finance, HR, Management, Sales and Contractors below it."], ["Order", "Domain policy applies first, then each OU on the way down; a lower link wins on a conflict."], ["Extra for one OU", "Contractors get one more policy than everyone else: no removable storage."]] as [string, string][],
-    takeaway: "Moyo, in IT, receives the wallpaper and drive mapping from Nova Users and the account rules from the domain. John, in Contractors, also receives the USB restriction.",
+    steps: [["Link", "A policy does nothing until it is linked to the domain or an OU."], ["Inheritance", "A link on Nova Users puts IT, Finance, HR, Management, Sales and Contractors below it in scope, unless security filtering or item-level targeting narrows it."], ["Order", "Domain policy applies first, then each OU on the way down; a lower link wins on a conflict."], ["Extra for one OU", "Contractors get one more policy than everyone else: no removable storage."]] as [string, string][],
+    takeaway: "Moyo’s recorded policy report lists the wallpaper and drive mapping from Nova Users; the account rules come from the domain. John’s report, in Contractors, also lists the USB restriction.",
     links: [["Moyo", "people/moyo/#group-policy"], ["John Shaw", "people/john-shaw/#usb-restriction"]] as [string, string][],
   },
   {
@@ -87,7 +87,7 @@ const journals: [string, string][] = [
   ["All saved GPO reports", "reference/explore/POLICIES/"],
 ];
 ---
-<BaseLayout title="Group Policy" description="How Nova Corp configures users and computers centrally: user and computer settings, links, inheritance and processing, and every policy in a Group Policy Management view." breadcrumbs={[{label:"Map",href:"map/"},{label:"Group Policy"}]}>
+<BaseLayout title="Group Policy" description="How Nova Corp configures users and computers centrally: user and computer settings, links, inheritance and processing, and every policy in a Group Policy Management view." breadcrumbs={[{label:"Map",href:"infrastructure/"},{label:"Group Policy"}]}>
 <ProfileShell title="Group Policy" role="Central configuration · nova.corp" logo={adIconSvg("gpo", 48)} lead="Group Policy lets Nova Corp set security rules, the wallpaper and mapped drives once, on the domain controllers, instead of on every computer." facts={facts} fullFacts={fullFacts} toc={toc} profileTitle="Group Policy profile" pageClass="ad-page machine-profile object-profile">
   <section class="dc-section" aria-labelledby="group-policy">
     <h2 id="group-policy">Group Policy</h2>

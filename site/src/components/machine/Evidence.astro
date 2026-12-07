@@ -53,11 +53,17 @@ const cr16: Record<string, [string, string, string]> = {
   "13-management-outage.png": ["Remote management stops with the firewall", "While the firewall is stopped, Proxmox 8006 over the administrator VPN fails, as expected.", "PowerShell result showing a failed connection to Proxmox port 8006"],
   "14-management-recovery.png": ["Management returns after the firewall is restarted", "After recovery from the local console, pfSense 443 and Proxmox 8006 work again through the administrator VPN.", "PowerShell results showing successful connections to pfSense 443 and Proxmox 8006"],
   "15-business-regression.png": ["Business access works and management stays blocked", "From the workstation after recovery: the file server name resolves to 10.10.20.20, the IT share opens, and Proxmox 8006 is denied.", "PowerShell results for DNS, the IT share and a denied Proxmox connection from the workstation"],
+  "31-dc-backup-alert.png": ["A later, separate stale-backup alert on DC01", "The restored DC01 backup monitor fails: the last successful backup is 56.94 hours old and only two System State recovery versions exist against a target of seven.", "PowerShell output of the DC backup health check reporting FAILED for NOVA-DC01 with a 56.94-hour-old backup and two recovery versions"],
+  "35-dc-backup-recovered.png": ["The DC01 backup recovers", "A subsequent backup succeeded: the catalogue lists three versions that can recover System State, and the Windows Backup log records a success event (ID 4). A listed version is not a tested restore.", "wbadmin get versions output listing three System State-capable versions, followed by the latest Windows Backup event 4"],
   "diagram-01-network.png": ["How the networks fit together", "Both VPNs enter through the home router's two forwarded UDP ports, terminate on pfSense as separate tunnels and reach the VLANs on the internal trunk.", "Diagram of the physical host, Proxmox bridges, pfSense, both WireGuard tunnels and the five VLANs"],
   "diagram-02-packet.png": ["Inner and outer packets", "The inner TCP request travels inside an outer encrypted UDP packet. Each service still checks access after decryption.", "Diagram of an administrator request travelling inside the WireGuard tunnel to Proxmox"],
   "diagram-03-ddns.png": ["DNS updates and VPN traffic take different paths", "pfSense updates the DNS record through Cloudflare's API; the WireGuard traffic itself goes straight to the home router.", "Diagram separating the DDNS update path from the VPN traffic path"],
 };
-const clean = (s: string) => s.replace(/\bCR-[A-Z0-9]+\b,?\s*/g, "").replace(/^Original /, "").trim();
+const clean = (s: string) => {
+  // "Original CR-012 screenshot: the check reports…" reads as a sentence once the provenance prefix is dropped.
+  const t = s.replace(/^Original\s+CR-[A-Z0-9]+\s+screenshot:\s*/, "").replace(/\bCR-[A-Z0-9]+\b,?\s*/g, "").replace(/^Original /, "").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 const items = ids.map((id) => {
   if (id.startsWith("gpo:")) {
     const file = id.slice(4); const g = gpo[file];
@@ -80,9 +86,13 @@ const items = ids.map((id) => {
   if (!e) throw new Error("Unknown reviewed image " + id);
   return { key: e.id, src: base + "pdf-evidence/" + e.id + "." + (e.ext === "jpeg" ? "jpg" : "png"), alt: e.alt, title: clean(e.title), caption: captions[e.id] ?? clean(e.caption), w: undefined, h: undefined, pdf: e.pdf ? base + "pdf-journals/" + e.pdf + "#page=" + e.page : undefined, page: e.page as number | undefined };
 });
+// A page may show the same screenshot in two contexts. The first keeps the plain "ev-<id>" anchor (deep links);
+// later copies get a numbered suffix so every id on the page stays unique.
+const used: Map<string, number> = ((Astro.locals as any).__evidenceIds ??= new Map());
+const anchors = items.map((it) => { const n = (used.get(it.key) ?? 0) + 1; used.set(it.key, n); return n === 1 ? "ev-" + it.key : `ev-${it.key}-${n}`; });
 ---
 <div class="files01-document-images machine-evidence">
-  {items.map((it) => <figure id={"ev-" + it.key}>
+  {items.map((it, i) => <figure id={anchors[i]}>
     <a href={it.src} target="_blank" rel="noopener" aria-label={"Open the full-size screenshot: " + it.title}><img src={it.src} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" /></a>
     <figcaption><strong>{it.title}</strong><p><Fragment set:html={it.caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"([^"]*\bCR-[A-Z0-9]+\b[^"]*)"/g, "<code>$1</code>")} /> <a class="ev-open" href={it.src} target="_blank" rel="noopener">Open full size</a>{it.pdf && <Fragment> · <a class="ev-source" href={it.pdf}>Original journal, page {it.page}</a></Fragment>}{(it as any).journal && <Fragment> · <a class="ev-source" href={(it as any).journal}>Group Policy journal</a></Fragment>}</p></figcaption>
   </figure>)}
