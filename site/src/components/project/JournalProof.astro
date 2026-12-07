@@ -1,0 +1,15 @@
+---
+interface Props {items:{file:string;caption:string;page:number}[]}
+const {items}=Astro.props;
+const base=import.meta.env.BASE_URL;
+---
+<div class="journal-proof-grid">
+{items.map(item=><figure class="journal-proof"><a href={base+"journal-archive/cr-016/assets/"+item.file} target="_blank" rel="noopener noreferrer"><img src={base+"journal-archive/cr-016/assets/"+item.file} loading="lazy" decoding="async" alt={item.caption}/></a><figcaption>{item.caption} <a class="textlink" href={base+"pdf-journals/Journal-CR-016.pdf#page="+item.page}>Original journal, page {item.page} ↗</a></figcaption></figure>)}
+</div>
+<style>
+.journal-proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:18px 0}
+.journal-proof{margin:0;padding:10px;border:1px solid var(--rule);background:var(--surface);min-width:0}
+.journal-proof img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;background:var(--soft)}
+.journal-proof figcaption{font-size:.86rem;color:var(--ink);margin:8px 0 0}
+.journal-proof figcaption a{display:block}
+</style>

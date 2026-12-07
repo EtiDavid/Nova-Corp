@@ -1,0 +1,89 @@
+---
+/**
+ * Genuine evidence screenshots in context, with a visible way to open the full-size image.
+ * Ids are reviewed figures from approvedPdfEvidence.json, "cra:<id>" for the sanitized remote-onboarding figures,
+ * or "gpo:<file>" for the original Group Policy screenshots published in public/evidence.
+ * Captions say what the figure proves; CR numbers are stripped from captions (they stay in the journal links).
+ */
+import approved from "../../data/approvedPdfEvidence.json";
+import cra from "../../data/craEvidence.json";
+interface Props { ids: string[] }
+const { ids } = Astro.props;
+const base = import.meta.env.BASE_URL;
+// Plain-language captions already approved on the FILES01 page.
+const captions: Record<string, string> = {
+  "fileserver-proxmox-hardware": "The Proxmox hypervisor view of the file server, showing its virtual hardware specifications, including CPU, memory and disks.",
+  "fileserver-department-inventory": "PowerShell displays the file server’s running services and the five departmental shared folders.",
+  "fileserver-installer-missing-virtio": "Windows Setup cannot see the virtual disks until the storage driver is installed.",
+  "fileserver-virtio-loaded-disks": "Both virtual disks become available after loading the VirtIO storage driver.",
+  "fileserver-qemu-guest": "The guest agent and virtual network adapter are working inside Windows.",
+  "fileserver-smb-session": "The server displays a recorded SMB connection using SMB 3.1.1.",
+  "dfs-targets-online-audit": "All five department addresses point to reachable shared folders on the file server.",
+  "dfs-client-mapped-drive": "Moyo’s mapped department drive is accessible from her workstation.",
+  "fileserver-client-baseline": "Moyo can access her IT folder. The Finance check is visible, but its result is not shown in this screenshot.",
+  "permission-denial-observed": "In a separate permission test, Windows refuses to open a restricted test folder in IT.",
+  "vss-previous-versions": "Windows displays an earlier saved version of a Finance document that can be restored.",
+  "fileserver-backup-gui": "Windows Server Backup protects the company data drive (D:) to the backup drive (B:) each evening at 10 PM.",
+  "backup-original-recovered-hash": "The restored file matches the original file’s SHA-256 fingerprint, confirming that its contents were recovered intact.",
+  "fileserver-scheduled-backup-pass": "Windows records the start and successful completion of a scheduled backup.",
+  "fileserver-backup-schedule": "The backup schedule protects company data on D: to B: at 22:00.",
+  "backup-disk-offline": "When the backup disk is offline, Windows cannot locate the backup destination.",
+  "backup-sha256-match": "The recovered file’s fingerprint matches the original.",
+};
+// Original Group Policy screenshots (public/evidence), already published on the policy pages.
+const gpo: Record<string, [string, string, string]> = {
+  "01-contractor-usb-gpo-link.png": ["The contractor policy is linked to the Contractors OU", "Group Policy Management shows the removable-storage policy linked to the Contractors OU. This is the configured link.", "Group Policy Management showing the contractor removable-storage policy linked to the Contractors OU"],
+  "02-usb-deny-all-removable-storage-enabled.png": ["Deny all removable storage is enabled", "The policy editor shows the setting enabled under User Configuration. It shows the configuration, not a blocked drive.", "Group Policy editor showing All Removable Storage classes: Deny all access enabled"],
+  "03-contractor-user-gpresult.png": ["John Shaw’s policy result", "gpresult in John Shaw’s session lists the contractor restriction and the company wallpaper as applied user policies.", "gpresult output for John Shaw listing the applied user Group Policy Objects"],
+  "04-workstation-baseline-gpo-link.png": ["The workstation baseline is linked to the Workstations OU", "Group Policy Management shows the workstation security baseline linked to the Workstations OU.", "Group Policy Management showing the workstation baseline linked to the Workstations OU"],
+  "05-firewall-gpo-configuration.png": ["Windows Firewall settings in the baseline", "The baseline turns Windows Defender Firewall on for all three profiles. It shows the configuration, not each workstation’s effective state.", "Group Policy editor showing Windows Defender Firewall profile settings in the workstation baseline"],
+};
+// Sanitized figures of the administrator-VPN journal (public/journal-archive/cr-016/assets). Keys, endpoints,
+// public addresses and hostnames are masked in the originals. The DDNS status figure is not used because one
+// digit of the cached public address remains visible.
+const cr16: Record<string, [string, string, string]> = {
+  "01-wan-rules.png": ["The WAN rules after the administrator VPN was added", "pfSense WAN rules: the automatic bogon block, the employee WireGuard port 51820, and two logged rules for the administrator port 51821 (approved local endpoints, then sources outside the home network). The home subnet is masked.", "pfSense WAN rule table with four rules for bogon networks and the WireGuard ports 51820 and 51821"],
+  "02-router-forwarding.png": ["Only the two WireGuard ports are forwarded", "The home router forwards UDP 51820 and 51821 to pfSense and nothing else; independent port sharing is off. The private WAN address is masked.", "Home router port-sharing list with two WireGuard entries for ports 51820 and 51821"],
+  "03-external-handshake.png": ["The administrator tunnel from a mobile network", "The administrator laptop on a hotspot: tunnel address 10.10.70.11/32, a handshake 30 seconds old and traffic both ways. Keys and the endpoint are masked.", "WireGuard client showing an active administrator tunnel with a recent handshake and allowed IPs"],
+  "04-external-management.png": ["Management services reached through the tunnel", "From the hotspot, pfSense 443 and Proxmox 8006 and 22 are True from source 10.10.70.11 on the administrator tunnel. This proves the network path, not a sign-in.", "Three PowerShell Test-NetConnection results showing TcpTestSucceeded True through NOVA-ADMIN-HOST"],
+  "05-public-port-denials.png": ["A direct public connection fails", "Without the tunnel, TCP 443 to the home public address fails while ping answers. The public address is cropped; all five direct ports failed.", "PowerShell result with PingSucceeded True and TcpTestSucceeded False"],
+  "06-unregistered-peer.png": ["An unregistered key gets nothing back", "A test peer with an unregistered key claims 10.10.70.11: the interface says Active, but 0 B were received and no handshake happened.", "WireGuard client showing an unregistered test peer with 0 B received"],
+  "07-wrong-key-denial.png": ["The unregistered key cannot reach management", "Through the unregistered tunnel, TCP 443 to the firewall fails. A claimed address alone is not enough.", "PowerShell result showing a failed connection through the unauthorized test tunnel"],
+  "12-firewall-stop.png": ["The firewall VM is stopped on purpose", "In the controlled exercise, VM 100 (the firewall) is shut down gracefully from the local console.", "Proxmox console showing VM 100 stopped"],
+  "13-management-outage.png": ["Remote management stops with the firewall", "While the firewall is stopped, Proxmox 8006 over the administrator VPN fails, as expected.", "PowerShell result showing a failed connection to Proxmox port 8006"],
+  "14-management-recovery.png": ["Management returns after the firewall is restarted", "After recovery from the local console, pfSense 443 and Proxmox 8006 work again through the administrator VPN.", "PowerShell results showing successful connections to pfSense 443 and Proxmox 8006"],
+  "15-business-regression.png": ["Business access works and management stays blocked", "From the workstation after recovery: the file server name resolves to 10.10.20.20, the IT share opens, and Proxmox 8006 is denied.", "PowerShell results for DNS, the IT share and a denied Proxmox connection from the workstation"],
+  "diagram-01-network.png": ["How the networks fit together", "Both VPNs enter through the home router's two forwarded UDP ports, terminate on pfSense as separate tunnels and reach the VLANs on the internal trunk.", "Diagram of the physical host, Proxmox bridges, pfSense, both WireGuard tunnels and the five VLANs"],
+  "diagram-02-packet.png": ["Inner and outer packets", "The inner TCP request travels inside an outer encrypted UDP packet. Each service still checks access after decryption.", "Diagram of an administrator request travelling inside the WireGuard tunnel to Proxmox"],
+  "diagram-03-ddns.png": ["DNS updates and VPN traffic take different paths", "pfSense updates the DNS record through Cloudflare's API; the WireGuard traffic itself goes straight to the home router.", "Diagram separating the DDNS update path from the VPN traffic path"],
+};
+const clean = (s: string) => s.replace(/\bCR-[A-Z0-9]+\b,?\s*/g, "").replace(/^Original /, "").trim();
+const items = ids.map((id) => {
+  if (id.startsWith("gpo:")) {
+    const file = id.slice(4); const g = gpo[file];
+    if (!g) throw new Error("Unknown Group Policy screenshot " + id);
+    return { key: file.replace(/\.png$/, ""), src: base + "evidence/" + file, alt: g[2], title: g[0], caption: g[1], w: undefined, h: undefined, pdf: undefined as string | undefined, page: undefined as number | undefined, journal: base + "journals/CR-006_Group_Policy_Management_Beautified/" };
+  }
+  if (id.startsWith("cr16:")) {
+    const file = id.slice(5); const g = cr16[file];
+    if (!g) throw new Error("Unknown administrator-VPN figure " + id);
+    return { key: "cr16-" + file.replace(/\.png$/, ""), src: base + "journal-archive/cr-016/assets/" + file, alt: g[2], title: g[0], caption: g[1], w: undefined, h: undefined, pdf: undefined as string | undefined, page: undefined as number | undefined, journal: undefined };
+  }
+  if (id.startsWith("cra:")) {
+    const e: any = cra.entries.find((x: any) => x.id === id.slice(4));
+    if (!e) throw new Error("Unknown onboarding evidence " + id);
+    // A quoted rule description is a literal recorded object name: show it as code; prose drops the change ID.
+    const caption = e.caption.replace(/the CR-A rule/g, "the new rule");
+    return { key: e.id, src: base + e.file, alt: e.alt, title: e.title, caption, w: e.w, h: e.h, pdf: undefined as string | undefined, page: undefined as number | undefined };
+  }
+  const e: any = approved.entries.find((x: any) => x.id === id);
+  if (!e) throw new Error("Unknown reviewed image " + id);
+  return { key: e.id, src: base + "pdf-evidence/" + e.id + "." + (e.ext === "jpeg" ? "jpg" : "png"), alt: e.alt, title: clean(e.title), caption: captions[e.id] ?? clean(e.caption), w: undefined, h: undefined, pdf: e.pdf ? base + "pdf-journals/" + e.pdf + "#page=" + e.page : undefined, page: e.page as number | undefined };
+});
+---
+<div class="files01-document-images machine-evidence">
+  {items.map((it) => <figure id={"ev-" + it.key}>
+    <a href={it.src} target="_blank" rel="noopener" aria-label={"Open the full-size screenshot: " + it.title}><img src={it.src} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" /></a>
+    <figcaption><strong>{it.title}</strong><p><Fragment set:html={it.caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"([^"]*\bCR-[A-Z0-9]+\b[^"]*)"/g, "<code>$1</code>")} /> <a class="ev-open" href={it.src} target="_blank" rel="noopener">Open full size</a>{it.pdf && <Fragment> · <a class="ev-source" href={it.pdf}>Original journal, page {it.page}</a></Fragment>}{(it as any).journal && <Fragment> · <a class="ev-source" href={(it as any).journal}>Group Policy journal</a></Fragment>}</p></figcaption>
+  </figure>)}
+</div>

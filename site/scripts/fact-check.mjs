@@ -15,13 +15,22 @@ const rows = [
   ["Shadow copy times", "07:00", "/systems/nova-files01/"], ["Wrong DNS server in the DNS incident", "192.0.2.53", "/incidents/dns-client-outage/"],
   ["Wrong DNS record in the two-faults incident", "192.0.2.44", "/incidents/two-faults-one-symptom/"], ["Wrong gateway", "192.168.178.254", "/incidents/proxmox-default-gateway/"],
   ["Right gateway", "192.168.178.1", "/incidents/proxmox-default-gateway/"], ["Operating system", "Windows Server 2025", "/systems/nova-files01/"],
-  ["Documented OUs", "16", "/learn/active-directory/"], ["Group Policy objects", "seven", "/policies/"],
+  ["Documented OUs", "16", "/directory/"], ["Group Policy objects", "seven", "/policies/"],
 ];
 let bad = 0; const out = ["| Fact | Value | In source docs | On the site page |", "| --- | --- | --- | --- |"];
 for (const [label, v, page] of rows) { const inDocs = docsText.includes(v.trim()); const inPage = pageText(page).includes(v.trim()) || pageText(page).toLowerCase().includes(v.trim().toLowerCase()); if (!inDocs || !inPage) bad++; out.push(`| ${label} | ${v.trim()} | ${inDocs ? "yes" : "**NO**"} | ${inPage ? "yes (" + page + ")" : "**NO** (" + page + ")"} |`); }
 // counts from the content model against the home page
 const facts = JSON.parse(read("src/content/nova/facts.json")); const home = pageText("/");
-const count = (dir) => readdirSync(dir).filter(f => f.endsWith(".json")).length;
-const nums = [["Systems on the map", count("src/content/nova/systems")], ["VLANs", facts.vlans.length], ["Incidents (deferred test not counted)", readdirSync("src/content/incidents").filter(f => f.endsWith(".md") && !/^type: "deferred"/m.test(read(join("src/content/incidents", f)))).length]];
-for (const [l, n] of nums) { const ok = new RegExp("\\b" + n + "\\b").test(home); if (!ok) bad++; out.push(`| ${l} (content model) | ${n} | n/a | ${ok ? "yes (home)" : "**NO** (home)"} |`); }
+const pf = JSON.parse(read("src/data/project-first.json")); 
+// The hero no longer carries a metric strip or progress counter (v2 standard: no status clutter in the hero).
+// The same counts are checked where they are shown now: the master map and the roadmap.
+const homeHtml = read("dist/index.html"); const roadText = pageText("/roadmap/");
+const closed = pf.road.filter(r=>["closed","conditional"].includes(r.status)).length;
+const zones = (homeHtml.match(/class="zone [a-z]+" id="zone\d+"/g)||[]).length;
+const checks = [
+  ["Configured network segments (VLAN zones on the master map)", facts.vlans.length+" zones", zones===facts.vlans.length],
+  ["Numbered closures (roadmap)", closed+" of "+pf.road.length+" changes closed", roadText.includes(closed+" of "+pf.road.length+" changes closed")],
+  ["Domain controllers (master map)", "NOVA-DC01 and NOVA-DC02", home.includes("NOVA-DC01") && home.includes("NOVA-DC02")],
+  ["Local monitoring (map dependency view)", "4 systems with local health checks", pf.presets.monitor.ids.length===4 && pf.presets.monitor.text.includes("four systems")]];
+for(const [label,expected,ok] of checks){if(!ok)bad++;out.push("| "+label+" | "+expected+" | n/a | "+(ok?"yes":"**NO**")+" |");}
 console.log(out.join("\n")); console.log(bad ? `\n${bad} mismatch(es)` : "\nAll facts match."); process.exit(bad ? 1 : 0);

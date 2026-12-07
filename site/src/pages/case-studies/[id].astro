@@ -1,0 +1,138 @@
+---
+/**
+ * The two investigations recorded only in the CR-016 journal, on the shared incident view (v2 Step 9).
+ * Every command, result and caption below is taken from the CR-016 public journal pages named in each step.
+ * The URLs /case-studies/acl/ and /case-studies/console/ are kept.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import IncidentView from "../../components/incidents/IncidentView.astro";
+import { D } from "../../lib/project-first.mjs";
+import { md } from "../../lib/incident-structure";
+type Proof = { file: string; caption: string; page: number };
+type Step = { title: string; why: string; cmd?: string; method?: string; expected?: string; actual: string; meaning?: string; proof?: Proof[] };
+type Case = { type: string; status: string; problem: string; why: string; steps: Step[]; cause: string; solution: string; validation: string; lessons: string; pages: [string, number][]; related: [string, [string, string][]][]; figures?: { file: string; title: string; alt: string }[] };
+const cases: Record<string, Case> = {
+  acl: {
+    type: "real", status: "Scoped paths protected and verified; wider drive-root permissions remain open",
+    problem: "While preparing a monitoring job that would run as SYSTEM on the three Windows servers, the administrator checked who could change the scripts it would run. Ordinary signed-in users could modify them. Nothing had failed and no misuse was found: this is a security finding, not an exploited incident.",
+    why: "A task that runs as SYSTEM trusts the files it starts. If an ordinary user can change those files or their folder, scheduled automation can become a way to gain administrator rights.",
+    steps: [
+      { title: "Check who can change the privileged automation paths",
+        why: "The monitoring job was designed to execute as SYSTEM, so its folder, script and every parent folder had to be writable only by administrators.",
+        cmd: "icacls 'C:\\'\nicacls 'C:\\NovaAdmin'\nicacls 'C:\\NovaAdmin\\Monitoring'\nicacls 'C:\\NovaAdmin\\Monitoring\\Test-NovaInfrastructureHealth.ps1'\nGet-Acl 'C:\\NovaAdmin' | Select-Object Owner,AreAccessRulesProtected",
+        expected: "Only SYSTEM and Administrators can write to the administrative folder, the Monitoring folder and the script.",
+        actual: "NT AUTHORITY\\Authenticated Users:(M) on C:\\NovaAdmin, the monitoring directory and the script, inherited or explicitly copied. All three Windows servers inherited the excessive access from the C: root. No evidence of actual exploitation was found.",
+        meaning: "Modify includes writing and deleting, so an ordinary user could have changed what the SYSTEM task runs. A valid signature alone does not remove this exposure. Journal page 33.",
+        proof: [{ file: "23-acl-before.png", page: 34, caption: "Figure 22 — Ordinary authenticated users have Modify on privileged automation paths." }] },
+      { title: "Find what already runs from these paths",
+        why: "Before changing permissions, any existing SYSTEM task that starts a script from these folders had to be known, and stopped if it was exposed.",
+        method: "A scheduled-task action filter for tasks that reference NovaAdmin. The journal records the result, not the exact filter command.",
+        actual: "DC01 had Nova DC Backup Health Monitor and Nova DC Backup Retention; FILES01 had Nova Backup Health Monitor; DC02 had no matching task. All three used -ExecutionPolicy Bypass, and FILES01's backup-health script inherited Modify. The two DC01 tasks were disabled; the FILES01 task was disabled before its folder was changed. The Windows Server Backup jobs themselves were not disabled.",
+        meaning: "Disabling a task stops future scheduled launches but does not necessarily end a run already in progress. Journal page 34." },
+      { title: "Record the current permissions before changing them",
+        why: "A change to security descriptors needs a record of what was there before.",
+        method: "A recursive inventory of path, owner, inheritance state and SDDL, rejecting reparse points; the original security descriptors were exported as CSV.",
+        actual: "DC01 reported 193 inventoried objects, DC02 8 and FILES01 66 (an earlier inventory). All reported objects were owned by Administrators.",
+        meaning: "The CSV is an audit record. It is not automatically a tested rollback. Journal page 34." },
+      { title: "Protect only the administrative folders",
+        why: "Reset the scoped paths without touching the rest of the system drive, where a recursive reset could disrupt Windows, Active Directory or installed applications.",
+        cmd: "$Acl.SetAccessRuleProtection($true, $false)\n# Remove old ACEs on the selected object, set Administrators owner,\n# add SYSTEM and Administrators FullControl rules, then:\nSet-Acl -LiteralPath $Item.FullName -AclObject $Acl",
+        expected: "Each scoped object owned by Administrators, with only SYSTEM and Administrators allowed.",
+        actual: "Scoped objects verified: DC01 13, DC02 6, FILES01 8, 27 in total, and the script signature Valid on each server.",
+        meaning: "The administrative root, Scripts and Monitoring subtrees were protected. The C: root's excessive permissions were not changed and remain a separate open issue. Journal page 35.",
+        proof: [{ file: "24-acl-after.png", page: 35, caption: "Figure 23 — DC01 shows the protected administrative root, Monitoring and script with only SYSTEM and Administrators Full Control." }] },
+      { title: "Run the signed task and check a fresh result",
+        why: "A task that was registered is not proof that it ran. The check had to see a new run, a new report and a new event after the start time.",
+        cmd: "Start-ScheduledTask -TaskName 'Nova Infrastructure Health Monitor'\nGet-ScheduledTaskInfo -TaskName 'Nova Infrastructure Health Monitor'",
+        expected: "Last result 0 and a new Application event 1600 on each server.",
+        actual: "DC01, DC02 and FILES01 each ran the task with result 0 and logged a new event 1600 within seconds of the run. Before scheduling, each task checked the expected signed SHA-256, the signer and machine trust, and ran with AllSigned for the task only.",
+        meaning: "The protected script ran as intended from the protected folder. Journal pages 33 and 36.",
+        proof: [{ file: "22-code-signing-valid.png", page: 33, caption: "The signed monitoring script returned Authenticode status Valid." }] },
+    ],
+    cause: "The C: root of all three Windows servers gave Authenticated Users Modify, and the administrative folders inherited it. Any script placed under C:\\NovaAdmin was therefore writable by ordinary users, including scripts meant to run as SYSTEM.",
+    solution: "Existing SYSTEM tasks that used the exposed paths were found and disabled. After recording the current permissions, the administrative root, Scripts and Monitoring folders were reset to Administrators ownership with only SYSTEM and Administrators allowed. Scripts were signed and the new monitoring task runs with AllSigned. The C: root itself was deliberately not reset.",
+    validation: "27 scoped objects were verified across the three servers with Valid signatures, and the new task produced result 0 and event 1600 on each. The narrow parent delete-child guard passed for the new task. No ordinary-user effective-access test (a negative test) and no full host security audit were completed.",
+    lessons: "Check the folder and every parent folder of a script that runs with high privileges, not only the file. Scoped remediation and full host hardening are different outcomes: the drive-root permissions remain open, and a negative test with an ordinary account is still to do.",
+    pages: [["Security finding, journal page 33", 33], ["Containment and inventory, page 34", 34], ["Scoped remediation results, page 35", 35], ["Scheduled monitoring runs, page 36", 36]],
+    related: [["Machines", [["NOVA-DC01", "systems/nova-dc01/"], ["NOVA-DC02", "systems/nova-dc02/"], ["NOVA-FILES01", "systems/nova-files01/"]]], ["Technologies and settings", [["NTFS permissions", "learn/smb/"], ["Monitoring and health checks", "capabilities/monitoring/"], ["Script signing", "glossary/#authenticode"]]], ["Related investigations", [["The access checker predicted a false denial", "incidents/group-acl-name-mismatch/"], ["The domain controller backup was two days old", "incidents/dc-backup-stale/"]]]],
+  },
+  console: {
+    type: "controlled", status: "Firewall restored from the local console; business access and the management boundary rechecked",
+    problem: "The pfSense firewall runs as a virtual machine on the same Proxmox host whose normal remote management is routed through it. In this planned exercise the firewall VM was stopped on purpose, which also cut the administrator's normal remote route to Proxmox.",
+    why: "If recovery depends on the VPN being repaired first, a firewall failure locks the administrator out. The exercise tested a recovery path that does not go through the firewall: the local VMware console on the physical host.",
+    steps: [
+      { title: "Reach Proxmox through the independent console",
+        why: "Recovery must start from a path that does not depend on the firewall.",
+        cmd: "hostname\nqm list\nqm status\nqm status 100",
+        expected: "Proxmox answers on the local console and VM 100 (the firewall) is running.",
+        actual: "The physical VMware console reached nova-prox01 and read-only inventory confirmed VM100 running. qm status without a VM ID produced \"400 not enough arguments\"; the corrected command was qm status 100.",
+        meaning: "The console path worked. The failed command is kept because it shows qm status needs a VM ID. Journal pages 24–25.",
+        proof: [{ file: "11-proxmox-inventory.png", page: 25, caption: "Figure 10 — VM inventory plus a failed command and correction. qm status needs the target VM ID." }] },
+      { title: "Stop the firewall gracefully",
+        why: "A graceful shutdown cuts the remote route without deleting or damaging the VM.",
+        cmd: "date\nqm shutdown 100\nqm status 100",
+        expected: "VM 100 shows stopped.",
+        actual: "The pre-shutdown timestamp was recorded and VM100 then showed stopped.",
+        meaning: "The fault was in place. Journal page 25.",
+        proof: [{ file: "12-firewall-stop.png", page: 25, caption: "Figure 11 — VM100 stopped intentionally in the controlled failure exercise." }] },
+      { title: "Confirm the normal management route is down",
+        why: "The exercise only proves something if the normal route really failed.",
+        method: "A connection test to Proxmox on TCP 8006 over the administrator VPN.",
+        expected: "The connection fails while the firewall is stopped.",
+        actual: "Proxmox TCP 8006 over the admin VPN failed, as expected.",
+        meaning: "The local console was now the only recovery route. Journal page 26.",
+        proof: [{ file: "13-management-outage.png", page: 26, caption: "Figure 12 — Normal admin TCP 8006 failed while the firewall was stopped." }] },
+      { title: "Start the firewall from the console",
+        why: "Restore the firewall without using the network path it provides.",
+        cmd: "# Recovery procedure used via independent console:\nqm start 100\nqm status 100",
+        actual: "The actual qm start terminal output and a precise recovery time were not captured.",
+        meaning: "The recovery is shown by the service tests that followed, not by the start command's output. Journal page 25." },
+      { title: "Check management and business access again",
+        why: "Recovery must bring back the approved administrator path without giving the employee network access to management.",
+        cmd: "Resolve-DnsName nova-files01.nova.corp\nTest-Path '\\\\nova-files01\\IT'\nTest-NetConnection 10.10.10.2 -Port 8006",
+        expected: "Administrator: pfSense HTTPS and Proxmox TCP 8006 work again. Employee workstation: the file server resolves and the IT share opens, but Proxmox management is denied.",
+        actual: "From the authorized administrator peer, pfSense HTTPS and Proxmox TCP 8006 were True again. From the standard workstation, the DNS record returned 10.10.20.20, IT share access returned True, and the management port was denied from 10.10.40.100.",
+        meaning: "PASS for service recovery and for the business and management boundary within the tested scope. Journal pages 26–27.",
+        proof: [{ file: "14-management-recovery.png", page: 26, caption: "Figure 13 — pfSense TCP 443 and Proxmox TCP 8006 recovered through the admin VPN." }, { file: "15-business-regression.png", page: 27, caption: "Figure 14 — Business functionality survives recovery without granting client management access." }] },
+    ],
+    cause: "This was a planned test, not a fault. The finding is the dependency it exposed: the firewall VM sits inside the hypervisor whose normal remote management is routed through it, so stopping the firewall also stops normal remote management of Proxmox.",
+    solution: "The firewall VM was started again from the local VMware console on the physical host, which does not depend on the firewall.",
+    validation: "After recovery, the administrator's pfSense HTTPS and Proxmox TCP 8006 tests were True again, and a standard workstation resolved the file server, opened the IT share and was still denied Proxmox management. The exact start output and recovery time were not captured.",
+    lessons: "Keep a recovery path that does not pass through the system being recovered. The local console is independent of the pfSense guest, not of the physical host: the host is still a single point of failure. This was a controlled firewall stop, not a physical-host recovery, and no recovery time is claimed. A second planned exercise (a deliberately excessive firewall rule) was deferred and not performed.",
+    pages: [["The circular dependency, journal page 24", 24], ["Controlled firewall VM outage, page 25", 25], ["Recovery tests, page 26", 26], ["Business regression check, page 27", 27]],
+    related: [["Machines", [["NOVA-FW01", "systems/nova-fw01/"], ["NOVA-PROX01", "systems/nova-prox01/"], ["NOVA-CLIENT", "systems/nova-client/"]]], ["Technologies and settings", [["Backup and recovery", "recovery/"], ["Administrator VPN", "systems/nova-fw01/#wireguard-admin"], ["Console recovery on the firewall page", "systems/nova-fw01/#console-recovery"]]], ["Related investigations", [["The Proxmox web interface went down", "incidents/proxmox-webgui-outage/"], ["Proxmox lost its default gateway", "incidents/proxmox-default-gateway/"]]]],
+    figures: [{ file: "diagram-04-recovery.png", title: "Local physical console breaks the dependency loop", alt: "Original CR-016 Diagram 4: the local VMware console reaches Proxmox even when its pfSense guest is offline" }],
+  },
+};
+export function getStaticPaths() { return D.cases.filter((c: any) => !c.link).filter((c: any) => c.id !== "secure-remote-access").map((c: any) => ({ params: { id: c.id }, props: { id: c.id } })); }
+const { id } = Astro.props as { id: string };
+const c = D.cases.find((x: any) => x.id === id)!;
+const x = cases[id];
+if (!x) throw Error("No investigation record for case study " + id);
+const base = import.meta.env.BASE_URL;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const stepHtml = (s: Step) => [
+  `<p class="inc-field"><strong>Why:</strong> ${esc(s.why)}</p>`,
+  s.cmd ? `<div class="inc-command"><p class="inc-label">Command or method, as recorded</p><pre><code>${esc(s.cmd)}</code></pre></div>` : "",
+  s.method ? `<p class="inc-field"><strong>Method:</strong> ${esc(s.method)}</p>` : "",
+  s.expected ? `<p class="inc-field inc-expected"><strong>Expected:</strong> ${esc(s.expected)}</p>` : "",
+  `<p class="inc-field inc-actual"><strong>Actual:</strong> ${esc(s.actual)}</p>`,
+  s.meaning ? `<p class="inc-field"><strong>Interpretation:</strong> ${esc(s.meaning)}</p>` : "",
+].join("");
+const parts = {
+  problem: await md(x.problem), why: await md(x.why), investigationNote: "",
+  steps: x.steps.map((s, i) => ({ n: i + 1, title: s.title, html: stepHtml(s), proof: s.proof })),
+  cause: await md(x.cause), solution: await md(x.solution), validation: await md(x.validation), lessons: await md(x.lessons),
+};
+const pdf = base + "pdf-journals/Journal-CR-016.pdf#page=";
+const journal = [
+  { label: "CR-016 — privileged admin VPN and management-plane isolation journal", href: base + "journals/Journal-CR-016/", kind: "Complete original record", master: true },
+  ...x.pages.map(([label, p]) => ({ label, href: pdf + p, kind: "Exact page" })),
+  { label: "Change record", href: base + "changes/CR-016/", kind: "Change history" },
+];
+const related = x.related.map(([n, xs]) => [n, xs.map(([l, h]) => [l, base + h])] as [string, [string, string][]]);
+const figures = (x.figures ?? []).map((f) => ({ src: base + "journal-archive/cr-016/assets/" + f.file, title: f.title, alt: f.alt }));
+---
+<BaseLayout title={c.title} description={c.problem} breadcrumbs={[{ label: "Home Lab Incidents", href: "incidents/" }, { label: c.title }]}>
+  <IncidentView slug={id} title={c.title} type={x.type} status={x.status} parts={parts} journal={journal} figures={figures} figuresNote="This drawing was published in the original journal to explain the recovery path. It is not a screenshot." related={related} />
+</BaseLayout>

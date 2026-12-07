@@ -13,10 +13,10 @@ lines: ["identity"]
 segment: null
 pin: { col: 70.8, row: 10.8 }
 shortTitle: "DC01 went offline. Sign-ins kept working through DC02."
-saw: "I took the main domain controller offline on purpose."
-cause: "A controlled outage: the question was whether sign-ins depend on DC01."
-fix: "No repair was needed: the workstation found DC02 and kept working."
-proof: "After DC01 came back I checked its services and all five Active Directory replication partitions."
+saw: "The lab deliberately stopped DC01 to test sign-in continuity."
+cause: "The exercise checked whether a work computer could find DC02 when DC01 was unavailable."
+fix: "The workstation found DC02 and continued to sign in."
+proof: "After DC01 returned, the lab checked the services and all five directory replication partitions."
 limits: "Signing in through DC02 is not a server restore. A complete System State restore of a domain controller has not been demonstrated."
 copyStatus: "rewritten"
 ---

@@ -41,7 +41,7 @@ export const areas: Area[] = [
     question: "How are company systems separated?",
     description: "Follow traffic through pfSense and the network areas around it.",
     accent: "blue", systemIds: ["nova-fw01", "nova-client", "nova-dc01", "nova-files01"],
-    facts: ["Five configured VLANs; WireGuard is a separate remote-access tunnel.", "The last reviewed pfSense configuration contains 17 firewall rules.", "Dedicated privileged management-plane isolation is still deferred."],
+    facts: ["Five VLANs separate devices inside the lab.", "The November export contains 17 firewall rules.", "Employees and administrators use separate WireGuard tunnels."],
     sourceUrl: docs + "NETWORK.md"
   },
   {

@@ -49,7 +49,7 @@ try {
   await mobile.locator("#hx-explorer").screenshot({path:out+"/lab-focused-guest-mobile.png"});
   await mobile.locator('.sb-guest[data-id="nova-files01"]').click();
   await mobile.waitForURL("**/systems/nova-files01/");
-  const fileEvidence=mobile.locator(".files01-pilot .files01-document-images").first();
+  const fileEvidence=mobile.locator(".machine-profile .files01-document-images").first();
   await fileEvidence.scrollIntoViewIfNeeded();
   for(const img of await fileEvidence.locator("img").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}
   await fileEvidence.screenshot({path:out+"/fileserver-original-evidence-mobile.png"});
@@ -69,7 +69,7 @@ try {
   await desktop.goto(host+"/systems/nova-fw01/",{waitUntil:"domcontentloaded"});
   await desktop.addStyleTag({content:".v4-header{position:relative!important}"});
   await desktop.screenshot({path:out+"/fw01-profile-top-desktop.png"});
-  await desktop.locator(".infra-profile .content-section").last().scrollIntoViewIfNeeded();
+  await desktop.locator(".machine-profile .dc-section").last().scrollIntoViewIfNeeded();
   await desktop.screenshot({path:out+"/fw01-complete-source-desktop.png"});
   await desktop.goto(host+"/reference/explore/systems/NOVA-FW01/",{waitUntil:"domcontentloaded"});
   await desktop.addStyleTag({content:".v4-header{position:relative!important}"});
@@ -80,7 +80,7 @@ try {
   await mobile.goto(host+"/systems/nova-fw01/",{waitUntil:"domcontentloaded"});
   await mobile.addStyleTag({content:".v4-header{position:relative!important}"});
   await mobile.screenshot({path:out+"/fw01-profile-top-mobile.png"});
-  await mobile.locator(".infra-profile .content-section").last().scrollIntoViewIfNeeded();
+  await mobile.locator(".machine-profile .dc-section").last().scrollIntoViewIfNeeded();
   await mobile.screenshot({path:out+"/fw01-complete-source-mobile.png"});
   await mobile.goto(host+"/reference/",{waitUntil:"domcontentloaded"});
   await mobile.addStyleTag({content:".v4-header{position:relative!important}"});
@@ -104,23 +104,26 @@ try {
   await mobile.addStyleTag({content:".v4-header{position:relative!important}"});
   await mobile.screenshot({path:out+"/wireguard-incident-mobile.png"});
   await mobile.locator(".incident-master-journal").screenshot({path:out+"/wireguard-journal-mobile.png"});
-  await desktop.goto(host+"/learn/active-directory/",{waitUntil:"domcontentloaded"});
+  await desktop.goto(host+"/directory/",{waitUntil:"domcontentloaded"});
   await desktop.addStyleTag({content:".v4-header{position:relative!important}"});
   await desktop.screenshot({path:out+"/active-directory-glossary-top-desktop.png"});
-  await desktop.locator(".glossary-pilot").scrollIntoViewIfNeeded();
+  await desktop.locator("#ad-inside").scrollIntoViewIfNeeded();
   await desktop.screenshot({path:out+"/active-directory-original-source-desktop.png"});
-  await desktop.locator(".glossary-pilot .content-section").last().screenshot({path:out+"/active-directory-related-original-journals-desktop.png"});
+  await desktop.locator("#journals").screenshot({path:out+"/active-directory-related-original-journals-desktop.png"});
   await desktop.goto(host+"/people/john-shaw/",{waitUntil:"domcontentloaded"});
+  await desktop.locator("#usb-restriction .mx-proof > summary").click();
   await desktop.locator('img[src*="03-contractor-user-gpresult.png"]').scrollIntoViewIfNeeded();
   await desktop.locator('img[src*="03-contractor-user-gpresult.png"]').evaluate(el=>el.decode());
   await desktop.screenshot({path:out+"/john-shaw-original-gpresult-desktop.png"});
-  await mobile.goto(host+"/learn/active-directory/",{waitUntil:"domcontentloaded"});
+  await mobile.goto(host+"/directory/",{waitUntil:"domcontentloaded"});
   await mobile.screenshot({path:out+"/active-directory-source-mobile.png"});
-  await mobile.locator(".glossary-pilot").scrollIntoViewIfNeeded();
+  await mobile.locator("#ad-inside").scrollIntoViewIfNeeded();
   await mobile.screenshot({path:out+"/active-directory-full-source-mobile.png"});
-  for(const slug of ["active-directory","dns","smb","domain-controller","ldap","kerberos","sysvol","netlogon","group-policy","replication","system-state","acl","ntfs","dfs","shadow-copy","vlan","firewall","proxmox","wireguard","tcp"]){for(const [label,page] of [["desktop",desktop],["mobile",mobile]]){await page.goto(host+"/learn/"+slug+"/",{waitUntil:"domcontentloaded"});await page.locator(".glossary-pilot").waitFor({state:"visible"});await page.addStyleTag({content:".v4-header{position:relative!important}"});for(const img of await page.locator(".glossary-pilot img").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}await page.locator(".glossary-pilot details").first().locator("summary").click();await page.screenshot({path:out+"/glossary-"+slug+"-"+label+".png",fullPage:true,animations:"disabled"});}}
+  // Step 5: simple terms redirect to the glossary (captured below); these are the remaining learning pages.
+  for(const slug of ["kerberos","powershell","smb","ntfs","dfs","shadow-copy","wireguard"]){for(const [label,page] of [["desktop",desktop],["mobile",mobile]]){await page.goto(host+"/learn/"+slug+"/",{waitUntil:"domcontentloaded"});await page.locator(".glossary-pilot, .technology-profile").first().waitFor({state:"visible"});await page.addStyleTag({content:".v4-header{position:relative!important}"});for(const img of await page.locator(".glossary-pilot img, .technology-profile img").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}await page.locator(".glossary-pilot details, .technology-profile details").first().locator("summary").click();await page.screenshot({path:out+"/glossary-"+slug+"-"+label+".png",fullPage:true,animations:"disabled"});}}
+  for(const [label,page] of [["desktop",desktop],["mobile",mobile]]){await page.goto(host+"/glossary/#dns",{waitUntil:"networkidle"});await page.screenshot({path:out+"/glossary-dns-"+label+".png"});}
   await mobile.goto(host+"/people/moyo/",{waitUntil:"domcontentloaded"});
-  await mobile.locator("main .content-section").first().scrollIntoViewIfNeeded();
+  await mobile.locator("#how-it-works").scrollIntoViewIfNeeded();
   await mobile.screenshot({path:out+"/moyo-original-source-mobile.png"});
   await desktop.goto(host+"/incidents/backup-target-unavailable/",{waitUntil:"domcontentloaded"});
   await desktop.addStyleTag({content:".v4-header{position:relative!important}"});
@@ -130,8 +133,9 @@ try {
   await desktop.goto(host+"/incidents/dc01-outage/",{waitUntil:"domcontentloaded"});
   await desktop.locator(".pdf-evidence-gallery img").first().evaluate(el=>el.decode());
   await desktop.locator(".pdf-evidence-gallery").screenshot({path:out+"/original-dc01-pdf-evidence-desktop.png"});
-  await desktop.goto(host+"/learn/active-directory/",{waitUntil:"domcontentloaded"});
-  await desktop.locator(".glossary-pilot .files01-document-images").first().screenshot({path:out+"/active-directory-original-pdf-evidence-desktop.png"});
+  await desktop.goto(host+"/directory/",{waitUntil:"domcontentloaded"});
+  await desktop.locator("#controller-lost .mx-proof > summary").click();
+  await desktop.locator("#controller-lost .files01-document-images").first().screenshot({path:out+"/active-directory-original-pdf-evidence-desktop.png"});
   await mobile.goto(host+"/incidents/backup-target-unavailable/",{waitUntil:"domcontentloaded"});
   await mobile.locator(".pdf-evidence-gallery").screenshot({path:out+"/original-backup-pdf-evidence-mobile.png"});
   await desktop.goto(host+"/journals/",{waitUntil:"domcontentloaded"});
@@ -152,7 +156,7 @@ try {
   await mobile.screenshot({path:out+"/cr008-original-journal-reader-mobile.png"});
   await mobile.locator(".pdf-transcription-header").scrollIntoViewIfNeeded();
   await mobile.screenshot({path:out+"/cr008-native-page-reading-mobile.png"});
-  for(const route of ["files/","files/shares/it/","files/shares/finance/","files/shares/hr/","files/shares/management/","files/shares/sales/","files/permissions/","files/dfs/","files/volumes/","files/shadow-copies/","files/backup/","learn/smb/","learn/ntfs/","learn/dfs/","learn/shadow-copy/","incidents/fileserver-subnet/","incidents/file-permission-denial/"]){for(const [label,p] of [["desktop",desktop],["mobile",mobile]]){await p.goto(host+"/"+route,{waitUntil:"domcontentloaded"});await p.locator("h1").first().waitFor({state:"visible"});await p.screenshot({path:out+"/review-"+route.replaceAll("/","-")+label+".png",fullPage:true});}}
+  for(const route of ["files/","files/permissions/","files/permissions/technical/","files/dfs/","files/shadow-copies/","files/backup/","learn/smb/","recovery/","incidents/fileserver-subnet/","incidents/file-permission-denial/"]){for(const [label,p] of [["desktop",desktop],["mobile",mobile]]){await p.goto(host+"/"+route,{waitUntil:"domcontentloaded"});await p.locator("h1").first().waitFor({state:"visible"});await p.screenshot({path:out+"/review-"+route.replaceAll("/","-")+label+".png",fullPage:true});}}
   console.log("Captured full 14-source PDF journal library, original CR-014 reader and original CR-010 screenshots at desktop/mobile sizes.");
 } finally {
   await browser.close();

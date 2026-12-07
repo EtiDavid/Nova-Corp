@@ -1,0 +1,81 @@
+/* Shared object-profile shell, extracted unchanged from the approved NOVA-DC01/DC02 profile.
+   Every system, directory and service profile uses these classes so they match the reference.
+   Sizes, spacing and the fixed map palette come from design-tokens.css. */
+.nv .project-first.dc-profile .wrap { width: min(100% - 2 * var(--page-gutter), var(--profile-width)); margin-inline: auto; padding: var(--space-6) 0 var(--space-7); }
+.nv .project-first.dc-profile h1 { font-size: var(--type-h1); margin-block: 0 var(--space-2); }
+.nv .project-first.dc-profile .lead { max-width: var(--reading-width); font-size: var(--type-lead); margin-bottom: 20px; }
+.nv .project-first.dc-profile .cap-example { margin: 0 0 18px; padding: clamp(16px, 3vw, 24px); background: var(--example-bg); color: var(--example-ink); border: 1px solid var(--example-border); border-radius: var(--radius-control); }
+.nv .project-first.dc-profile .cap-example-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-3);
+}
+.nv .project-first.dc-profile .cap-example-steps li { position: relative; padding: 14px; background: var(--example-step-bg); border: 1px solid var(--example-step-border); border-radius: var(--radius-control); }
+.nv .project-first.dc-profile .cap-example-steps li:not(:last-child)::after { content: ""; position: absolute; inset: 50% -25px auto auto; width: 24px; border-top: 2px solid var(--map-line); }
+.nv .project-first.dc-profile .cap-example h2 { color: var(--example-ink); font-size: var(--type-h2-feature); }
+.nv .project-first.dc-profile .cap-example-steps h3 { color: var(--example-ink); font-size: var(--type-h3-step); margin: 0 0 var(--space-1); }
+.nv .project-first.dc-profile .cap-example p { color: var(--example-text); margin: 0; }
+@media (max-width: 760px) {
+  .nv .project-first.dc-profile .cap-example-steps { grid-template-columns: 1fr; gap: var(--space-3); }
+  .nv .project-first.dc-profile .cap-example-steps li:not(:last-child)::after { inset: 100% auto auto 24px; width: 0; height: 17px; border-top: 0; border-left: 2px solid var(--map-line); }
+}
+.nv .project-first.dc-profile a { text-decoration: underline; text-underline-offset: .18em; }
+.nv .project-first.dc-profile .dc-section { margin-block: var(--space-5); }
+.nv .project-first.dc-profile .dc-section > p { max-width: var(--reading-width); }
+.nv .project-first.dc-profile .dc-section details { margin-block: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.nv .project-first.dc-profile .dc-section summary { cursor: pointer; font-weight: var(--weight-strong); }
+.nv .project-first.dc-profile .dc-section details > :last-child { margin-bottom: 0; }
+.nv .project-first.dc-profile .dc-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-width); gap: var(--layout-gap); align-items: start; }
+.nv .project-first.dc-profile .dc-main { min-width: 0; }
+.nv .project-first.dc-profile .dc-sidebar { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--rail-top); max-height: calc(100dvh - 112px); overflow: auto; padding: var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-rail); background: var(--surface); }
+.nv .project-first.dc-profile .dc-sidebar h2 { font-size: var(--type-rail-title); }
+.nv .project-first.dc-profile .dc-facts { margin: var(--space-2) 0 0; }
+.nv .project-first.dc-profile .dc-facts div { padding: var(--space-2) 0; border-block-end: 1px solid var(--rule); }
+.nv .project-first.dc-profile .dc-facts div:last-child { border: 0; }
+.nv .project-first.dc-profile .dc-facts dt { font-weight: var(--weight-strong); font-size: var(--type-meta); color: var(--c-blue); }
+.nv .project-first.dc-profile .dc-facts dd { margin: 0; overflow-wrap: anywhere; }
+.nv .project-first.dc-profile .dc-check { margin-block: var(--space-3); }
+.nv .project-first.dc-profile .dc-check pre { overflow: auto; }
+.nv .project-first.dc-profile .dc-records { padding-inline-start: 20px; }
+.nv .project-first.dc-profile .dc-records li { margin-block: var(--space-1); }
+.nv .project-first.dc-profile [id] { scroll-margin-top: var(--anchor-offset); }
+
+/* Focused lab illustration: homepage device cards inside VLAN-coloured zone bands. */
+.nv .project-first.dc-profile .dc-lab { margin: var(--space-3) 0 0; padding: var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.nv .project-first.dc-profile .dc-lab figcaption h3 { font-size: var(--type-h3-compact); }
+.nv .project-first.dc-profile .dc-lab > p { margin-bottom: 0; }
+.nv .project-first.dc-profile .dc-map { margin-block: var(--space-2); padding: 14px; border: 1px solid var(--map-frame); border-radius: var(--radius-control); background: var(--map-canvas); }
+.nv .project-first.dc-profile .dc-map .dc-map-host { margin: 0 0 var(--space-2); color: var(--map-host-ink); font-size: var(--type-caption); font-weight: var(--weight-strong); }
+.nv .project-first.dc-profile .dc-map-host a { color: var(--map-host-link); }
+.nv .project-first.dc-profile .dc-map-zone { margin-inline: auto; padding: 8px; border: 1px solid var(--map-zone-border); border-radius: var(--radius-control); background: var(--map-zone); }
+.nv .project-first.dc-profile .dc-map-client { width: min(100%, 260px); border-top: 2px solid var(--zone-client); }
+.nv .project-first.dc-profile .dc-map-infra { max-width: 520px; border-top: 2px solid var(--zone-infra); }
+.nv .project-first.dc-profile .dc-map-zone-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: .7rem; font-weight: var(--weight-strong); color: var(--zone-infra-label); }
+.nv .project-first.dc-profile .dc-map-client .dc-map-zone-label { color: var(--zone-client-label); }
+.nv .project-first.dc-profile .dc-map-firewall { width: min(100%, 248px); margin-inline: auto; }
+.nv .project-first.dc-profile .dc-map-line { width: 2px; height: 16px; margin-inline: auto; background: var(--map-line); }
+.nv .project-first.dc-profile .dc-map-branch { position: relative; height: 12px; width: 50%; margin-inline: auto; border: 2px solid var(--map-line); border-bottom: 0; border-radius: 3px 3px 0 0; }
+.nv .project-first.dc-profile .dc-map-branch::before { content: ""; position: absolute; width: 2px; height: 30px; background: var(--map-line); left: calc(50% - 1px); bottom: 100%; }
+.nv .project-first.dc-profile .dc-map-controllers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nv .project-first.dc-profile .dc-map .node { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 59px; padding: 8px; border: 1px solid var(--map-node-border); border-radius: var(--radius-control); background: var(--map-node-bg); color: var(--map-node-ink); text-decoration: none; }
+.nv .project-first.dc-profile .dc-map .node:hover { border-color: var(--map-node-hover); }
+.nv .project-first.dc-profile .dc-map .icon { width: 28px; height: 28px; flex: none; padding: 3px; border-radius: var(--radius-control); background: var(--map-icon-bg); }
+.nv .project-first.dc-profile .dc-map .icon svg { width: 100%; height: 100%; display: block; }
+.nv .project-first.dc-profile .dc-map .text { min-width: 0; }
+.nv .project-first.dc-profile .dc-map .label, .nv .project-first.dc-profile .dc-map .sub { display: block; overflow-wrap: anywhere; }
+.nv .project-first.dc-profile .dc-map .label { font-weight: var(--weight-strong); font-size: var(--type-caption); line-height: 1.25; }
+.nv .project-first.dc-profile .dc-map .sub { margin-top: 3px; color: var(--map-node-sub); font-size: var(--type-small); line-height: 1.35; }
+.nv .project-first.dc-profile .dc-map .status, .nv .project-first.dc-profile .dc-map .net { display: none; }
+
+@media (max-width: 900px) {
+  .nv .project-first.dc-profile .dc-layout { grid-template-columns: minmax(0, 1fr); }
+  .nv .project-first.dc-profile .dc-sidebar { grid-column: auto; grid-row: auto; position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 460px) {
+  .nv .project-first.dc-profile .dc-map-branch::before { display: none; }
+  .nv .project-first.dc-profile .dc-map-controllers { grid-template-columns: 1fr; border-inline-start: 2px solid var(--map-line); padding-inline-start: 10px; }
+  .nv .project-first.dc-profile .dc-map-branch { width: 2px; margin-inline: 0; border: 0; border-radius: 0; background: var(--map-line); }
+}

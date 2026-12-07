@@ -14,9 +14,9 @@ segment: null
 pin: null
 shortTitle: "The VPN packets arrived, but no handshake completed."
 saw: "The laptop showed the VPN as active, but no data came back."
-cause: "The peer's public key on pfSense did not match the laptop's. I did not record the exact character that was wrong."
-fix: "I made a new key pair for the laptop and put the new public key into pfSense."
+cause: "The key stored on the firewall did not match the laptop’s key, so WireGuard could not recognise the laptop."
+fix: "The laptop received a new pair of keys. Registering its new public key on pfSense restored the connection."
 proof: "The tunnel passed traffic in both directions and the approved domain controller tests passed."
-limits: "The independent test from an outside laptop and network is still deferred to CR-016."
+limits: "This repair showed that the two devices could recognise each other. The later hotspot test checked whether a laptop could also connect from outside the home network."
 copyStatus: "rewritten"
 ---

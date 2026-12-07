@@ -1,0 +1,673 @@
+{
+  "identity": [
+    {
+      "id": "employee-login",
+      "title": "Employee sign-in and file access",
+      "kind": "Logical service journey",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Find the sign-in server",
+          "text": "The work computer uses DNS, the company’s network address book, to find Active Directory."
+        },
+        {
+          "node": "dc1",
+          "title": "Check the company account",
+          "text": "Active Directory checks the employee’s sign-in and gives the computer proof it can present to the file server."
+        },
+        {
+          "node": "files",
+          "title": "Check folder access",
+          "text": "The file server checks which folders the employee is allowed to open."
+        },
+        {
+          "node": "client",
+          "title": "Open the folder",
+          "text": "The lab test confirmed that an employee could open the assigned folder and was denied access to unrelated resources.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "A sign-in check and a folder access check happen separately."
+    },
+    {
+      "id": "directory-replication",
+      "title": "Two domain controllers, one directory",
+      "kind": "Replication and resilience",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Update the company directory",
+          "text": "When someone creates or updates an employee account, Active Directory saves that change on one server."
+        },
+        {
+          "node": "dc2",
+          "title": "Copy the change to the other server",
+          "text": "The servers share directory updates so both have the same account information. This copying is called replication."
+        },
+        {
+          "node": "client",
+          "title": "Keep sign-in working",
+          "text": "During the lab test, DC01 was stopped. The work computer found DC02 and used it to sign in."
+        },
+        {
+          "node": "dc1",
+          "title": "Check that both copies agree",
+          "text": "After DC01 came back, replication checks confirmed the two servers were sharing directory changes again.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/dc01-outage/",
+      "scope": "Two copies of the directory help if one server goes down. Both servers rely on the same physical machine."
+    },
+    {
+      "id": "employee-onboarding",
+      "title": "Create a new employee account",
+      "kind": "Administrative workflow",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Create the company account",
+          "text": "A PowerShell tool creates the employee account. If setup fails halfway through, the tool can undo its changes."
+        },
+        {
+          "node": "dc1",
+          "title": "Assign the employee to a team",
+          "text": "Active Directory organizes the account and assigns it to the department’s group."
+        },
+        {
+          "node": "client",
+          "title": "Load company settings",
+          "text": "Group Policy sets up the employee’s work computer, including any shared drives assigned to the account."
+        },
+        {
+          "node": "files",
+          "title": "Check that access works",
+          "text": "The lab tested creating five accounts and rolling back a failed setup.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/bulk-users-partial-rollback/",
+      "scope": "The lab automates account creation. The full ticket-based onboarding process is planned."
+    },
+    {
+      "id": "gpo",
+      "title": "Apply a company policy",
+      "kind": "Policy distribution",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Choose a company setting",
+          "text": "An administrator sets a rule in Active Directory, such as which shared drive should appear when IT staff sign in."
+        },
+        {
+          "node": "dc2",
+          "title": "Copy the settings to the second server",
+          "text": "Active Directory shares the rule’s details between the two domain controllers. A shared area called SYSVOL keeps a copy of the policy files on each server."
+        },
+        {
+          "node": "client",
+          "title": "Apply and check the setting",
+          "text": "The work computer picks up the rule when it starts, when the employee signs in, or when settings refresh. The lab checks what the computer actually applied.",
+          "state": "ok"
+        }
+      ],
+      "link": "policies/",
+      "scope": "Group Policy applies company settings to many computers from one place."
+    },
+    {
+      "id": "tiering",
+      "title": "Separate administrator accounts and local passwords",
+      "kind": "Planned identity hardening",
+      "steps": [
+        {
+          "node": "laps",
+          "title": "Use a separate admin account",
+          "text": "Administrators will use one account for everyday work and another to manage systems.",
+          "state": "planned"
+        },
+        {
+          "node": "dc1",
+          "title": "Manage each computer’s admin password",
+          "text": "Windows LAPS will give each computer a separate local administrator password and change it automatically.",
+          "state": "planned"
+        },
+        {
+          "node": "client",
+          "title": "Check who can get the password",
+          "text": "The lab will check that authorized staff can retrieve the password and regular employees cannot.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "These security changes are planned."
+    }
+  ],
+  "network": [
+    {
+      "id": "remote-admin",
+      "title": "Administrator connects from outside the lab",
+      "kind": "Packet journey (illustrative)",
+      "steps": [
+        {
+          "node": "admin",
+          "title": "Resolve the VPN endpoint",
+          "text": "The administrator resolves the DNS-only VPN hostname to the current public IPv4 address."
+        },
+        {
+          "node": "router",
+          "title": "Forward the encrypted UDP traffic",
+          "text": "The upstream router forwards the configured administrator WireGuard UDP port to the private pfSense WAN. This is destination NAT, not direct forwarding of management ports."
+        },
+        {
+          "node": "fw",
+          "title": "Authenticate and filter",
+          "text": "WireGuard validates the peer key. The decrypted traffic enters the separate administrator VPN interface and the scoped firewall policy."
+        },
+        {
+          "node": "prox",
+          "title": "Reach management VLAN 10",
+          "text": "pfSense routes approved TCP 8006/22 to 10.10.10.2. The Proxmox host firewall checks the source/interface, and the service still requires account authentication.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "The lab test confirmed that an administrator outside the lab could connect through the VPN. Direct connections to the management services over the internet were blocked."
+    },
+    {
+      "id": "remote-employee",
+      "title": "Remote employee opens a shared folder",
+      "kind": "Approved service path",
+      "steps": [
+        {
+          "node": "staff",
+          "title": "Connect over VPN_REMOTE",
+          "text": "The physical domain-joined laptop authenticates to the employee WireGuard tunnel, not the admin tunnel."
+        },
+        {
+          "node": "router",
+          "title": "Forward VPN transport",
+          "text": "The upstream router forwards employee VPN UDP to pfSense."
+        },
+        {
+          "node": "fw",
+          "title": "Permit business traffic",
+          "text": "The employee policy permits the approved business destinations; management services remain restricted."
+        },
+        {
+          "node": "dc1",
+          "title": "Resolve and authenticate",
+          "text": "The client locates AD/DNS and obtains authentication tickets."
+        },
+        {
+          "node": "files",
+          "title": "Enforce departmental access",
+          "text": "SMB and NTFS apply the employee's actual group membership.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "Logical journey: DNS, Kerberos and file access are separate flows, not a single packet passing through the DC."
+    },
+    {
+      "id": "employee-denied",
+      "title": "Employee attempts to reach Proxmox management",
+      "kind": "Denied path",
+      "steps": [
+        {
+          "node": "staff",
+          "title": "Attempt management access",
+          "text": "An ordinary employee VPN account does not have a business reason to manage the hypervisor."
+        },
+        {
+          "node": "fw",
+          "title": "Evaluate the ingress rule",
+          "text": "The lab test confirmed that an employee connection could not reach the management interface.",
+          "state": "blocked"
+        },
+        {
+          "node": "prox",
+          "title": "Management stays protected",
+          "text": "A denied connection does not reach the protected web/API service; this is a policy outcome, not a machine outage.",
+          "state": "blocked"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "The tested paths were denied; this does not establish a comprehensive audit of every protocol or IPv6."
+    },
+    {
+      "id": "ddns",
+      "title": "Dynamic DNS keeps the VPN name usable",
+      "kind": "Control-plane update (not VPN packet path)",
+      "steps": [
+        {
+          "node": "fw",
+          "title": "Detect external address",
+          "text": "The pfSense DDNS client determines the public IPv4 address even though its WAN address is private."
+        },
+        {
+          "node": "ddns",
+          "title": "Update DNS-only record",
+          "text": "After the lab forced an update, the VPN name pointed to the new internet address."
+        },
+        {
+          "node": "admin",
+          "title": "Resolve the stable name",
+          "text": "The client can resolve the hostname before connecting directly through the router to pfSense.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "The VPN does not transit Cloudflare's HTTP proxy. A real ISP address change and live client re-resolution were not tested."
+    },
+    {
+      "id": "vlan",
+      "title": "Traffic crosses a virtual VLAN trunk",
+      "kind": "Layer 2 / Layer 3 distinction",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Send a frame",
+          "text": "An access-style virtual port associates the workstation with VLAN 40; the guest does not need to add the trunk tag."
+        },
+        {
+          "node": "fw",
+          "title": "Route between subnets",
+          "text": "vmbr1 carries VLAN tags to the pfSense internal NIC. An inter-VLAN request is routed and filtered by pfSense."
+        },
+        {
+          "node": "files",
+          "title": "Deliver to VLAN 20",
+          "text": "The destination guest receives traffic on its access-style port. Same-VLAN peers normally switch directly without pfSense.",
+          "state": "ok"
+        }
+      ],
+      "link": "network/#vlans",
+      "scope": "Illustrates intended design; CR-008 demonstrated why inconsistent prefix lengths can defeat direct same-subnet behavior."
+    }
+  ],
+  "security": [
+    {
+      "id": "defense",
+      "title": "Layered administrator access",
+      "kind": "Defense in depth",
+      "steps": [
+        {
+          "node": "admin",
+          "title": "Authenticate a peer",
+          "text": "The separate WireGuard network restricts which cryptographic peers can establish the tunnel."
+        },
+        {
+          "node": "fw",
+          "title": "Authorize the network route",
+          "text": "The firewall permits approved management destinations from the administrator interface."
+        },
+        {
+          "node": "prox",
+          "title": "Enforce host policy",
+          "text": "The Proxmox firewall restricts management access even when traffic is local to the host."
+        },
+        {
+          "node": "prox",
+          "title": "Authenticate the account",
+          "text": "Reaching the sign-in page still requires an authorized management account to make changes.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/secure-remote-access/",
+      "scope": "Scoped tests, not comprehensive certification; identity tiering remains a separate change."
+    },
+    {
+      "id": "script-acl",
+      "title": "Prevent tampering with privileged monitoring code",
+      "kind": "Privilege boundary",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Find inherited write permissions",
+          "text": "The investigation found that regular signed-in users could change files in some folders used by administrator scripts."
+        },
+        {
+          "node": "localmon",
+          "title": "Contain and sign",
+          "text": "Only Windows SYSTEM and administrators can change files in the protected folders. A digital signature lets Windows check who signed the scripts."
+        },
+        {
+          "node": "dc1",
+          "title": "Validate privileged execution",
+          "text": "The scheduled tasks ran the signed scripts successfully. A separate permissions issue at the top of the drive remains open.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/acl/",
+      "scope": "Scoped remediation; no exploitation or whole-host hardening claim."
+    }
+  ],
+  "files": [
+    {
+      "id": "share",
+      "title": "Open a departmental folder",
+      "kind": "Logical access journey",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Find the file server",
+          "text": "The employee resolves the server name through internal DNS."
+        },
+        {
+          "node": "dc1",
+          "title": "Obtain identity ticket",
+          "text": "The KDC supplies the service ticket and group information."
+        },
+        {
+          "node": "files",
+          "title": "Evaluate permissions",
+          "text": "SMB share permissions and NTFS permissions both apply. Group membership must match the requested resource.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/missing-departmental-drive/",
+      "scope": "The tested user could open IT resources and was denied unrelated department resources."
+    },
+    {
+      "id": "file-faults",
+      "title": "One symptom, two causes",
+      "kind": "Blind diagnostic exercise",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Observe failed share access",
+          "text": "The IT shared folder looked unavailable."
+        },
+        {
+          "node": "dc1",
+          "title": "Repair DNS",
+          "text": "Correcting the shared DNS record let the computer find the file server again."
+        },
+        {
+          "node": "files",
+          "title": "Find a separate access denial",
+          "text": "The account was missing from the IT group. Restoring membership and refreshing the session gave the employee access again.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/two-faults-one-symptom/",
+      "scope": "Two deliberately introduced faults; the cause was hidden during the exercise."
+    }
+  ],
+  "virtualization": [
+    {
+      "id": "host",
+      "title": "One host runs the lab",
+      "kind": "Hosting relationships, not packets",
+      "steps": [
+        {
+          "node": "prox",
+          "title": "Nested virtualization",
+          "text": "A physical Windows host runs VMware Workstation, which hosts Proxmox."
+        },
+        {
+          "node": "fw",
+          "title": "Virtual network gateway",
+          "text": "Proxmox hosts pfSense with a WAN bridge and VLAN-aware internal bridge."
+        },
+        {
+          "node": "dc1",
+          "title": "Guest systems",
+          "text": "DCs, the file server and domain workstation are guests of the same Proxmox host."
+        },
+        {
+          "node": "prox",
+          "title": "Independent console",
+          "text": "A failure of the physical host affects its guests. A VMware console provides an independent path when the virtual firewall is offline."
+        }
+      ],
+      "link": "systems/nova-prox01/",
+      "scope": "Logical DC redundancy does not imply host redundancy."
+    }
+  ],
+  "automation": [
+    {
+      "id": "partial",
+      "title": "Rollback a failed account creation",
+      "kind": "Administrative workflow",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Process account creation",
+          "text": "A PowerShell tool creates employee accounts."
+        },
+        {
+          "node": "dc1",
+          "title": "Detect partial changes",
+          "text": "A failed password assignment left disabled partial accounts."
+        },
+        {
+          "node": "toolkit",
+          "title": "Clean up and retest",
+          "text": "After the cleanup fix, the lab verified a five-user setup and confirmed a failed setup could be undone.",
+          "state": "ok"
+        }
+      ],
+      "link": "incidents/bulk-users-partial-rollback/",
+      "scope": "Pester and CI checks are planned."
+    },
+    {
+      "id": "signed",
+      "title": "Sign and execute health scripts",
+      "kind": "Code trust",
+      "steps": [
+        {
+          "node": "toolkit",
+          "title": "Review and sign",
+          "text": "A lab certificate signs the scripts. Computers receive the public certificate to verify signatures."
+        },
+        {
+          "node": "localmon",
+          "title": "Verify trust",
+          "text": "The scheduled tasks require signed scripts. The lab records who signed each script and its file fingerprint, and protects the folders where scripts are stored."
+        },
+        {
+          "node": "dc1",
+          "title": "Check actual output",
+          "text": "The scheduled-task results, Windows event log and reports showed that the checks ran.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/acl/",
+      "scope": "Local trust foundation, not enterprise PKI."
+    }
+  ],
+  "monitoring": [
+    {
+      "id": "health",
+      "title": "Detect a stale backup",
+      "kind": "Local health workflow",
+      "steps": [
+        {
+          "node": "localmon",
+          "title": "Run periodic checks",
+          "text": "Signed Windows PowerShell tasks and a Linux systemd timer run on the relevant hosts."
+        },
+        {
+          "node": "dc1",
+          "title": "Report actual failure",
+          "text": "The DC backup monitor reported stale backup age and insufficient recovery versions.",
+          "state": "blocked"
+        },
+        {
+          "node": "localbackup",
+          "title": "Allow the backup to complete",
+          "text": "Windows reported a successful backup and listed a new recovery point that includes system settings."
+        },
+        {
+          "node": "dc1",
+          "title": "Track remaining risk",
+          "text": "Freshness recovered; three versions remained below the target of seven.",
+          "state": "ok"
+        }
+      ],
+      "link": "changes/CR-016/",
+      "scope": "Local events and reports, not central alerting or offline detection."
+    }
+  ],
+  "recovery": [
+    {
+      "id": "console",
+      "title": "Recover when the firewall is unavailable",
+      "kind": "Controlled recovery",
+      "steps": [
+        {
+          "node": "fw",
+          "title": "Stop firewall",
+          "text": "The lab shut down the firewall VM during a recovery exercise.",
+          "state": "blocked"
+        },
+        {
+          "node": "admin",
+          "title": "Lose the normal route",
+          "text": "The administrative VPN path to Proxmox TCP 8006 failed as expected.",
+          "state": "blocked"
+        },
+        {
+          "node": "prox",
+          "title": "Use independent console",
+          "text": "The physical host’s VMware console provided another way into Proxmox to restart the firewall."
+        },
+        {
+          "node": "fw",
+          "title": "Verify management and business access",
+          "text": "The approved admin path returned; employee file access and management denial were retested.",
+          "state": "ok"
+        }
+      ],
+      "link": "case-studies/console/",
+      "scope": "No exact RTO or full physical-host recovery claim."
+    },
+    {
+      "id": "copy",
+      "title": "Check the copy stored on a separate drive",
+      "kind": "Integrity check",
+      "steps": [
+        {
+          "node": "prox",
+          "title": "Create protected archive",
+          "text": "The archive captured the network, firewall, virtual machine and storage-health records."
+        },
+        {
+          "node": "external",
+          "title": "Copy outside the host",
+          "text": "The archive and firewall export were saved on a separate recovery drive."
+        },
+        {
+          "node": "external",
+          "title": "Compare the file fingerprints",
+          "text": "SHA-256 creates a fingerprint for a file. Both fingerprints matched, confirming the copied Proxmox archive matched the original.",
+          "state": "ok"
+        }
+      ],
+      "link": "changes/CR-016/#backup-copy",
+      "linkLabel": "See the copy verification",
+      "scope": "The check confirms that the configuration copy arrived intact. Restoring a host is a separate test."
+    }
+  ],
+  "operations": [
+    {
+      "id": "ticket",
+      "title": "Track a service request",
+      "kind": "Planned ticket-driven workflow",
+      "steps": [
+        {
+          "node": "jira",
+          "title": "Record a request",
+          "text": "Jira Service Management is planned for tracking service requests.",
+          "state": "planned"
+        },
+        {
+          "node": "toolkit",
+          "title": "Approve and execute",
+          "text": "An approved change uses the relevant runbook and automation.",
+          "state": "planned"
+        },
+        {
+          "node": "client",
+          "title": "Verify the result",
+          "text": "User acceptance and the change record close the request.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "Change records and runbooks already exist; service desk remains planned."
+    }
+  ],
+  "devops": [
+    {
+      "id": "application",
+      "title": "Finance reporting application",
+      "kind": "Planned service flow",
+      "steps": [
+        {
+          "node": "client",
+          "title": "Request report",
+          "text": "The employee will access the planned reporting application over HTTPS.",
+          "state": "planned"
+        },
+        {
+          "node": "fw",
+          "title": "Route allowed application traffic",
+          "text": "The intended policy permits the application path, not direct database access.",
+          "state": "planned"
+        },
+        {
+          "node": "rpt",
+          "title": "Process the report",
+          "text": "The application uses a separate PostgreSQL database.",
+          "state": "planned"
+        },
+        {
+          "node": "db",
+          "title": "Restrict data access",
+          "text": "Host/database controls will restrict same-VLAN connections.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "No deployed application or acceptance claim."
+    }
+  ],
+  "cloud": [
+    {
+      "id": "hybrid",
+      "title": "Extend the company identity to cloud services",
+      "kind": "Planned integration",
+      "steps": [
+        {
+          "node": "dc1",
+          "title": "Select staff accounts",
+          "text": "Only approved employee accounts will be copied to the cloud directory.",
+          "state": "planned"
+        },
+        {
+          "node": "sync",
+          "title": "Synchronize identity",
+          "text": "A supported member-server agent will provide the directory integration.",
+          "state": "planned"
+        },
+        {
+          "node": "entra",
+          "title": "Authenticate cloud users",
+          "text": "Microsoft Entra ID will provide cloud identity and MFA subject to licensing.",
+          "state": "planned"
+        },
+        {
+          "node": "m365",
+          "title": "Use cloud services",
+          "text": "Microsoft 365 and device management remain planned.",
+          "state": "planned"
+        }
+      ],
+      "link": "roadmap/",
+      "scope": "No implemented synchronization or cloud workload claimed."
+    }
+  ]
+}

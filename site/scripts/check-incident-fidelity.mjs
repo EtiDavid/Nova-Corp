@@ -36,7 +36,8 @@ for(const [slug,[sourceName,journalName]]of out){
  const page=resolve(dist,"incidents",slug,"index.html");
  if(!existsSync(page)){failures.push("Missing rendered incident page "+slug);continue;}
  const html=readFileSync(page,"utf8");
- for(const part of ["incident-source-document","incident-master-journal","How I worked it out"]){
+ // Step 9: the investigation is the numbered "Investigation" section of the shared incident view.
+ for(const part of ["incident-source-document","incident-master-journal",'id="investigation"',"data-step"]){
   if(!html.includes(part))failures.push("No "+part+" on "+slug);
  }
  if((html.match(/incident-master-journal/g)||[]).length!==1)failures.push("An incident page must have exactly one journal link: "+slug);

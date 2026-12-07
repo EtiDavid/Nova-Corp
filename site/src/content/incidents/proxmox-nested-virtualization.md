@@ -37,8 +37,10 @@ systeminfo
 
 ### 2. Remove the competitor
 
-I disabled Hyper-V, Virtualization Based Security and the other conflicting Windows virtualization features, then rebooted the host.
+**Method:** I disabled Hyper-V, Virtualization Based Security and the other conflicting Windows virtualization features, then rebooted the host.
 
 ### 3. Check again
 
-After the reboot I revalidated that virtualization support was available. VMware could then pass the instructions through to Proxmox with nested virtualization.
+**Actual:** after the reboot I revalidated that virtualization support was available.
+
+**Interpretation:** VMware could then pass the instructions through to Proxmox with nested virtualization.

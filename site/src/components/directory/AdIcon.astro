@@ -1,0 +1,9 @@
+---
+/** Small ADUC-style object icons. Decorative: the object type is always also written in text. */
+import { adIconSvg } from "./ad-icon-svg";
+import type { AdType } from "./types";
+interface Props { type: AdType }
+const { type } = Astro.props;
+---
+<Fragment set:html={adIconSvg(type)} />
+<style is:global>.ad-icon { flex: none; margin-top: 1px; }</style>

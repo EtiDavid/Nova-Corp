@@ -8,5 +8,5 @@
     "The pfSense firewall, the first security boundary",
     "Routing, DHCP and separate VLANs for infrastructure, clients and management"
   ],
-  "validated": "I fixed two problems: VLANs that did not connect, and firewall rules that only took effect after a reboot. The cause of the second is not proven."
+  "validated": "VLAN connectivity was restored, and the saved firewall rules took effect after a reboot. The cause of the rule activation issue remains unproven."
 }

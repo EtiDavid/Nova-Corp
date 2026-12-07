@@ -1,0 +1,16 @@
+---
+/** Deep links into collapsed rows: open the target and every <details> around it, then scroll to it. */
+---
+<script>
+  function openTarget() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    let d: HTMLElement | null = el;
+    while (d) { if (d instanceof HTMLDetailsElement) d.open = true; d = d.parentElement; }
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  }
+  openTarget();
+  addEventListener("hashchange", openTarget);
+</script>

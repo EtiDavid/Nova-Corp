@@ -1,58 +1,17 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection, type CollectionEntry } from "astro:content";
-import { typeLabel } from "../../lib/nova";
-const base = import.meta.env.BASE_URL;
-const all = await getCollection("incidents");
-const order = ["real", "controlled", "blind", "tabletop"];
-const crRank = (c?: string | null) => (c === "CR-A" ? 100 : c ? parseInt(c.slice(3), 10) : 0);
-// Featured first, then the most recently built change first. The site shows no dates.
-const cases = [...all].sort((a: CollectionEntry<"incidents">, b: CollectionEntry<"incidents">) =>
-  ((a.data as any).featured ?? 99) - ((b.data as any).featured ?? 99) || crRank((b.data as any).cr) - crRank((a.data as any).cr) || a.id.localeCompare(b.id));
-const typeOf = (e: CollectionEntry<"incidents">) => (e.data as any).type as string;
-const count = (t: string) => all.filter((e: CollectionEntry<"incidents">) => (e.data as any).type === t).length;
-const featured = all.find((e: CollectionEntry<"incidents">) => e.id === "dns-client-outage");
+import NovaLayout from "../../layouts/NovaLayout.astro";
+import {getCollection,type CollectionEntry} from "astro:content";
+import {typeLabel} from "../../lib/nova";
+import {D,caseHref} from "../../lib/project-first.mjs";
+import "../../styles/project-first.css";
+const base=import.meta.env.BASE_URL;const entries=await getCollection("incidents");
+const categories=["Networking","Identity","Security","Storage & recovery","Automation","System administration"];
+const groups:Record<string,string[]>={"Networking":["fileserver-subnet","dns-client-outage","vpn-hotspot-endpoint","wireguard-handshake","vlan-double-tagging","dc01-vlan-migration","proxmox-default-gateway","dc02-cannot-reach-dc01"],"Identity":["two-faults-one-symptom","dc01-outage","replication-divergence","replication-errors-after-return","gpo-link-disabled","gpo-parent-lockdown"],"Security":["firewall-management-exposure","file-permission-denial","smb-rule-activestore","missing-departmental-drive"],"Storage & recovery":["backup-target-unavailable","proxmox-storage-pressure","dc-backup-stale","dfs-single-target-outage"],"Automation":["bulk-users-partial-rollback","group-acl-name-mismatch"]};
+const rows: {id:string;title:string;problem:string;result:string;kind:string;category:string;cr:string;href:string;featured:number}[]=entries.map((e:CollectionEntry<"incidents">)=>{const x=e.data;return {id:e.id,title:x.shortTitle??x.title,problem:x.saw??x.summary,result:x.outcome,kind:typeLabel[x.type??""]??x.type??"Recorded",category:categories.find(k=>groups[k]?.includes(e.id))??"System administration",cr:x.cr??"",href:base+"incidents/"+e.id+"/",featured:D.featuredCaseIds.indexOf(D.cases.find(c=>c.link==="incidents/"+e.id+"/")?.id??"")>=0?D.featuredCaseIds.indexOf(D.cases.find(c=>c.link==="incidents/"+e.id+"/")?.id??""):99};});
+for(const x of D.cases.filter(c=>!c.link)){rows.push({id:x.id,title:x.title,problem:x.problem,result:x.result,kind:x.kind,category:x.category,cr:x.cr,href:caseHref(base,x),featured:D.featuredCaseIds.includes(x.id)?D.featuredCaseIds.indexOf(x.id):99});}
+rows.sort((a,b)=>a.featured-b.featured||a.title.localeCompare(b.title));
 ---
-<BaseLayout title="Incidents" description="What broke in the Nova Corp lab, how I worked out why, and how I proved the fix: unexpected incidents, controlled tests, blind tests and tabletop exercises." breadcrumbs={[{ label: "Incidents" }]}>
-  <section class="page-head tight"><div class="container">
-    <h1>Incidents: when something broke, here is how I found out why.</h1>
-    <p class="lead" style="margin-top:14px">Each case starts with what an employee saw, then the checks I ran, the cause, and how I proved the fix.</p>
-  </div></section>
-  {featured && <section class="container"><div class="outcome" style="max-width:820px">
-    <span class="chip tested">Featured replay</span>
-    <h2 style="font-size:1.4rem">"The IT folder won't open."</h2>
-    <p>{featured.data.summary} Step through five recorded checks.</p>
-    <a class="btn" href={base + "incidents/dns-client-outage/"} style="width:fit-content">Follow the investigation <span aria-hidden="true">→</span></a>
-  </div></section>}
-  <section class="v4-section" style="border-top:0"><div class="container">
-    <div class="tabs" role="group" aria-label="Filter incidents by type" id="filters">
-      <button type="button" data-f="all" aria-pressed="true">All ({all.length})</button>
-      {order.map((t) => <button type="button" data-f={t} aria-pressed="false">{typeLabel[t]} ({count(t)})</button>)}
-    </div>
-    <div class="outcomes" id="case-grid">
-      {cases.map((e: CollectionEntry<"incidents">) => (<article class="outcome" data-g={typeOf(e)}>
-        <span class={"chip type " + typeOf(e)}>{typeLabel[typeOf(e)]}</span>
-        <h3>{e.data.shortTitle ?? e.data.title}</h3>
-        <p>{e.data.saw ?? e.data.summary}</p>
-        <p class="result">{e.data.outcome}</p>
-        <a href={base + "incidents/" + e.id + "/"}>Read the investigation</a>
-      </article>))}
-    </div>
-    <p class="muted" style="margin-top:28px">More investigations are in the <a href="https://github.com/EtiDavid/Nova-Corp/tree/main/docs/explore/incidents">public incident archive ↗</a>; they are not all rewritten as case studies yet.</p>
-  </div></section>
-  <script is:inline>
-  (function () {
-    var btns = [].slice.call(document.querySelectorAll("#filters button"));
-    var cards = [].slice.call(document.querySelectorAll("#case-grid .outcome"));
-    function apply(f) {
-      btns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"); });
-      cards.forEach(function (c) { c.hidden = !(f === "all" || c.dataset.g === f); });
-    }
-    btns.forEach(function (b) { b.addEventListener("click", function () { apply(b.dataset.f); }); });
-    var t = new URLSearchParams(location.search).get("type");
-    var alias = { unplanned: "real", failure: "all", recovery: "all" };
-    t = alias[t] || t;
-    apply(["real", "controlled", "blind", "tabletop"].indexOf(t) >= 0 ? t : "all");
-  })();
-  </script>
-</BaseLayout>
+<NovaLayout title="Home Lab Incidents" description="Every documented Nova Corp investigation: what broke, how it was investigated, what fixed it and how the fix was proven." current="incidents"><div class="project-first"><section class="route"><div class="wrap"><h1>Home Lab Incidents</h1><p class="lead">Every documented investigation in the lab: unplanned problems, planned tests and blind fault injections. Each page shows the problem, every recorded diagnostic step, the cause, the fix and how the fix was proven.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 24px"><label>Discipline <select class="filter" id="incident-category"><option value="">All disciplines</option>{categories.map(c=><option>{c}</option>)}</select></label><label>Type <select class="filter" id="incident-kind"><option value="">All types</option>{[...new Set(rows.map(r=>r.kind))].sort().map(k=><option>{k}</option>)}</select></label><label>Search <input id="incident-search" type="search" placeholder="Search incidents"/></label><span id="incident-count" role="status">{rows.length} records</span></div><div class="cards">{rows.map(r=><article class="case" data-case data-category={r.category} data-kind={r.kind} data-search={[r.title,r.problem,r.result,r.cr].join(" ").toLowerCase()}><div class="case-head"><span class="category">{r.category}</span><span class="case-type">{r.kind}</span></div><h3>{r.title}</h3><p>{r.problem}</p><div class="result">{r.result}</div><div class="case-foot"><a href={r.href}>Read the investigation →</a></div></article>)}</div><p style="margin-top:24px">A tabletop exercise was planned on paper and never performed, so it is not presented as a resolved incident. <a class="textlink" href={base+"journals/"}>Original engineering journals →</a></p></div></section></div>
+<script is:inline>
+(function(){const category=document.getElementById("incident-category"),kind=document.getElementById("incident-kind"),search=document.getElementById("incident-search"),count=document.getElementById("incident-count"),rows=[...document.querySelectorAll("[data-case]")];function filter(){let n=0;for(const row of rows){row.hidden=!!((category.value&&row.dataset.category!==category.value)||(kind.value&&row.dataset.kind!==kind.value)||(search.value.trim()&&!row.dataset.search.includes(search.value.trim().toLowerCase())));if(!row.hidden)n++;}count.textContent=n+" records";}category.addEventListener("change",filter);kind.addEventListener("change",filter);search.addEventListener("input",filter);})();
+</script></NovaLayout>

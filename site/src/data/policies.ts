@@ -158,10 +158,10 @@ export const companyPolicies:CompanyPolicy[]=[
   ]}],
   observations:[
    paragraph("Observed policy processing","John Shaw's recorded gpresult lists this contractor restriction as applied.",doc("CONTRACTOR_USB")),
-   paragraph("Configuration only","I could not test a real USB drive: nested virtualization does not pass USB devices through reliably.",doc("CONTRACTOR_USB"))
+   paragraph("Historical behavior test","Inside the nested virtual lab a USB drive could not be passed through. Later, on the physical remote laptop, John was refused a USB flash drive that Moyo could use before and after.","https://github.com/EtiDavid/Nova-Corp/blob/main/docs/Documentation/Change-Requests/CR-A_Remote_Workstation_Onboarding.md")
   ],
   evidenceImages:[png("01-contractor-usb-gpo-link.png"),png("02-usb-deny-all-removable-storage-enabled.png"),png("03-contractor-user-gpresult.png")],
-  limitations:["gpresult shows the policy was processed. It does not show a USB drive was actually refused.","It targets only the Contractors OU, not every user."],
+  limitations:["gpresult shows the policy was processed; the separate laptop test shows the block, for one USB flash drive only.","It targets only the Contractors OU, not every user."],
   sourceUrl:doc("CONTRACTOR_USB"),relatedSystemSlugs:["nova-client"]
  },
  {

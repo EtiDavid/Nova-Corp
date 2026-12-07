@@ -1,0 +1,107 @@
+---
+/**
+ * "What the Lab Covers" — one template for all eleven capability pages (v2 Step 8).
+ * Exactly five content sections: opening and example, focused map, How everything works (five processes),
+ * Inside <topic> (navigation tree to canonical pages) and Related incidents. Content: src/data/capability-pages.ts.
+ * Old anchors (#how, #components, #technical, #related and the former component ids such as #dc1) still resolve:
+ * section anchors map to their new section, component ids forward to the component's canonical page.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import StoryPanels from "../../components/profile/StoryPanels.astro";
+import AccessSimulator from "../../components/project/AccessSimulator.astro";
+import "../../styles/profile-shell.css";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { D, icon } from "../../lib/project-first.mjs";
+import { nodeTargets } from "../../data/canonical-registry.mjs";
+import { loadNova, typeLabel } from "../../lib/nova";
+import { capabilityPages, capabilityOrder } from "../../data/capability-pages";
+export function getStaticPaths() { return capabilityOrder.map((id) => ({ params: { id }, props: { id } })); }
+const { id } = Astro.props as { id: string };
+const cap = D.caps[id];
+const page = capabilityPages[id];
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const nova = await loadNova();
+const incidents = page.incidents.map((slug) => {
+  const i = nova.incidents.find((x: any) => x.slug === slug);
+  if (!i) throw new Error(`Unknown incident ${slug} on capability ${id}`);
+  return { title: i.title, href: "incidents/" + slug + "/", kind: typeLabel[i.type] ?? i.type, outcome: i.outcome ?? "" };
+});
+const related = [...incidents, ...(page.cases ?? []).map(([title, h, kind, outcome]) => ({ title, href: h, kind, outcome }))];
+const isPlanned = cap.status === "planned";
+// Former anchors: old section ids and the old "Systems and services" component ids, forwarded to their canonical page.
+const legacy: Record<string, string> = { how: "#how-it-works", components: "#inside", technical: "#inside", related: "#related" };
+for (const [nid, t] of Object.entries(nodeTargets as Record<string, { now: string | null }>)) if (t.now && !(nid in legacy)) legacy[nid] = base + t.now;
+---
+<BaseLayout title={cap.title} description={page.opening} breadcrumbs={[{ label: "What the Lab Covers", href: "capabilities/" }, { label: cap.title }]}>
+<div class="nv"><article class="project-first dc-profile machine-profile object-profile cap-page" data-capability={id}><section class="route"><div class="wrap">
+  <header class="dc-title">
+    <span class="dc-logo" set:html={icon(cap.icon)} />
+    <div><h1>{cap.title}</h1><p class="dc-role">What the Lab Covers{isPlanned && <Fragment> · <span class="mx-state planned">Planned</span></Fragment>}</p></div>
+  </header>
+
+  <section class="dc-section cap-intro" aria-label="Introduction">
+    <p class="lead">{page.opening}</p>
+    <p class="cap-intro-example"><strong>Example:</strong> {page.example}</p>
+  </section>
+
+  <section class="dc-section" id="map" aria-label="Focused infrastructure map">
+    <MachineMap map={page.map} headingLevel="h2" />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How everything works</h2>
+    {isPlanned && <p>These five processes describe how the area would work once built. They are explanations of the plan, not work already done.</p>}
+    <StoryPanels stories={page.processes} />
+    {page.simulator && <div class="cap-simulator" data-simulator-for={page.simulator[0]}>
+      <details class="cap-tech-detail mx-proof" data-network-explorer={page.simulator[1] === "network" ? "" : undefined}>
+        <summary>{page.simulator[1] === "identity" ? "Try it: follow an employee's access" : "Try it: test a network connection"}</summary>
+        <AccessSimulator mode={page.simulator[1]} />
+      </details>
+    </div>}
+  </section>
+
+  <section class="dc-section" aria-labelledby="inside">
+    <h2 id="inside">Inside {cap.title}</h2>
+    <ul class="cap-inside">
+      {page.inside.map((g) => <li><details class="cap-inside-group" data-inside-group>
+        <summary>{g.name}</summary>
+        <ul>{g.items.map((it) => <li>
+          {it.planned ? <Fragment><a href={href(it.href)}>{it.label}</a> <span class="mx-state planned">Planned</span></Fragment> : <a href={href(it.href)}>{it.label}</a>}
+          {it.purpose && <span class="mx-outcome"> {it.purpose}</span>}
+        </li>)}</ul>
+      </details></li>)}
+    </ul>
+  </section>
+
+  <section class="dc-section" aria-labelledby="related">
+    <h2 id="related">Related incidents</h2>
+    {related.length ? <ul class="mx-records">{related.map((r) => <li data-related><a href={href(r.href)}>{r.title}</a> <span class="mx-kind">{r.kind}</span>{r.outcome && <span class="mx-outcome"> {r.outcome}</span>}</li>)}</ul>
+      : <p>{page.noIncidents}</p>}
+  </section>
+</div></section></article></div>
+<script define:vars={{ legacy }}>
+  // Old links keep working: a former section anchor scrolls to its new section, a former component anchor opens its page.
+  function forward() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || document.getElementById(id)) return;
+    const to = legacy[id];
+    if (!to) return;
+    if (to.startsWith("#")) { const el = document.getElementById(to.slice(1)); if (el) { history.replaceState(null, "", to); el.scrollIntoView({ block: "start" }); } }
+    else location.replace(to);
+  }
+  addEventListener("hashchange", forward);
+  forward();
+</script>
+<style is:global>
+  .nv .project-first.cap-page .cap-intro-example { max-width: var(--reading-width); }
+  .nv .project-first.cap-page .cap-inside { list-style: none; padding: 0; margin: 0; max-width: var(--reading-width); }
+  .nv .project-first.cap-page .cap-inside > li { margin: 0; }
+  .nv .project-first.cap-page .cap-inside ul { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 1px solid var(--rule); }
+  .nv .project-first.cap-page .cap-inside ul li { padding: 4px 0; }
+  .nv .project-first.cap-page .cap-inside .mx-state { margin-left: 4px; font-size: var(--type-small); }
+  .nv .project-first.cap-page .cap-simulator { margin-top: var(--space-3); }
+</style>
+</BaseLayout>

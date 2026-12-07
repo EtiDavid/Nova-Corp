@@ -1,5 +1,6 @@
 ---
 // Generated cross-links for a system, from the Nova content model. Never hand-edited per system.
+import { serviceHref } from "../../data/canonical-registry.mjs";
 import { loadNova } from "../../lib/nova";
 interface Props { id: string }
 const { id } = Astro.props;
@@ -14,7 +15,7 @@ const svcs = s ? nova.services.filter((v: any) => s.services.includes(v.id)) : [
     Lines through {s.name}: {s.lines.map((l: string) => nova.lineMap[l].name).join(", ")}.
     <a href={base + "map/?focus=" + s.id}>Show it on the map →</a>
   </p>
-  {svcs.length > 0 && <p><b>Services it runs:</b> {svcs.map((v: any, i: number) => <>{i ? ", " : ""}<a href={base + "services/" + v.id + "/"}>{v.name}</a></>)}</p>}
+  {svcs.length > 0 && <p><b>Services it runs:</b> {svcs.map((v: any, i: number) => <>{i ? ", " : ""}<a href={base + serviceHref(v.id)}>{v.name}</a></>)}</p>}
   {s.incidents.length > 0 && <p><b>What broke here:</b> {s.incidents.map((i: string, n: number) => <>{n ? "; " : ""}<a href={base + "incidents/" + i + "/"}>{nova.titleOf(i)}</a></>)}</p>}
   <p><b>Built in:</b> {s.builtBy.map((c: string, n: number) => <>{n ? ", " : ""}<a href={base + "changes/" + c + "/"}>{c}</a></>)}</p>
 </div></section>}

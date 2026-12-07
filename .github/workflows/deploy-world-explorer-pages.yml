@@ -5,7 +5,7 @@ name: Publish Nova Corp website preview to GitHub Pages
 # incomplete long-term specification to main. No live lab access is exposed.
 on:
   push:
-    branches: [main, feature/world-explorer-site]
+    branches: [main, feature/world-explorer-site, redesign/project-first]
     paths:
       - "site/**"
       - "docs/**"
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/world-explorer-site'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/world-explorer-site' || github.ref == 'refs/heads/redesign/project-first'
     runs-on: ubuntu-latest
     environment:
       name: world-explorer-preview

@@ -6,7 +6,7 @@ outcome: "DNS and shared-folder access restored"
 status: "tested"
 systems: ["nova-client", "nova-dc01", "nova-dc02", "nova-files01"]
 sourceUrl: "https://github.com/EtiDavid/Nova-Corp/blob/main/docs/explore/incidents/dns-client-outage.md"
-type: "blind"
+type: "controlled"
 cr: "CR-014"
 services: ["dns", "smb-ntfs"]
 lines: ["identity", "files"]

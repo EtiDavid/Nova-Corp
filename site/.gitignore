@@ -23,3 +23,6 @@ public/pdf-journals/
 src/content/reference/
 public/references/
 public/journal-figures/
+
+# Generated at prebuild from journal-import/cr016; never commit
+public/journal-archive/

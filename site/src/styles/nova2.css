@@ -1,7 +1,7 @@
 /* Nova v2 — "Nova Line Map". Light paper theme by default, dark via prefers-color-scheme or the toggle. */
 :root {
-  --paper:#FAF8F3; --surface:#FFFFFF; --ink:#17202A; --muted:#47525E; --rule:#D9D4C9; --soft:#F1EEE6;
-  --accent:#0072B2; --accent-ink:#FFFFFF; --focus:#0072B2;
+  --paper:#f4f4f4; --surface:#ffffff; --ink:#161616; --muted:#525252; --rule:#e0e0e0; --soft:#e8e8e8;
+  --accent:#0f62fe; --accent-ink:#FFFFFF; --focus:#0f62fe;
   /* Okabe–Ito line colors. Permanent assignments, recorded in BRAND.md. */
   --line-platform:#0072B2; --line-network:#E69F00; --line-identity:#CC79A7; --line-files:#009E73; --line-recovery:#56B4E9;
   --broken:#D55E00; --broken-fill:#B24400; --broken-text:#A33E00; --marker-ink:#FFFFFF; --ok:#007A5A;
@@ -11,13 +11,13 @@
   color-scheme:light;
 }
 :root[data-theme="dark"] {
-  --paper:#12161B; --surface:#1A2027; --ink:#E9ECEF; --muted:#A8B1BA; --rule:#2D353E; --soft:#171C22;
-  --accent:#56B4E9; --accent-ink:#0B1218; --focus:#56B4E9; --broken:#FF7F3F; --broken-fill:#FF7F3F; --broken-text:#FF9A66; --marker-ink:#12161B; --ok:#2FD0A1; color-scheme:dark;
+  --paper:#161616; --surface:#262626; --ink:#f4f4f4; --muted:#c6c6c6; --rule:#525252; --soft:#393939;
+  --accent:#78a9ff; --accent-ink:#161616; --focus:#78a9ff; --broken:#FF7F3F; --broken-fill:#FF7F3F; --broken-text:#FF9A66; --marker-ink:#12161B; --ok:#2FD0A1; color-scheme:dark;
 }
 @media (prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) {
-    --paper:#12161B; --surface:#1A2027; --ink:#E9ECEF; --muted:#A8B1BA; --rule:#2D353E; --soft:#171C22;
-    --accent:#56B4E9; --accent-ink:#0B1218; --focus:#56B4E9; --broken:#FF7F3F; --broken-fill:#FF7F3F; --broken-text:#FF9A66; --marker-ink:#12161B; --ok:#2FD0A1; color-scheme:dark;
+    --paper:#161616; --surface:#262626; --ink:#f4f4f4; --muted:#c6c6c6; --rule:#525252; --soft:#393939;
+    --accent:#78a9ff; --accent-ink:#161616; --focus:#78a9ff; --broken:#FF7F3F; --broken-fill:#FF7F3F; --broken-text:#FF9A66; --marker-ink:#12161B; --ok:#2FD0A1; color-scheme:dark;
   }
 }
 :root { --tint-blue:#E8F0FA; --tint-green:#E6F4EE; --tint-amber:#FBF1DF; --tint-red:#FBEDE6; --tint-purple:#EEEAF7; --tint-teal:#E3F1EE; --c-blue:#0A5A8C; --c-green:#00674B; --c-amber:#8A5509; --c-red:#A33E00; --c-purple:#5B4C99; --c-teal:#00675F; }
@@ -319,3 +319,21 @@ html:not(.js) .xf-controls, html:not(.js) .xf-tabs { display:none; } html:not(.j
 /* the journal link at the end of an incident is a plain link, not the old boxed panel */
 a.incident-master-journal { display:inline; padding:0; background:none; border:0; border-radius:0; margin:0; font-weight:700; }
 .evfig figcaption, .evfig .evsrc { overflow-wrap:anywhere; }
+
+/* Carbon-inspired project-first design foundations. Neutral surfaces; semantic color only. */
+.nv-head .wrap,.nv-foot .wrap {width:min(100% - 48px,1400px)}
+.nv-head .bar {gap:14px}
+.nv-nav {gap:0}
+.nv-nav a {padding:10px 9px;border-radius:2px;font-size:.88rem}
+.nv-nav a[aria-current="page"] {box-shadow:inset 0 -3px var(--accent)}
+.nv-btn,.nv-theme,.nv-menu summary {border-radius:3px}
+.nv .prose-narrow {max-width:920px}
+.nv .gloss {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nv .gloss > div {background:var(--surface);padding:16px;border:1px solid var(--rule);scroll-margin-top:100px}
+.nv .gloss > div[hidden] {display:none!important}
+.nv .gloss-search {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 24px}
+.nv .gloss-search input {width:min(100%,520px);border:1px solid var(--rule);padding:12px;background:var(--surface);color:var(--ink);font:inherit}
+.nv .gloss-letters {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.nv .gloss-letters a {display:grid;place-items:center;min-width:36px;min-height:36px;border:1px solid var(--rule);text-decoration:none;background:var(--surface)}
+@media(max-width:1180px){.nv-head .nv-nav{display:none}.nv-head .nv-menu{display:block}.nv-head .nv-theme{margin-left:auto}}
+@media(max-width:700px){.nv .gloss{grid-template-columns:1fr}}

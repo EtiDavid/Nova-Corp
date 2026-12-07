@@ -8,5 +8,5 @@
   "built": [
     "WireGuard remote access on pfSense, with firewall rules for what a remote peer may and may not reach"
   ],
-  "validated": "I traced a failed first handshake layer by layer to a wrong peer key, fixed it, and tested both allowed and blocked access."
+  "validated": "The first VPN handshake failed because of a peer key. The lab corrected the setup and checked both allowed and blocked connections."
 }

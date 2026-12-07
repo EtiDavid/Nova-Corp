@@ -13,10 +13,10 @@ lines: ["identity"]
 segment: null
 pin: null
 shortTitle: "A bulk onboarding script left half-created accounts."
-saw: "My bulk onboarding script reported a password error but left disabled, half-built accounts in Active Directory."
-cause: "It created each account before setting a valid password, so a failed password step stopped the script without removing the account."
-fix: "I added a rollback that deletes the half-made account when a later step fails, then ran the weak-password test again."
-proof: "A valid import created five users in the right OU and group, and running it again skipped all five."
-limits: "This covers the bulk-user script only. The other scripts have their own failure records in CR-011."
+saw: "A bulk account setup reported a password error and left incomplete, disabled accounts in Active Directory."
+cause: "The tool created the accounts before checking whether the new passwords could be set. A failure left the accounts behind."
+fix: "The tool was changed to clean up incomplete accounts when a later step failed. The weak-password test was repeated."
+proof: "A valid import created five accounts in the intended department and group. Repeating the import skipped the accounts already created."
+limits: "This covers the bulk-user script only. The other scripts have their own failure records in the toolkit journal."
 copyStatus: "rewritten"
 ---

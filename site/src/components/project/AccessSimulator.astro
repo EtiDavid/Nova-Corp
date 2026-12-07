@@ -1,0 +1,27 @@
+---
+import {simulatorModel as model} from "../../data/simulator-model";
+import {defaultState,evaluateNetwork,evaluateIdentityMap,sources,targets,services} from "../../lib/access-simulator.mjs";
+import {renderResult} from "../../lib/simulator-view.mjs";
+import "../../styles/simulator.css";
+interface Props{mode:"identity"|"network"}
+const {mode}=Astro.props;const base=import.meta.env.BASE_URL;
+const state=mode==="identity"?{...defaultState(mode),source:"staff",employee:""}:defaultState(mode);
+const output=renderResult(mode,model,state,mode==="identity"?evaluateIdentityMap(model,state):evaluateNetwork(state),base);
+---
+<section class="access-simulator" data-access-simulator data-cap-focus data-mode={mode} data-base={base} aria-label={mode==="identity"?"Employee access simulator":"Network access simulator"}>
+{mode==="network"&&<>
+<div class="sim-intro"><div class="eyebrow">Explore the infrastructure</div><h2>Follow a connection through the network</h2><p>Choose a source, destination and service. See the transport, routing and security decision. This educational model uses documented configurations and tests; it never connects to the live lab.</p></div>
+<div class="sim-controls" data-sim-controls>
+<label>Source<select data-sim-control="source">{Object.entries(sources).map(([id,s])=><option value={id} selected={id===state.source}>{s.label}</option>)}</select></label>
+<label>Destination<select data-sim-control="target">{Object.entries(targets).map(([id,t])=><option value={id} selected={id===state.target}>{t.label}</option>)}</select></label>
+<label>Service<select data-sim-control="service">{targets.files.services.map(id=><option value={id} selected={id===state.service}>{services[id as keyof typeof services].label} · {services[id as keyof typeof services].port}</option>)}</select></label>
+<label>WireGuard connection<select data-sim-control="vpn" ><option value="office">Not required in office</option><option value="on" selected>Connected</option><option value="off">Disconnected</option></select><small data-sim-vpn-note>Registered peer assumed</small></label>
+<label>DC01 availability<select data-sim-control="dc1"><option value="on" selected>Available</option><option value="off">Offline (scenario)</option></select></label>
+</div>
+<div class="sim-toolbar"><button type="button" class="btn primary" data-sim-action="test">Test connection</button><button type="button" class="btn" data-sim-action="back">← Previous</button><button type="button" class="btn" data-sim-action="next">Next step →</button><button type="button" class="btn" data-sim-action="play" aria-pressed="false">Play</button><button type="button" class="btn" data-sim-action="reset">Reset</button><span data-sim-live role="status" aria-live="polite"></span></div>
+</>}
+<div data-sim-result><Fragment set:html={output}/></div>
+<script type="application/json" data-sim-model set:html={JSON.stringify(model).replace(/</g,"\\u003c")}/>
+<noscript><p>The default documented scenario is shown above. JavaScript is needed to change the selection; the technical records remain accessible.</p></noscript>
+</section>
+<script>import "../../scripts/access-simulator.js";</script>

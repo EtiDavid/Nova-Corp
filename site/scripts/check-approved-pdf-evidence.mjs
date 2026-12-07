@@ -27,11 +27,16 @@ const important={
  "incidents/dns-client-outage":["dns-timeout"],
  "incidents/gpo-link-disabled":["gpo-disabled-link"],
  "incidents/replication-divergence":["replication-rejected-8457","replication-restored"],
- "learn/active-directory":["dc02-sysvol-available","dc01-recovery-gpupdate"],
- "learn/shadow-copy":["vss-previous-versions","shadow-copy-previous-it"],
+ "directory":["dc02-sysvol-available","dc01-recovery-gpupdate"],"policies":["gpo-disabled-link"],
+ // Step 7: file technologies and recovery have one canonical page each.
+ "files/shadow-copies":["vss-previous-versions","shadow-copy-previous-it","shadow-copy-two-triggers","shadow-copy-created"],
+ "files/backup":["backup-disk-offline","backup-file-recovery","backup-sha256-match","fileserver-backup-volume","fileserver-scheduled-backup-pass","dc-backup-health-failed"],
+ "files":["dfs-client-mapped-drive","fileserver-client-baseline","permission-explicit-deny"],
+ "learn/smb":["fileserver-smb-session","fileserver-department-inventory"],
+ "recovery":["shadow-copy-previous-it","backup-sha256-match","dc-backup-health-failed","dc01-recovery-gpupdate"],
  "files/dfs":["dfs-namespace-gui","dfs-targets-online-audit","dfs-netlogon-mapping-hash","dfs-client-mapped-drive","dfs-target-offline-probe"],
  "systems/nova-dc01":["dc02-sysvol-available"],
- "systems/nova-files01":["backup-sha256-match","fileserver-installer-missing-virtio","fileserver-virtio-loaded-disks","fileserver-qemu-guest","fileserver-smb-session"]
+ "systems/nova-files01":["fileserver-novadata-baseline","fileserver-backup-volume","backup-sha256-match","fileserver-installer-missing-virtio","fileserver-virtio-loaded-disks","fileserver-qemu-guest","fileserver-smb-session"]
 };
 for(const [route,ids]of Object.entries(important)){
  const html=readFileSync(join(dist,route,"index.html"),"utf8");

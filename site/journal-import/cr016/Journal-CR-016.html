@@ -1,0 +1,1619 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nova Corp | CR-016 Engineering Journal</title><style>
+:root { color-scheme: light; --navy:#132e46; --teal:#176d65; --text:#203446; --muted:#607487; --pale:#edf3f7; }
+* { box-sizing:border-box; }
+html { font-family: "DejaVu Sans", sans-serif; color:var(--text); background:#f3f6f9; }
+body { margin:0 auto; max-width:1100px; background:white; padding: 38px 62px 60px; font-size:14px; line-height:1.55; }
+h1,h2,h3,h4 { color:var(--navy); line-height:1.22; }
+h1 { font-size:38px; letter-spacing:-1.1px; margin:0 0 12px; }
+h2 { font-size:24px; border-bottom:2px solid #d5e0e8; padding-bottom:7px; margin:32px 0 12px; }
+h3 { font-size:17px; color:var(--teal); margin:23px 0 8px; }
+h4 { font-size:14px; margin:15px 0 6px; }
+p { margin:0 0 10px; }
+a { color:#176d65; text-decoration:none; overflow-wrap:anywhere; }
+strong { color:#172f46; }
+ul,ol { padding-left:22px; margin-top:5px; }
+li { margin:3px 0; }
+code { font-family:"DejaVu Sans Mono",monospace; font-size:.88em; background:#edf2f6; padding:.06em .22em; overflow-wrap:anywhere; }
+pre { background:#142c42; color:#f0f5f9; border-radius:5px; padding:11px 14px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; margin:9px 0 13px; font-size:12px; line-height:1.42; }
+pre code { color:inherit; background:none; padding:0; font-size:inherit; }
+table { border-collapse:collapse; width:100%; table-layout:auto; margin:10px 0 15px; font-size:12.5px; }
+th { background:#163b54; color:white; text-align:left; padding:7px 9px; font-weight:bold; }
+td { border-bottom:1px solid #d5e0e8; vertical-align:top; padding:7px 9px; overflow-wrap:anywhere; }
+tr:nth-child(even) td { background:#f1f5f8; }
+figure { margin:16px 0 20px; text-align:center; }
+figure img { display:block; margin:0 auto; max-width:100%; height:auto; border:1px solid #d6e0e8; }
+figcaption { font-size:11.5px; line-height:1.45; color:#52697d; text-align:left; margin:5px auto 0; border-left:3px solid #3b958a; padding-left:9px; }
+.cover { padding:38px 0 34px; border-top:12px solid #176d65; border-bottom:1px solid #aebfcb; }
+.cover .kicker { font-weight:bold; font-size:12px; letter-spacing:2px; color:#176d65; text-transform:uppercase; margin-bottom:22px; }
+.cover .sub { font-size:20px; color:#47667e; margin:0 0 22px; }
+.cover .tag { display:inline-block; padding:7px 13px; background:#e4f2ee; color:#176d65; font-size:13px; font-weight:bold; border:1px solid #a5cdc3; }
+.cover .meta { font-size:13px; color:#52697d; margin:20px 0; }
+.cover .metric-table { table-layout:fixed; margin-top:25px; }
+.cover .metric-table td { border:0; background:#f0f5f8; padding:17px; width:33.33%; border-right:5px solid white; }
+.cover .metric-table b { display:block; font-size:25px; color:#173c54; }
+.cover .statement { border-left:4px solid #176d65; padding:12px 15px; margin-top:27px; background:#edf5f4; font-size:15px; }
+@media (max-width:740px) { body{padding:20px;} h1{font-size:29px;} table {font-size:11px;} th,td{padding:5px;} }
+@page { size:A4; margin:16mm 17mm 17mm 17mm;
+ @top-left {content:"NOVA CORP  /  ENGINEERING JOURNAL"; font-family:"DejaVu Sans"; font-size:7pt; font-weight:bold; color:#607487;}
+ @top-right {content:"CR-016  •  PUBLIC EDITION"; font-family:"DejaVu Sans"; font-size:7pt; color:#607487;}
+ @bottom-left {content:"Conditional closure  |  04 Dec 2026";font-family:"DejaVu Sans";font-size:7pt;color:#607487;}
+ @bottom-right {content:"Page " counter(page) " of " counter(pages); font-family:"DejaVu Sans";font-size:7pt;color:#607487;}
+}
+@page :first { @top-left { content:none; } @top-right {content:none;} }
+@media print {
+ html{background:white;} body { max-width:none; padding:0; font-size:10pt; line-height:1.48; }
+ .cover{break-after:page; padding:20mm 0 0; border-top:8pt solid #176d65; border-bottom:none; }
+ .cover h1{font-size:31pt;line-height:1.18;} .cover .sub {font-size:15pt;}
+ .cover .statement {font-size:11pt;} .cover .metric-table b{font-size:18pt;}
+ h2{font-size:17pt;margin:17pt 0 8pt;break-after:avoid;} h3{font-size:12.5pt;margin:13pt 0 6pt;break-after:avoid;} h4{break-after:avoid;}
+ p{orphans:3;widows:3;} li{orphans:2;widows:2;} 
+ table{font-size:8.6pt;line-height:1.36;} th,td{padding:5pt 6pt;} thead{display:table-header-group;} tr{break-inside:avoid;}
+ pre{font-size:8.2pt;line-height:1.36; padding:8pt; break-inside:avoid; border-radius:3pt;}
+ figure{break-inside:avoid; margin:10pt 0 12pt;}
+ figure img{max-width:100%;max-height:172mm;object-fit:contain;}
+ figure.diagram img{max-height:170mm;} figcaption{font-size:8.1pt;}
+ .contents{font-size:10pt;} #chapter-1{break-before:page;}
+}
+</style></head><body><section class="cover"><div class="kicker">NOVA CORP ENTERPRISE LAB / SECURITY &amp; OPERATIONS</div><h1>CR-016<br>Privileged administrative VPN &amp; management-plane firewall isolation</h1><p class="sub">Engineering journal and technical study guide</p><p><span class="tag">CONDITIONAL IMPLEMENTATION CLOSURE</span></p><p class="meta">30 November–3 December 2026 · Recovery follow-up 4 December 2026<br>Locked roadmap v4 · Public technical edition</p><table class="metric-table"><tr><td><b>2</b> separated VPN networks</td><td><b>4</b> infrastructure hosts monitored</td><td><b>3/7</b> DC01 backup versions after recovery</td></tr></table><div class="statement">Secure the privileged access path, preserve staff access, establish independent recovery, and detect genuine infrastructure problems with signed automated checks.</div><p class="meta">A hands-on simulated enterprise environment. Includes original diagrams, selected redacted evidence, implementation history, troubleshooting and acceptance limits. No production security certification is implied.</p></section>
+
+<h2>Reading guide</h2>
+<p>This journal is both a change record and a study guide. It explains the problem, the design, the implementation, the meaningful tests, failures, recovery procedures and limitations. The private chronological engineering journal remains the detailed source of truth. This public edition preserves technical decisions and results while withholding live public addresses, DNS names, key material, account identifiers and sensitive configuration exports. Screenshots are actual lab captures, cropped or permanently masked for publication; architecture diagrams are explanatory, not additional test evidence. Internal isolated lab addresses are retained to make routing and firewall examples understandable. Commands marked <strong>planned</strong>, <strong>illustrative</strong> or <strong>future</strong> must not be interpreted as executed tests. No credentials or raw configuration backups are included.</p>
+<h3>Contents</h3>
+<ol class="contents">
+<li><a href="#chapter-1">Executive summary and business objective</a></li>
+<li><a href="#chapter-2">Starting environment and network architecture</a></li>
+<li><a href="#chapter-3">Recovery readiness and independent backup</a></li>
+<li><a href="#chapter-4">Management-plane design and access policy</a></li>
+<li><a href="#chapter-5">Dedicated administrator WireGuard tunnel</a></li>
+<li><a href="#chapter-6">Proxmox management interface and host firewall</a></li>
+<li><a href="#chapter-7">pfSense management-plane firewall isolation</a></li>
+<li><a href="#chapter-8">Windows administrative access and RDP</a></li>
+<li><a href="#chapter-9">External VPN access, NAT and public exposure</a></li>
+<li><a href="#chapter-10">Dynamic DNS with Cloudflare</a></li>
+<li><a href="#chapter-11">Independent console recovery and incident exercises</a></li>
+<li><a href="#chapter-12">Windows infrastructure monitoring and troubleshooting</a></li>
+<li><a href="#chapter-13">Authenticode signing and privileged NTFS security</a></li>
+<li><a href="#chapter-14">Scheduled Windows monitoring and Linux storage monitoring</a></li>
+<li><a href="#chapter-15">Legacy backup automation and actual DC01 recovery</a></li>
+<li><a href="#chapter-16">Final configuration archive and recovery evidence</a></li>
+<li><a href="#chapter-17">Validation, remaining risk and acceptance</a></li>
+<li><a href="#chapter-18">Operator runbook, command reference and glossary</a></li>
+<li><a href="#chapter-19">Lessons learned, final state and conclusion</a></li>
+</ol>
+<h2 id="chapter-1">1. Executive summary and business objective</h2>
+<p>Nova Corp already had Active Directory, DNS, a secondary DC, departmental file shares, Windows Server Backup, employee WireGuard access and network segmentation. The management network, however, was not yet isolated to an approved privileged path. Proxmox administrative services were reachable on the home-facing network, and existing broad firewall policy did not sufficiently distinguish staff traffic from management traffic. Remote employees and administrators have different business needs: employees need authentication and files; administrators need infrastructure consoles, SSH and controlled server administration.</p>
+<p>CR-016 established the dedicated administrator tunnel and protected management path, demonstrated access from outside the home network, and added a recovery and local monitoring foundation. The design intentionally retains independent physical console access so a firewall outage cannot permanently lock the operator out of the hypervisor that runs that firewall.</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Evidence-based result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dedicated privileged path</td>
+<td>Separate WireGuard network and keys; authorized TCP management tests passed.</td>
+</tr>
+<tr>
+<td>Segmented administration</td>
+<td>Proxmox host filtering, pfSense GUI restrictions and Windows RDP source restrictions validated within tested scope.</td>
+</tr>
+<tr>
+<td>Internet access</td>
+<td>Remote administrator handshake and protected service reachability; five direct public TCP probes failed as intended.</td>
+</tr>
+<tr>
+<td>Stable endpoint</td>
+<td>DNS-only hostname with automatic pfSense Cloudflare DDNS; successful API update and resolution.</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Encrypted independent media, file-level restore, firewall outage recovery, final off-host Proxmox archive hash equality.</td>
+</tr>
+<tr>
+<td>Early monitoring</td>
+<td>Signed PowerShell tasks on three Windows servers; Proxmox systemd timer; real and simulated alerts recorded.</td>
+</tr>
+<tr>
+<td>Closure</td>
+<td>Conditional. Several risks and deferred exercises remain; no production security certification or full disaster-recovery claim.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Business value:</strong> staff business access continues, administrative access is narrower and traceable, and operators can detect health problems rather than discovering them only when users complain. CR-016 is a prerequisite for later hardening, Linux administration and automation. It is not the final centralized observability (CR-029) or full disaster recovery (CR-030) implementation.</p>
+<h2 id="chapter-2">2. Starting environment and network architecture</h2>
+<h3>2.1 Physical and virtual layers</h3>
+<p>The lab runs nested virtualization. A physical Windows workstation runs VMware Workstation; inside VMware, the Proxmox host <code>nova-prox01</code> runs the pfSense firewall and enterprise VMs. The home router provides internet connectivity. pfSense is a guest, not a separate physical firewall. This is central to understanding both the packet path and the recovery design.</p>
+<figure class="diagram"><img alt="Complete logical and virtual network topology" src="assets/diagram-01-network.png"/><figcaption>Diagram 1 — As-built logical topology. The home-facing Proxmox address and default route were retained; the administrative service path moved to VLAN 10. The APP/DMZ zones indicate network roles, not proof that future workloads are deployed.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Layer / component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical Windows host</td>
+<td>VMware underlay and independent local recovery console.</td>
+</tr>
+<tr>
+<td><code>nic0</code>, <code>vmbr0</code></td>
+<td>Proxmox uplink and external Layer 2 bridge. Connects the pfSense WAN guest NIC to the home LAN. Legacy host IP/default gateway retained during CR-016.</td>
+</tr>
+<tr>
+<td><code>vmbr1</code></td>
+<td>Isolated VLAN-aware bridge. No physical NIC enslaved; VM interfaces attach to it.</td>
+</tr>
+<tr>
+<td><code>vtnet0</code>, <code>vtnet1</code></td>
+<td>pfSense WAN and internal VLAN trunk respectively.</td>
+</tr>
+<tr>
+<td><code>vmbr1.10</code></td>
+<td>Proxmox host VLAN subinterface; IP <code>10.10.10.2/24</code>.</td>
+</tr>
+<tr>
+<td>VM 100</td>
+<td><code>nova-fw01</code>, pfSense gateway/firewall, WireGuard.</td>
+</tr>
+<tr>
+<td>VM 101 / 102 / 104</td>
+<td>DC01, DC02 and FILES01 in INFRA VLAN 20.</td>
+</tr>
+<tr>
+<td>VM 103</td>
+<td>Domain workstation, NOVA-CLIENT in VLAN 40.</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 Network addressing</h3>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Subnet</th>
+<th>Gateway / principal hosts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MGMT (VLAN 10)</td>
+<td><code>10.10.10.0/24</code></td>
+<td>pfSense <code>.1</code>; Proxmox <code>.2</code></td>
+</tr>
+<tr>
+<td>INFRA (VLAN 20)</td>
+<td><code>10.10.20.0/24</code></td>
+<td>gateway <code>.1</code>; DC01 <code>.10</code>; DC02 <code>.11</code>; FILES01 <code>.20</code></td>
+</tr>
+<tr>
+<td>APP (VLAN 30)</td>
+<td><code>10.10.30.0/24</code></td>
+<td>gateway <code>.1</code></td>
+</tr>
+<tr>
+<td>CLIENT (VLAN 40)</td>
+<td><code>10.10.40.0/24</code></td>
+<td>gateway <code>.1</code>; client <code>.100</code></td>
+</tr>
+<tr>
+<td>DMZ (VLAN 50)</td>
+<td><code>10.10.50.0/24</code></td>
+<td>gateway <code>.1</code></td>
+</tr>
+<tr>
+<td>VPN_REMOTE</td>
+<td><code>10.10.60.0/24</code></td>
+<td>tunnel <code>.1</code>; staff peers <code>.10</code>, <code>.11</code></td>
+</tr>
+<tr>
+<td>VPN_ADMIN</td>
+<td><code>10.10.70.0/24</code></td>
+<td>tunnel <code>.1</code>; administrator peers <code>.10</code>, <code>.11</code></td>
+</tr>
+<tr>
+<td>Native / legacy LAN</td>
+<td><code>10.99.99.0/24</code></td>
+<td>existing pfSense native LAN</td>
+</tr>
+</tbody>
+</table>
+<p>A VLAN is a Layer 2 broadcast boundary; a subnet is a Layer 3 addressing and routing boundary. The matching numbers are a design convention, not a protocol requirement. A trunk carries multiple VLAN tags; an access-style guest port associates one VLAN and strips the tag on delivery. A PVID assigns incoming untagged traffic to a VLAN. The Proxmox subinterface <code>vmbr1.10</code> is itself an IP endpoint on VLAN 10, not a second router. pfSense routes traffic between subnets and enforces ingress policy. Same-subnet traffic can be exchanged without traversing pfSense, so a host firewall is required for defense in depth.</p>
+<h3>2.3 Initial discovery and meaningful results</h3>
+<p>On Proxmox, the following read-only checks established current runtime and persistent state. They were not attempts to change the live network.</p>
+<pre><code class="language-bash">hostname -f
+cat /etc/network/interfaces
+cat /etc/hosts /etc/resolv.conf
+ip -br addr
+ip route
+bridge vlan show
+ss -lntp
+ss -lnup
+qm config 100 | grep '^net'
+qm config 101 | grep '^net'
+pve-firewall status
+qm list
+ip -6 addr show scope global
+ip -6 route
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Expected / reason</th>
+<th>Observed and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host and bridges</td>
+<td>Identify live node and network file</td>
+<td><code>nova-prox01.nova.local</code>; <code>vmbr0</code> had home LAN address/default gateway; <code>vmbr1</code> VLAN-aware, no host IPv4 initially.</td>
+</tr>
+<tr>
+<td>Bridge membership</td>
+<td>Confirm trunk versus access guest ports</td>
+<td>VM100 on both bridges; DC01 on <code>vmbr1</code> with tag 20.</td>
+</tr>
+<tr>
+<td>Routes</td>
+<td>Determine return path before new subnet</td>
+<td>Home default gateway, no admin VPN route initially.</td>
+</tr>
+<tr>
+<td>Listeners</td>
+<td>Identify attack surface</td>
+<td>SSH 22, web/API 8006, RPC 111 and console proxy 3128 among listeners. Listening is not the same as permitted remote access.</td>
+</tr>
+<tr>
+<td>Host firewall</td>
+<td>Determine enforcement</td>
+<td><code>disabled/running</code> initially; running process did not mean enabled filtering.</td>
+</tr>
+<tr>
+<td>IPv6</td>
+<td>Check bypass paths</td>
+<td>No global IPv6 shown, link-local remained. Same-link IPv6 still required consideration.</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>Avoid unsafe clustered readdress</td>
+<td>No Corosync configuration; single-node assumption supported.</td>
+</tr>
+</tbody>
+</table>
+<p><code>bridge -c vlan show</code> was tried as a compact display but <code>-c</code> is color, not compression in this tool. <code>bridge -compressvlans vlan show</code> was used for focused output. This is a useful command-reading lesson: confirm option semantics rather than infer them from the letter.</p>
+<p>On pfSense, the Interfaces, VLAN, WireGuard, Firewall and routing pages were inspected, and the active PF rules were read:</p>
+<pre><code class="language-sh">pfctl -s info
+pfctl -sr
+netstat -rn -f inet
+</code></pre>
+<p>PF was enabled. The native LAN anti-lockout rule, broad permits on several source interfaces and employee-specific rules were identified. The journal observed TCP/UDP AD requirements and protected-network blocks. <code>pfctl -sr</code> matters because a saved GUI rule does not prove that the loaded filter implements the intended source, destination, protocol or port.</p>
+<h2 id="chapter-3">3. Recovery readiness and independent backup (CP-016-01)</h2>
+<h3>3.1 Why backup comes before network changes</h3>
+<p>A router or hypervisor firewall change can disconnect every administration path. Before applying it, we must know how to reach the physical console and how to recover configuration and important data. A snapshot provides quick rollback on the same storage; a VM backup is an archive; an independent backup survives loss of that host if the external medium is safe. These are complementary, not interchangeable.</p>
+<p>The initial external USB disk was approximately 596 GiB and unencrypted. Rather than alter existing data partitions, a dedicated 100 GiB dynamically expanding VHDX was created on that disk and mounted as <code>NOVA-RECOVERY</code>. This allowed BitLocker protection of the recovery container without repartitioning the personal data volume.</p>
+<h3>3.2 Inventory and fresh firewall archive</h3>
+<pre><code class="language-bash">pvesm status
+ls -lh /var/lib/vz/dump/
+du -sh /var/lib/vz/dump/
+cat /etc/pve/storage.cfg
+pvesm list nova-backup --content backup
+findmnt --target /mnt/nova-backup
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+qm listsnapshot 100
+qm config 100
+</code></pre>
+<p>The default dump directory was empty. That did <strong>not</strong> mean all backups were missing: <code>nova-backup</code> was a separate directory storage mounted at <code>/mnt/nova-backup</code> on <code>/dev/sda1</code> (ext4). Six existing archive entries were found, four for VM100 and two for VM101. The prior firewall snapshot <code>pre-cr016-known-good-20261120</code> existed, but its state predated later staff VPN changes. VM101 images dated June were also stale relative to current directory services. The same-host backup disk was not independent physical recovery.</p>
+<p>A new firewall archive was created without pruning old versions:</p>
+<pre><code class="language-bash">vzdump 100 --storage nova-backup --mode snapshot \
+  --compress zstd --prune-backups keep-all=1
+pvesm list nova-backup --content backup
+head -n 15 /mnt/nova-backup/dump/vzdump-qemu-100-2026_11_30-15_22_47.log
+tail -n 25 /mnt/nova-backup/dump/vzdump-qemu-100-2026_11_30-15_22_47.log
+sha256sum /mnt/nova-backup/dump/vzdump-qemu-100-2026_11_30-15_22_47.vma.zst
+</code></pre>
+<p><strong>Expected:</strong> running firewall VM, successful snapshot-mode backup, all prior archives retained, source hash recorded. <strong>Actual:</strong> new 1,530,949,418-byte archive; seven total archive entries; VM100 16 GiB disk processed in 4m25s; archive about 1.43 GiB. Backup log confirmed snapshot mode and that guest freeze was skipped. Treat this as crash-consistent, not proof of application consistency. No production VM restore was performed.</p>
+<h3>3.3 Encryption, transfer and restore tests</h3>
+<p>Windows inventory used <code>Get-Disk</code>, <code>Get-Partition</code>, <code>Get-Volume</code>, <code>Get-DiskImage</code> and <code>Get-BitLockerVolume</code>. The first VHD wizard had fixed VHD selected; this was corrected to dynamically expanding VHDX before creation. <code>Get-DiskImage | Get-Disk</code> failed because the reported disk number was null; the observed device path was then checked against <code>Get-Disk -Number 2</code>. Only the verified new virtual disk was initialized, partitioned and formatted.</p>
+<p>The encrypted VHDX mounted as <code>R:</code> on the lab laptop and as <code>H:</code> on another physical workstation. <code>Get-BitLockerVolume</code> showed fully encrypted, 100%, protection On, XTS-AES128, auto-unlock False. A test file demonstrated readable → inaccessible while locked → readable after authorized unlock. Independent recovery material was reported stored separately; it is not included in this journal.</p>
+<pre><code class="language-powershell">Get-BitLockerVolume -MountPoint "R:" |
+    Select-Object MountPoint,VolumeStatus,EncryptionPercentage,
+        ProtectionStatus,EncryptionMethod,LockStatus,AutoUnlockEnabled
+"Nova Corp CR-016 Recovery Validation" | Set-Content R:\Recovery-Test.txt
+Get-Content R:\Recovery-Test.txt
+Lock-BitLocker -MountPoint "R:"
+Get-Content R:\Recovery-Test.txt
+</code></pre>
+<p>The failed read while locked was the intended negative result, not a deleted file. After authorized unlock, the test file was readable. Copying the firewall archive over the existing authenticated SSH path produced an identical SHA-256 digest on the encrypted destination. The source-to-destination match proves the bytes were copied intact; it does not prove the VM boots after restore. A pfSense configuration export and GPO/toolkit archives were also copied to the encrypted volume. Native XML encryption was not independently established for every earlier export.</p>
+<h3>3.4 Unexpected directory-service incident during recovery preparation</h3>
+<p><code>Get-GPO -All</code> failed with COM error <code>0x8007054B</code> (domain not found/contacted). AD DS, DNS, Netlogon, KDC and ADWS were running. Domain controller discovery succeeded against DC01. The explicit <code>Get-GPO -All -Domain nova.corp -Server NOVA-DC01.nova.corp</code> returned seven GPOs. Starting DC02 restored default queries on both controllers. <code>netdom query fsmo</code> showed all five FSMO roles on DC02, including the PDC emulator, which strongly explained the default GPO-query failure while it was offline. The exact DNS contribution was not established.</p>
+<pre><code class="language-powershell">Get-Service NTDS,DNS,Netlogon,KDC,ADWS
+Get-DnsClientServerAddress -AddressFamily IPv4
+nltest /dsgetdc:nova.corp /force
+Get-GPO -All -Domain nova.corp -Server NOVA-DC01.nova.corp
+netdom query fsmo
+repadmin /replsummary
+repadmin /showrepl NOVA-DC01
+repadmin /showrepl NOVA-DC02
+</code></pre>
+<p>Replication summary had failures (1908 and 1722) with stale replication attempts; the journal preserved the initial results and later healthy state. No unsupported FSMO seizure or unverified DNS change was claimed. A later successful replication check does not retroactively erase the initial incident.</p>
+<p>The GPO and toolkit transfer also exposed a path-selection lesson: staff tunnel TCP445 to DC01 was reachable, whereas the physical host's direct SMB/RDP probes failed. A QEMU guest agent query returned no agent configured. We did not open a broad firewall rule just to transfer a file. The operator eventually supplied the archives; the precise transfer method was not independently recorded. After extraction into the encrypted volume, <strong>27 GPO file hashes and eight toolkit script hashes matched</strong> their manifests.</p>
+<h3>3.5 Disposable restore and lesson about access control</h3>
+<p>A separate lab laptop was checked for encryption before extracting the toolkit to a temporary directory on its protected OS volume. Eleven files were present; the restored manifest matched and all eight script hashes matched. No scripts were executed, no GPO import and no production VM restore were performed. The laptop initially had encryption converted but protection Off; TPM and recovery-password protectors were added and BitLocker resumed. The final status showed protection On.</p>
+<p>A subsequent check showed a standard domain user could read the restored toolkit from the temporary directory. This was an ACL flaw, even though the disk was encrypted. BitLocker protects data <strong>at rest</strong>; once unlocked, NTFS controls file access. The temporary restore directory was removed, <code>Test-Path</code> returned False, the recovery volume was locked, and the operator reported physically disconnecting the drive. Future restores must establish an administrator-only directory ACL before extraction. No evidence that the original locked recovery backup was read by that user.</p>
+<p><strong>Disposition:</strong> CP-016-01 scoped PASS for encrypted copy, integrity and disposable artifact recovery. Full firewall VM boot restore and full estate DR remain untested. Earlier source captures are referenced in the private chronological journal; they are not all available as transferable image files in this public package.</p>
+<h2 id="chapter-4">4. Management-plane design and access policy (CP-016-02)</h2>
+<p>The key design decision was to separate the <strong>management plane</strong> (administrative interfaces and privileged services) from the <strong>business data plane</strong> (employee access, application traffic and file sharing). A staff VPN must not become an administrative VPN merely because both use encryption.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Intended path</th>
+<th>Policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approved admin peer</td>
+<td>VPN_ADMIN → pfSense HTTPS</td>
+<td>Allow TCP443 only for approved management path.</td>
+</tr>
+<tr>
+<td>Approved admin peer</td>
+<td>VPN_ADMIN → Proxmox MGMT</td>
+<td>Allow TCP22 and TCP8006, subject to host firewall.</td>
+</tr>
+<tr>
+<td>Approved admin peer</td>
+<td>VPN_ADMIN → approved Windows servers</td>
+<td>Allow TCP3389, with NLA and scoped Windows inbound rule.</td>
+</tr>
+<tr>
+<td>Employee VPN</td>
+<td>DNS / AD / approved SMB</td>
+<td>Preserve established business access.</td>
+</tr>
+<tr>
+<td>Employee VPN / CLIENT</td>
+<td>Management ports</td>
+<td>Deny; verify actual ingress path and corresponding filter where captured.</td>
+</tr>
+<tr>
+<td>Home network</td>
+<td>Old Proxmox management IP / firewall WAN GUI</td>
+<td>Deny direct management service access.</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Public router UDP51820 and 51821</td>
+<td>Allow only the WireGuard transport endpoints; authenticate peer before inner access.</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>TCP22, 443, 445, 3389, 8006</td>
+<td>No direct public management/file-service forwarding.</td>
+</tr>
+</tbody>
+</table>
+<p>pfSense interfaces match rules on incoming traffic. A rule on MGMT is not a universal rule for all traffic destined for MGMT. A packet from CLIENT or VPN_REMOTE must be evaluated on that ingress interface (or an applicable floating quick rule). Use explicit source and destination aliases to avoid repeated edits and unintended any-to-any permissions. At the endpoint, use host-level filtering for direct Layer 2 and local-network paths that may bypass the router.</p>
+<h3>Rollback preparation</h3>
+<p>A root-only timestamped directory preserved the Proxmox network interfaces, interface snippets, hosts file, resolver content, runtime addresses and route tables before any risky deployment. SHA-256 comparisons verified copied files. Example of the safe staging pattern used:</p>
+<pre><code class="language-bash">(
+set -e
+umask 077
+ROLLBACK=$(mktemp -d /root/cr016-network-rollback.XXXXXX)
+cp -a /etc/network/interfaces "$ROLLBACK/"
+cp -a /etc/network/interfaces.d "$ROLLBACK/"
+cp -a /etc/hosts "$ROLLBACK/"
+cp -L /etc/resolv.conf "$ROLLBACK/resolv.conf"
+ip addr &gt; "$ROLLBACK/ip-addresses.txt"
+ip route &gt; "$ROLLBACK/ip-routes.txt"
+ip -6 route &gt; "$ROLLBACK/ipv6-routes.txt"
+sha256sum "$ROLLBACK/interfaces" /etc/network/interfaces
+sha256sum "$ROLLBACK/hosts" /etc/hosts
+)
+</code></pre>
+<p><code>mktemp</code> avoids overwriting an older rollback directory. <code>umask 077</code> limits permissions on newly created files; it is not a retroactive ACL change, and <code>cp -a</code> preserves source modes. <code>cp -L</code> copies symlink target contents, not the original symlink. Restore the correct resolver mechanism rather than blindly overwriting a symlink. The independent physical VMware console is the primary lockout rescue mechanism.</p>
+<h2 id="chapter-5">5. Dedicated administrator WireGuard tunnel (CP-016-03)</h2>
+<h3>5.1 WireGuard concepts and design</h3>
+<p>WireGuard establishes an encrypted Layer 3 tunnel between peers identified by public/private key pairs. Unlike a password login, the peer proves possession of its private key through a cryptographic handshake. The public key can be registered on the server. Each administrator endpoint has its own key and its own /32 tunnel IP. Reusing an employee key would destroy separation; two peers with the same assigned address would create ambiguous ownership.</p>
+<p>The existing employee tunnel <code>tun_wg0</code> (VPN_REMOTE, UDP51820) was preserved. A second tunnel <code>tun_wg1</code> (VPN_ADMIN, UDP51821) was assigned a separate subnet <code>10.10.70.0/24</code>. pfSense's explicit WAN default gateway remained in place, rather than allowing a newly assigned VPN interface to become the default route. The administrator alias contains the two authorized /32 addresses; the server's peer AllowedIPs constrain the inner source associated with each registered key.</p>
+<p><strong>Client configuration illustration (redacted, based on the actual working main-admin profile):</strong></p>
+<pre><code class="language-ini">[Interface]
+PrivateKey = &lt;keep-on-client&gt;
+Address = 10.10.70.11/32
+MTU = 1420
+
+[Peer]
+PublicKey = &lt;server-public-key&gt;
+AllowedIPs = 10.10.10.0/24, 10.10.70.1/32, 10.10.20.10/32, 10.10.20.11/32, 10.10.20.20/32
+Endpoint = &lt;approved-vpn-hostname&gt;:51821
+PersistentKeepalive = 25
+</code></pre>
+<p>The initial endpoint was the private pfSense WAN address, for local testing only. The three server /32 routes were added later for RDP. The host peer did not receive the later RDP expansion as part of this change. A /32 refers to exactly one address. AllowedIPs selects traffic routed into the client tunnel and on the server restricts source addresses accepted from a peer. It does <strong>not</strong> define service authorization, which is enforced separately by firewall and application policy. Keepalive helps preserve a NAT mapping; a green Active status alone only means the local interface is up. A recent handshake and bidirectional transfer provide better authentication evidence.</p>
+<h3>5.2 Rule staging and troubleshooting</h3>
+<p>The first staged VPN_ADMIN TCP rule was too broad at the port level. The rule was corrected to explicit HTTPS destination port 443, with ICMP echo allowed to the tunnel gateway and a logged final block for IPv4/IPv6. <code>pfctl -sr | grep tun_wg1</code> verified the actual loaded policy. The approved local source restrictions on WAN UDP51821 were initially maintained; direct public exposure was not enabled until later.</p>
+<p>On the two administrator endpoints, WireGuard status and TCP connectivity showed the correct tunnel IPs. The main laptop's tunnel display name was the same as the host's; the hostname and source tunnel IP distinguished them. We verified route selection explicitly:</p>
+<pre><code class="language-powershell">hostname
+ping 10.10.70.1
+Test-NetConnection 10.10.10.1 -Port 443
+Find-NetRoute -RemoteIPAddress 10.10.10.1
+Find-NetRoute -RemoteIPAddress 1.1.1.1
+</code></pre>
+<p><strong>Expected:</strong> management traffic follows the admin tunnel; internet traffic follows Wi-Fi. <strong>Actual:</strong> main peer <code>.70.11</code> had a recent handshake, four ICMP replies (0% loss), HTTPS True via NOVA-ADMIN-HOST and specific management prefix via WireGuard. Ordinary internet remained on Wi-Fi. TCP80 was denied and matching pfSense logs confirmed drops. A separate local peer <code>.70.10</code> was also functional. TCP success is transport evidence, not proof of valid user credentials or browser certificate trust.</p>
+<h3>5.3 Controlled employee denial and route restoration</h3>
+<p>An earlier employee management probe failed on Wi-Fi because no tunnel route existed. That did not demonstrate VPN firewall enforcement. An administrator temporarily added only <code>10.10.10.1/32</code> to the employee client's AllowedIPs, leaving employee permissions and firewall rules unchanged.</p>
+<pre><code class="language-powershell">Find-NetRoute -RemoteIPAddress 10.10.10.1
+Test-NetConnection 10.10.10.1 -Port 443
+</code></pre>
+<p>Now the selected route was NOVA-STAFF, source <code>10.10.60.11</code>. The TCP test failed and pfSense logged SYN drops on VPN_REMOTE matching the protected-networks deny. The temporary route was rolled back and business access checked. The longest prefix (/32) won over the default route (/0); metrics decide between comparable routes. A timeout alone cannot identify the device that blocked a packet. The combination of selected route, source IP, destination/port and matching server-side log is much stronger evidence.</p>
+<p>The standard employee desktop could not open the WireGuard management UI; the existing local administrator desktop was used for the controlled test. Employee privileges were not expanded. An attempted connection from another internet network using the private WAN endpoint failed as expected: RFC1918 addresses are not internet-routable and the local WAN rule also restricted source networks.</p>
+<h3>5.4 Credential and endpoint risk</h3>
+<p>One early administrator-client private key was inadvertently shown in a configuration screenshot. The journal explicitly requires revocation and replacement; no verified evidence of rotation was located in the chronological record. No key or screenshot containing it appears in this edition. Before further privileged use, verify trusted records that the old key was revoked and replaced, or perform the replacement using an independent approved access path. Deactivating a client does not revoke a key on the server. A later valid handshake or wrong-key negative test cannot prove a previously registered key was revoked.</p>
+<p>The physical host's OS volume was verified fully encrypted with protection On; the frequently used administrator laptop had a documented temporary at-rest/servicing exception. No claim is made that the endpoint is a hardened privileged access workstation or that the complete VM datastore is encrypted. Avoid high-privilege domain credentials on an inadequately protected endpoint. These are explicit remaining risks, not reasons to repeat all networking tests.</p>
+<h2 id="chapter-6">6. Proxmox management interface and host firewall (CP-016-04)</h2>
+<h3>6.1 Staged management network</h3>
+<p>The old host IP and home default gateway were retained while adding the management subinterface and a specific route for the administrator tunnel. This allowed testing the new management path without breaking the existing pfSense WAN bridge or prematurely changing egress routing.</p>
+<p>The live temporary address was <code>10.10.10.2/24</code> on <code>vmbr1.10</code> (802.1Q VLAN ID 10). A specific route to <code>10.10.70.0/24</code> via <code>10.10.10.1</code> established a return path. These representative commands describe the staged change; the live validation below is what established success:</p>
+<pre><code class="language-bash">ip -br addr
+ip -d link show vmbr1.10
+ip route
+ping -I 10.10.10.2 -c 3 10.10.10.1
+ip route get 10.10.70.10 from 10.10.10.2
+ip route get 10.10.70.11 from 10.10.10.2
+</code></pre>
+<p>The gateway ping returned 3/3 replies, 0% loss, about 0.447 ms average. Both return-route queries used the new management VLAN. A rule error initially reversed the SSH destination relationship; the explicit admin-to-Proxmox TCP22 and TCP8006 passes corrected it, with active PF output confirming both. Positive browser and authenticated SSH tests then succeeded for the main admin peer; <code>SSH_CONNECTION</code> distinguished the actual management path from the previous home address. The newly contacted address used the previously known host key; independent console fingerprint comparison was not separately captured.</p>
+<p>Live <code>ip</code> changes are lost on reboot unless persisted. The initial <code>interfaces</code> file lacked the new VLAN stanza despite the live address. An offline candidate was created, compared against the original using <code>diff -u</code>, parsed using <code>ifquery -i &lt;candidate&gt; -a</code>, then installed once the independent console was available. The final verified design is a <strong>dual-address host with management services isolated by host firewall</strong>, not a claim that the old underlay address was deleted or the default gateway moved. The lab retained the home default gateway and the specific return route to VPN_ADMIN.</p>
+<h3>6.2 Why Proxmox needs its own firewall</h3>
+<p>Both the home client and legacy host IP share the upstream Layer 2 segment. pfSense cannot block packets it never sees. Discovery also showed Proxmox auto-detected the home network as its <code>local_network</code>; implicit management rules could trust that network even with an intended default DROP. The legacy iptables backend had INPUT/FORWARD/OUTPUT policies ACCEPT before enabling the reviewed host configuration. All six per-VM firewall files were absent; a VM NIC flag alone did not establish enabled guest filtering.</p>
+<pre><code class="language-bash">pve-firewall localnet
+iptables -V
+iptables -S
+ip6tables -S
+</code></pre>
+<p>The candidate host policy used a default input DROP, output ACCEPT, explicit admin source/port/interface rules for the new management IP, and an unconditional drop ahead of implicit local management trust. Established/related, loopback and necessary control traffic were accounted for. The candidate was compiled offline and inspected in both IPv4 and IPv6, including callers, <code>PVEFW-HOST-IN</code>, <code>PVEFW-HOST-OUT</code> and guest forwarding chains. A jump to a user-defined chain is like a function call; <code>RETURN</code> resumes at the caller, while DROP terminates packet processing. This explained why rule order and automatically generated exceptions mattered.</p>
+<h3>6.3 Safe activation and rollback timer</h3>
+<p>On the independently reachable local VMware console, the verified persistent network candidate and firewall files were checked against their approved hashes. A rollback script restored only the previous node firewall file and removed the previously absent cluster file. A transient systemd timer was armed before copying the approved node and cluster candidate into <code>/etc/pve</code>.</p>
+<pre><code class="language-bash"># Recorded deployment mechanism; &lt;stage&gt; is the private staging directory.
+# Do not blindly replay this block on an already changed firewall.
+systemd-run --unit=cr016-fw-rollback --on-active=20min \
+  /bin/bash &lt;stage&gt;/rollback.sh
+systemctl is-active cr016-fw-rollback.timer
+pve-firewall status
+iptables -S INPUT
+iptables -S PVEFW-HOST-IN
+ip6tables -S PVEFW-HOST-IN
+</code></pre>
+<p>Candidate hashes matched, the timer was created, and the firewall became <code>enabled/running</code>. The post-change access matrix on the host administrator peer showed the new management path succeeded, while direct legacy/home management probes were denied within the tested scope. After review, the timer was cancelled:</p>
+<pre><code class="language-bash">pve-firewall status
+systemctl list-timers --all cr016-fw-rollback.timer
+systemctl stop cr016-fw-rollback.timer
+pve-firewall status
+systemctl is-active cr016-fw-rollback.timer
+</code></pre>
+<p><strong>Actual:</strong> enabled/running before and after, pending timer then inactive. The timer never needed to execute. The earlier rollback mechanism and local console remained available. A transient timer does not survive a host reboot and is not a substitute for independent console access or a tested recovery image. Full reboot persistence and complete IPv6 exposure audit remain bounded evidence limitations.</p>
+<h2 id="chapter-7">7. pfSense management-plane firewall isolation</h2>
+<p>The next layer restricted access to the firewall's own GUI, irrespective of the targeted pfSense interface address. A logged block rule on INFRA covered GUI ports TCP80/443 to <code>This Firewall (self)</code>. A common floating quick rule then covered WAN, LAN, MGMT, APP, CLIENT, DMZ and VPN_REMOTE. VPN_ADMIN was excluded so its explicit management permit continued to work; INFRA retained its earlier dedicated block. Both IPv4 and IPv6 were selected for this GUI policy.</p>
+<p>This policy does not block ordinary internet HTTPS from staff: its destination is the firewall itself, not arbitrary websites. It also does not deny WireGuard UDP51820/51821, DNS or other non-GUI services. Stateful reply packets generally use existing state; test fresh connections when examining a changed rule.</p>
+<p>A particularly important discovery was the automatic LAN anti-lockout exception. It appeared in the loaded PF rules and could override the intended management boundary. After independent console and administrator path validation, the anti-lockout setting was disabled and the active rules inspected:</p>
+<pre><code class="language-sh">pfctl -sr | grep 'CR-016'
+pfctl -sr | grep -i 'anti-lockout'
+</code></pre>
+<p><strong>Expected:</strong> intended quick GUI restrictions loaded; no anti-lockout match. <strong>Actual:</strong> matching CR-016 rules and empty anti-lockout output after removal. Blank output proves only no matching displayed rule; it does not independently prove GUI redirect or SSH service settings.</p>
+<p>The subsequent four-target TCP matrix from the main admin laptop produced True for pfSense <code>10.10.10.1:443</code>, Proxmox <code>10.10.10.2:8006</code> and <code>:22</code>, and False for direct pfSense WAN TCP443 via Wi-Fi. The latter was not a VPN test. The matching log for that specific direct-WAN probe was not captured in the same batch. This is a scoped positive and negative validation rather than an unrestricted audit of every firewall interface.</p>
+<h2 id="chapter-8">8. Windows administrative access and RDP</h2>
+<p>Remote Desktop services on the three Windows servers were initially disabled. The desired design enabled approved administrator connectivity without permitting staff RDP. Before changes, effective Windows firewall profiles and Group Policy conflict conditions were inspected. The server-side implementation used a custom inbound TCP3389 rule whose remote addresses were exactly the two VPN_ADMIN peer addresses. Broad built-in Remote Desktop rules were disabled. Network Level Authentication (NLA) was enabled; ordinary staff and server business permissions remained unchanged. The pfSense VPN_ADMIN rule allowed TCP3389 to an alias of three approved server IPs, and the main admin profile received corresponding /32 routes.</p>
+<pre><code class="language-powershell"># Important configuration element used on each approved server.
+New-NetFirewallRule -Name 'NOVA-CR016-Admin-RDP' `
+    -DisplayName 'CR-016 Allow Admin VPN RDP' `
+    -Direction Inbound -Protocol TCP -LocalPort 3389 `
+    -RemoteAddress 10.10.70.10,10.10.70.11 -Profile Any -Action Allow
+</code></pre>
+<p>Validation was based on effective policy, not solely the configuration dialog:</p>
+<pre><code class="language-powershell">Get-Service TermService | Format-Table Name,Status,StartType
+Get-NetTCPConnection -LocalPort 3389 -State Listen
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' |
+    Select-Object UserAuthentication
+Get-NetFirewallRule -PolicyStore ActiveStore -Name 'NOVA-CR016-Admin-RDP' |
+    Get-NetFirewallAddressFilter
+Get-NetFirewallRule -PolicyStore ActiveStore -Name 'RemoteDesktop*' |
+    Format-Table Name,Enabled
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected</th>
+<th>Actual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC01/DC02/FILES01 TermService</td>
+<td>Running</td>
+<td>Running, Manual; all three listening on TCP3389 IPv4/IPv6.</td>
+</tr>
+<tr>
+<td>NLA</td>
+<td>Enabled</td>
+<td><code>UserAuthentication = 1</code> on all three.</td>
+</tr>
+<tr>
+<td>Effective remote scope</td>
+<td>Two admin IPs only</td>
+<td>Exact two addresses; five broad built-in rules disabled.</td>
+</tr>
+<tr>
+<td>Main admin TCP3389</td>
+<td>True on all three</td>
+<td>3/3 True, source <code>.70.11</code>; corresponding admin VPN pass.</td>
+</tr>
+<tr>
+<td>Employee TCP3389</td>
+<td>False on all three</td>
+<td>3/3 False via NOVA-STAFF <code>.60.11</code>; 15 matching drop log entries including retries.</td>
+</tr>
+<tr>
+<td>Employee DNS / approved IT share</td>
+<td>Continue working</td>
+<td>DNS correct, IT share accessible, Finance denied.</td>
+</tr>
+</tbody>
+</table>
+<p>TCP3389 was explicitly allowed; optional UDP3389 RDP transport probes were denied. RDP can operate over TCP; we did not expand UDP merely because the logs contained blocks. A wildcard listener is not an all-network permission if effective host filtering restricts it. NLA is not multi-factor authentication or evidence of an actual successful login. The operator confirmed GUI and RDP access later, but one FILES01 screenshot showed <code>Console</code>, not a fresh authenticated <code>RDP-Tcp</code> session. The host administrator's RDP client setup was deferred. Preserve these limits and do not claim independent interactive proof for every server.</p>
+<h2 id="chapter-9">9. External VPN access, NAT and public exposure</h2>
+<h3>9.1 The problem: private endpoint versus public transport</h3>
+<p>A local WireGuard peer had <code>Endpoint = &lt;private-pfSense-WAN&gt;:51821</code>. That works at home, but an unrelated mobile or external network cannot ordinarily route to that private address. The outer FRITZ!Box router holds the public IPv4; pfSense lives behind it with a private WAN. Thus we need a public endpoint, a single specific UDP destination NAT mapping and appropriate firewall permits. We do <strong>not</strong> need public access to the administrative applications.</p>
+<p><strong>NAT terminology:</strong> SNAT changes the source address (commonly private-to-public for outbound traffic). DNAT changes the destination address/port (port forwarding). NAT state handles reverse translation. CGNAT is provider-operated address sharing beyond the home router; if present, ordinary home router forwarding may not be sufficient. NAT is not authentication. A matching external address and home router WAN IPv4 provided evidence against additional carrier NAT at the time; the subsequent external WireGuard handshake was stronger proof of reachable transport. Hairpin/NAT reflection at home would not prove external access.</p>
+<h3>9.2 Configuration steps</h3>
+<p>Home public IPv4 discovery:</p>
+<pre><code class="language-powershell">curl.exe -4 https://api.ipify.org
+</code></pre>
+<p>The returned IPv4 matched the FRITZ!Box internet connection IPv4. Both are intentionally withheld. Existing employee forwarding UDP51820 was already configured. On pfSense <strong>Firewall → Rules → WAN</strong>, the existing employee pass and local admin alias pass were retained. A logged IPv4 UDP allow from outside the home subnet to WAN port 51821 was added. Inverting the home network matches sources outside that network; it is not a cryptographic identity test. WireGuard keys remain mandatory.</p>
+<figure class="evidence"><img alt="Loaded WAN rule table showing both tunnel ports and added admin pass" src="assets/01-wan-rules.png"/><figcaption>Figure 1 — WAN rules after Apply Changes. Employee port 51820 is retained; administrator port 51821 has its existing local allow plus an external-source rule. Home subnet masked.</figcaption></figure>
+
+<p>In FRITZ!Box <strong>Internet → Permit Access → Port Sharing</strong>, the new <code>Nova Admin WireGuard</code> share mapped external UDP51821 to the pfSense private WAN and same internal port. The employee share remained in place. Independent port sharing remained disabled. The overview establishes the external IPv4 port assignments; actual protocol/inner mapping is supported by the successful UDP tunnel handshake, not fully displayed in this overview.</p>
+<figure class="evidence"><img alt="Router port-sharing overview" src="assets/02-router-forwarding.png"/><figcaption>Figure 2 — Two intentionally exposed transport ports. IPv4 assignments 51820 and 51821 are enabled. Router-side private WAN and interface identifier are masked.</figcaption></figure>
+
+<h3>9.3 Packet journey from remote administrator to Proxmox</h3>
+<figure class="diagram"><img alt="Layer-by-layer external management packet path" src="assets/diagram-02-packet.png"/><figcaption>Diagram 2 — Inner TCP packet and outer encrypted UDP packet are different layers. Every service access still passes authorization controls after decryption.</figcaption></figure>
+
+<ol>
+<li>The admin opens Proxmox at <code>10.10.10.2:8006</code>. Windows chooses the WireGuard route because the destination matches AllowedIPs.</li>
+<li>The inner TCP SYN has source <code>10.10.70.11</code>. WireGuard encrypts and encapsulates it in an outer UDP datagram to the home public endpoint on 51821.</li>
+<li>The home router DNATs the outer destination to the pfSense WAN. The WAN rule permits the UDP listener, not TCP8006.</li>
+<li>WireGuard authenticates/decrypts the registered peer, checks its allowed inner source, and hands the inner packet to VPN_ADMIN. The ingress rule permits the selected management service.</li>
+<li>pfSense routes via VLAN 10 to <code>vmbr1.10</code>; Proxmox host input policy and pveproxy listener must both permit the connection.</li>
+<li>The SYN-ACK returns via the specific route to <code>10.10.70.0/24</code> through pfSense. WireGuard encrypts the reply and the outer NAT mapping reverses the translation.</li>
+</ol>
+<p>This explains why the PowerShell TCP result identifies the VPN source IP rather than the public mobile address. TLS and SSH/RDP application authentication are further independent layers. A VPN handshake is not a Proxmox login or universal network permission.</p>
+<h3>9.4 External authorized validation</h3>
+<p>The administrator laptop switched to a mobile hotspot with phone Wi-Fi off. <code>curl.exe -4 https://api.ipify.org</code> returned a different public address than the home router. The endpoint was changed to the home public IPv4 on UDP51821. The tunnel showed a fresh handshake (30 seconds old) and bidirectional transfer (95.74 KiB received, 93.35 KiB sent). The lab also maintained ordinary internet via the mobile route rather than sending all internet traffic through Nova Corp.</p>
+<figure class="evidence"><img alt="Authorized remote WireGuard handshake and routes" src="assets/03-external-handshake.png"/><figcaption>Figure 3 — Active authorized peer, assigned .70.11, recent handshake and bidirectional traffic. Key strings and endpoint withheld.</figcaption></figure>
+
+<pre><code class="language-powershell">Test-NetConnection 10.10.10.1 -Port 443
+Test-NetConnection 10.10.10.2 -Port 8006
+Test-NetConnection 10.10.10.2 -Port 22
+curl.exe -4 https://api.ipify.org
+</code></pre>
+<p>All three TCP tests returned True with interface NOVA-ADMIN-HOST and source <code>10.10.70.11</code>; the public internet address remained the mobile network. The operator additionally confirmed opening the pfSense/Proxmox interfaces and server RDP. This is a genuine external-network test, not a hairpin test from the home LAN.</p>
+<figure class="evidence"><img alt="Three successful management TCP tests over admin tunnel" src="assets/04-external-management.png"/><figcaption>Figure 4 — Authorized external admin path. Both GUI ports and SSH reachability pass via the WireGuard interface; the output is TCP proof, not a screenshot of each application login.</figcaption></figure>
+
+<h3>9.5 External direct-access denial</h3>
+<p>With the administrative tunnel deactivated, direct TCP attempts targeted the public home address, not internal management addresses. The actual address is replaced by a placeholder in this public command listing.</p>
+<pre><code class="language-powershell">$PublicIP = '&lt;redacted-home-public-ip&gt;'
+8006,22,3389,445,443 | ForEach-Object {
+    Test-NetConnection $PublicIP -Port $_
+}
+</code></pre>
+<p>The original commands were run individually; the loop above is an equivalent compact study example. All five returned <code>TcpTestSucceeded = False</code>, using Wi-Fi from the mobile hotspot; ICMP ping returned True. A ping reply means an ICMP endpoint responded, not that any TCP application is exposed. We did not infer the exact upstream drop device from the timeout, nor a comprehensive IPv6 or all-port audit.</p>
+<table>
+<thead>
+<tr>
+<th>Direct public service</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proxmox TCP8006</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>SSH TCP22</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>RDP TCP3389</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>SMB TCP445</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>HTTPS TCP443</td>
+<td>Denied</td>
+</tr>
+</tbody>
+</table>
+<figure class="evidence"><img alt="Direct public TCP443 test result excerpt" src="assets/05-public-port-denials.png"/><figcaption>Figure 5 — Example of direct public denial: ICMP True but TCP443 False on Wi-Fi. The public address and unrelated rows have been cropped; the table records the complete five-port test matrix.</figcaption></figure>
+
+<h3>9.6 Unknown-key negative test</h3>
+<p>An unregistered WireGuard peer was created for a controlled denial test. It claimed the same internal address <code>.70.11</code> but generated a different private/public key and was not registered on pfSense. The legitimate admin tunnel was deactivated during the test. The temporary interface showed Active locally, but zero bytes received and no authenticated handshake. A TCP443 probe failed through <code>NOVA-UNAUTHORIZED-TEST</code>.</p>
+<figure class="evidence"><img alt="Unregistered peer using the same claimed address" src="assets/06-unregistered-peer.png"/><figcaption>Figure 6 — The temporary client interface was Active but had no received tunnel traffic; key and endpoint rows are masked. An active interface does not establish authentication.</figcaption></figure>
+
+<figure class="evidence"><img alt="Wrong-key management denial" src="assets/07-wrong-key-denial.png"/><figcaption>Figure 7 — The claimed source IP alone is insufficient. The unknown-key tunnel cannot establish TCP443 access.</figcaption></figure>
+
+<p>The first submitted log was dated the previous day and showed an authorized local endpoint retry, not this external experiment. It was rejected as proof. Correct logs then showed retries through try 19, termination of the unauthorized tunnel, authorized restart, handshake response at 16:45:54, and subsequent successful rekeys at 16:47:55 and 16:49:57. The authorized path recovered. This validates rejection of an unknown key and successful reauthentication, not revocation of any previously enrolled exposed key. Removal of the temporary client profile was not separately evidenced.</p>
+<h2 id="chapter-10">10. Dynamic DNS with Cloudflare</h2>
+<h3>10.1 What DNS and DDNS mean</h3>
+<p>DNS translates names to resource records. An A record maps a name to an IPv4 address. A home internet service may change its public address, so a hardcoded WireGuard endpoint can become stale and disconnect administrators. <strong>Dynamic DNS (DDNS)</strong> updates the DNS record when the address changes, allowing a stable hostname to be used in the client configuration. TTL is the time a resolver may cache an answer; a five-minute TTL is not a promise of instantaneous updates or automatic re-resolution in an already running client.</p>
+<figure class="diagram"><img alt="DNS update path versus encrypted VPN traffic path" src="assets/diagram-03-ddns.png"/><figcaption>Diagram 3 — pfSense uses Cloudflare's HTTPS API to update the DNS record. The WireGuard traffic travels directly to the home router and pfSense; it is not proxied through ordinary Cloudflare HTTP proxying.</figcaption></figure>
+
+<p>DDNS is not a VPN, a port forward or a CGNAT workaround. Even a perfectly resolving hostname cannot reach a blocked UDP listener. Conversely, successful internet UDP reachability does not prove DNS updates will follow future ISP address changes. These are separate tests.</p>
+<h3>10.2 How pfSense simplified the implementation</h3>
+<p>Instead of building and maintaining a separate script to detect the external IP, poll it, authenticate to an API, update a DNS record and log errors, we used pfSense's built-in Dynamic DNS client. The private pfSense WAN address must not be published as the public endpoint. Automatic Check IP Mode detects that the interface IP is private and uses an external address discovery service. The client tracks the cached IP and calls the provider API when needed or when an update is forced.</p>
+<p>Configuration completed in Cloudflare and pfSense:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value / reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS record</td>
+<td>A record, actual operational hostname withheld; initially pointed to current router public IPv4.</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>300 seconds (5 minutes).</td>
+</tr>
+<tr>
+<td>Proxy</td>
+<td>DNS only; ordinary Cloudflare HTTP proxy not used for raw WireGuard UDP.</td>
+</tr>
+<tr>
+<td>API token</td>
+<td>Specific DNS zone, DNS Edit + Zone Read; no IP restriction or expiration configured.</td>
+</tr>
+<tr>
+<td>pfSense service</td>
+<td>Cloudflare, WAN, Automatic Check IP Mode.</td>
+</tr>
+<tr>
+<td>Hostname fields</td>
+<td>Host label and zone name entered separately (initial full-name entry corrected).</td>
+</tr>
+<tr>
+<td>Username / password</td>
+<td>Token-mode username blank; API token in password field. No token published.</td>
+</tr>
+<tr>
+<td>Logging</td>
+<td>Temporarily verbose for diagnosis and API success evidence; later disablement not independently shown.</td>
+</tr>
+</tbody>
+</table>
+<p>Zone-level scope is narrower than a global API key but still authorizes editing other records in that zone. Rotation, secure secret storage and least-privilege token design remain necessary. The absence of an IP filter was selected to avoid preventing updates after an ISP address change; this is a trade-off, not best practice for every environment.</p>
+<figure class="evidence"><img alt="pfSense Dynamic DNS green cache state" src="assets/08-ddns-green.png"/><figcaption>Figure 8 — pfSense Cloudflare client reports green cached public IP status. Hostname and public IP are permanently masked.</figcaption></figure>
+
+<h3>10.3 Validation and limitations</h3>
+<p>The A record initially resolved through an explicit external resolver. The following commands preserve the method while redacting the actual hostname:</p>
+<pre><code class="language-powershell">Resolve-DnsName &lt;vpn-hostname&gt; -Type A -Server 1.1.1.1
+Resolve-DnsName &lt;vpn-hostname&gt; -Type A
+Test-NetConnection 10.10.10.2 -Port 8006
+</code></pre>
+<p><code>Save &amp; Force Update</code> in pfSense at 17:22 on 3 December produced a Cloudflare API response with <code>success: true</code>, no errors, <code>proxied: false</code>, the expected A record and TTL300; the cached public IP was updated. The resulting DNS response matched the observed public IP and Proxmox TCP8006 succeeded over <code>.70.11</code>. The later resolver displayed TTL377; this does not independently prove the authoritative TTL setting changed. The actual saved hostname endpoint/handshake was not separately captured in the final regression. An actual ISP IP change and active-client re-resolution were not forced; reconnecting the client may be necessary if it caches an old endpoint.</p>
+<figure class="evidence"><img alt="Successful DDNS-related management regression" src="assets/10-ddns-vpn-regression.png"/><figcaption>Figure 9 — TCP8006 remains reachable via the admin tunnel after the DDNS configuration work. The DNS query itself is described above; the real operational name is not published.</figcaption></figure>
+
+<p><strong>Disposition:</strong> successful provider update, DNS resolution and scoped service regression. Do not claim measured failover time after an actual address change. No further DNS repetition was necessary for this implementation.</p>
+<h2 id="chapter-11">11. Independent console recovery and incident exercises</h2>
+<h3>11.1 The circular dependency</h3>
+<p>The pfSense router is a VM inside the same hypervisor whose normal management access is routed through it. If pfSense stops, the administrator VPN and its management return path may fail even though Proxmox itself is running. Therefore recovery cannot depend on the VPN being repaired first.</p>
+<figure class="diagram"><img alt="Independent console recovery path" src="assets/diagram-04-recovery.png"/><figcaption>Diagram 4 — Local physical console breaks the dependency loop. It is independent of the pfSense guest, not of physical host failure. A real enterprise might use a dedicated BMC or an independent management network.</figcaption></figure>
+
+<h3>11.2 INC-016B — controlled firewall VM outage</h3>
+<p>The physical VMware console was used to reach <code>nova-prox01</code>. Read-only inventory confirmed VM100 running. <code>qm status</code> without a VMID produced <code>400 not enough arguments</code>; the corrected command was <code>qm status 100</code>.</p>
+<figure class="evidence"><img alt="Proxmox inventory and corrected qm command" src="assets/11-proxmox-inventory.png"/><figcaption>Figure 10 — VM inventory plus a failed command and correction. qm status needs the target VM ID.</figcaption></figure>
+
+<p>The firewall VM was stopped gracefully rather than abruptly cut off. The intended recovery used the same independent console.</p>
+<pre><code class="language-bash">hostname
+qm list
+qm status 100
+date
+qm shutdown 100
+qm status 100
+# Recovery procedure used via independent console:
+qm start 100
+qm status 100
+</code></pre>
+<p>At 18:49:13 CET the pre-shutdown timestamp was recorded and VM100 subsequently showed <code>stopped</code>. Proxmox TCP8006 over the admin VPN failed as expected. After the local recovery operation, pfSense HTTPS and Proxmox TCP8006 were True again from the same authorized <code>.70.10</code> peer. Actual <code>qm start</code> terminal output and a precise recovery time were not captured; recovered service tests established the outcome.</p>
+<figure class="evidence"><img alt="Graceful firewall VM shutdown" src="assets/12-firewall-stop.png"/><figcaption>Figure 11 — VM100 stopped intentionally in the controlled failure exercise.</figcaption></figure>
+
+<figure class="evidence"><img alt="Management TCP fails during firewall outage" src="assets/13-management-outage.png"/><figcaption>Figure 12 — Normal admin TCP8006 failed while the firewall was stopped. The local console remained the recovery route.</figcaption></figure>
+
+<figure class="evidence"><img alt="Management TCP restored after VM recovery" src="assets/14-management-recovery.png"/><figcaption>Figure 13 — pfSense TCP443 and Proxmox TCP8006 recovered through the admin VPN.</figcaption></figure>
+
+<p>Post-recovery business regression, using a standard domain workstation:</p>
+<pre><code class="language-powershell">Resolve-DnsName nova-files01.nova.corp
+Test-Path '\\nova-files01\IT'
+Test-NetConnection 10.10.10.2 -Port 8006
+</code></pre>
+<p>The DNS record returned <code>10.10.20.20</code>, IT share access returned True, and the management port was denied from <code>10.10.40.100</code>. <strong>PASS</strong> for service recovery and preserved business/management boundary within tested scope. No exact RTO or full host resilience claim.</p>
+<figure class="evidence"><img alt="Client DNS, IT share access and management denial" src="assets/15-business-regression.png"/><figcaption>Figure 14 — Business functionality survives recovery without granting client management access. User-specific prompt details are removed.</figcaption></figure>
+
+<h3>11.3 INC-016A — owner-deferred excessive-rule exercise</h3>
+<p>A second exercise had been planned to safely add and remove a deliberately excessive rule for a harmless temporary TCP endpoint, then verify denial and staff business regression. The operator explicitly deferred it to the 2027 operational practice backlog to focus on completing the lab build. It was <strong>not executed</strong>, and no PASS is claimed. No temporary rule or test listener was required for the implemented state. The earlier controlled staff route denial and wrong-key test remain valid but do not replace this exercise.</p>
+<h2 id="chapter-12">12. Windows infrastructure monitoring and troubleshooting (CP-016-09)</h2>
+<h3>12.1 Monitoring objectives</h3>
+<p>The goal is lightweight automated checks before the future centralized observability platform. Each run should produce a timestamped result, an exit code and a persistent local report. This helps differentiate a healthy service, a warning, a critical problem and a detector failure. It also catches genuine backup problems independently of a successful VM boot or functioning VPN.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>DCs</th>
+<th>File server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS</td>
+<td>Resolve FILES01 against local DNS</td>
+<td>Not a DC-specific check</td>
+</tr>
+<tr>
+<td>AD replication</td>
+<td>All five expected partitions and partner</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td>Role services</td>
+<td>DNS, Kdc, Netlogon, NTDS, W32Time, DFSR</td>
+<td>LanmanServer, Netlogon, W32Time</td>
+</tr>
+<tr>
+<td>Fixed disks</td>
+<td>Capacity for each mounted fixed disk</td>
+<td>Capacity for each mounted fixed disk</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>CSV report + Windows Application event + exit code</td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<p>Thresholds used: disk ≥80% Warning and ≥90% Critical; replication failures Critical, last replication success older than three hours Warning, missing metadata Critical. A lab powered off for days may intentionally produce stale alerts. A monitor does not repair AD or automatically delete backups. Centralized notification and offline-host detection are later scope.</p>
+<p>The existing FILES01 backup monitor was also discovered and reviewed, rather than creating duplicate jobs. Its initial manual output showed B: healthy, 97.91% free, last success on 2 December at 22:00:28 and 25 versions against target seven.</p>
+<figure class="evidence"><img alt="Existing file backup health result" src="assets/16-backup-before.png"/><figcaption>Figure 15 — Prior backup monitor already provides freshness and version-depth checks. Preserve rather than duplicate useful automation.</figcaption></figure>
+
+<h3>12.2 Baseline checks and monitoring v1.0</h3>
+<pre><code class="language-powershell">Resolve-DnsName nova-files01.nova.corp -Server 10.10.20.10 -Type A
+Resolve-DnsName nova-files01.nova.corp -Server 10.10.20.11 -Type A
+Get-ADReplicationPartnerMetadata -Target NOVA-DC01,NOVA-DC02 `
+    -Partition * -PartnerType Inbound |
+    Select-Object Server,Partition,LastReplicationSuccess,
+        LastReplicationResult,ConsecutiveReplicationFailures
+Get-Service DNS,Kdc,Netlogon,NTDS,W32Time,DFSR |
+    Select-Object Name,Status,StartType
+Get-CimInstance Win32_LogicalDisk -Filter 'DriveType = 3'
+</code></pre>
+<p>Both DNS servers returned <code>10.10.20.20</code>. All six displayed replication entries (domain/configuration/schema for each DC) had zero consecutive failures. All role services were Running/Automatic. DC01 B: was 50.21% used and C: about 39.6%. The wildcard AD cmdlet query did not show the two DNS application partitions.</p>
+<p>The first monitoring script <code>C:\NovaAdmin\Monitoring\Test-NovaInfrastructureHealth.ps1</code> used this cmdlet to compare actual metadata against five expected partitions. When executed on DC01, it reported 12 PASS and two CRITICAL results for missing <code>DomainDnsZones</code> and <code>ForestDnsZones</code> metadata. This was an unexpected result, not an excuse to suppress those checks.</p>
+<figure class="evidence"><img alt="First monitoring script false critical results" src="assets/17-replication-false-alarm.png"/><figcaption>Figure 16 — v1.0 reports two critical missing-metadata conditions. A missing result can represent a collector limitation rather than an actual replication failure.</figcaption></figure>
+
+<h3>12.3 Diagnose the detector before repairing the service</h3>
+<pre><code class="language-powershell">repadmin /showrepl NOVA-DC01
+repadmin /showrepl NOVA-DC02
+(Get-ADRootDSE -Server NOVA-DC01).namingContexts
+(Get-ADRootDSE -Server NOVA-DC02).namingContexts
+Get-WinEvent -FilterHashtable @{
+    LogName='Application'; ProviderName='NovaInfrastructureHealth'; Id=1602
+} -MaxEvents 1 | Format-List TimeCreated,Id,LevelDisplayName,Message
+</code></pre>
+<p>Both DCs returned all five naming contexts (domain, configuration, schema, DomainDnsZones, ForestDnsZones), with successful inbound replication attempts for all ten expected partition/partner combinations. The error event matched the two missing results. This showed the detector's collection method was incomplete in the observed environment. The exact reason the PowerShell cmdlet omitted the DNS partitions was not proven. No replication repair or forced synchronization was justified by this particular alarm.</p>
+<figure class="evidence"><img alt="Independent replication confirmation for DNS partitions" src="assets/18-repadmin-dns-partitions.png"/><figcaption>Figure 17 — repadmin shows successful inbound DNS application-partition replication; unique identifiers masked. Independent evidence contradicted the detector's missing-data result.</figcaption></figure>
+
+<p>The domain partition holds domain objects, the configuration and schema partitions define forest-wide configuration and object structure, while the two DNS application partitions carry AD-integrated DNS information according to replication scope. Checking only the three visible partitions would hide a real DNS replication problem in the future.</p>
+<h3>12.4 v1.1 corrected collection, events and simulation</h3>
+<p>The original script was preserved as a v1.0 backup. The replication block was replaced with <code>repadmin.exe /showrepl &lt;server&gt; /csv</code>. The corrected logic checks the native process exit status, required CSV columns, expected partner and all five naming contexts. It parses failure counts and success timestamps, treats missing/invalid data as critical and distinguishes stale data from actual errors. English output headers and time format were assumed for this observed lab; localization would require testing. Do not use a loose text match that silently reports success when the underlying query failed.</p>
+<p>The monitoring script emits timestamped CSV reports, creates/uses an Application event source <code>NovaInfrastructureHealth</code>, and returns a severity exit code. The run is launched through a separate PowerShell process so script <code>exit</code> does not close the operator's shell.</p>
+<pre><code class="language-powershell">$Script = 'C:\NovaAdmin\Monitoring\Test-NovaInfrastructureHealth.ps1'
+powershell.exe -NoProfile -File $Script
+$LASTEXITCODE
+powershell.exe -NoProfile -File $Script -TestAlert
+$LASTEXITCODE
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th style="text-align:right">Event ID</th>
+<th style="text-align:right">Exit code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Healthy</td>
+<td style="text-align:right">1600</td>
+<td style="text-align:right">0</td>
+<td>All monitored checks pass</td>
+</tr>
+<tr>
+<td>Warning</td>
+<td style="text-align:right">1601</td>
+<td style="text-align:right">1</td>
+<td>One or more noncritical warnings</td>
+</tr>
+<tr>
+<td>Critical</td>
+<td style="text-align:right">1602</td>
+<td style="text-align:right">2</td>
+<td>One or more critical problems</td>
+</tr>
+</tbody>
+</table>
+<p>Actual normal DC01 run at 19:59 produced 14/14 PASS, zero critical/warnings, exit0, new CSV and event1600. The synthetic <code>-TestAlert</code> run at 20:01 added one explicitly labeled simulated critical result while all real checks remained healthy; exit2 and event1602 recorded. No genuine service or storage failure was injected to test alerting. The warning branch was not separately exercised.</p>
+<figure class="evidence"><img alt="Corrected DC01 monitor returns healthy" src="assets/19-corrected-health.png"/><figcaption>Figure 18 — v1.1 checks all five partitions successfully, with exit0. Fix the data collector, not a healthy service.</figcaption></figure>
+
+<figure class="evidence"><img alt="Windows real event records for test alert and healthy baseline" src="assets/20-simulated-alert.png"/><figcaption>Figure 19 — Application event1602 is explicitly synthetic; event1600 records the healthy run. Local logging is proven, external notification is not.</figcaption></figure>
+
+<h2 id="chapter-13">13. Authenticode signing and privileged NTFS security</h2>
+<h3>13.1 Why the deployment failed on DC02</h3>
+<p>A copy of the corrected script matched the observed SHA-256 source fingerprint, but executing it on DC02 returned a digitally unsigned-file error and <code>UnauthorizedAccess</code>; <code>$LASTEXITCODE</code> was 1. The effective execution policy was RemoteSigned (LocalMachine), with other scopes Undefined. The copied file's origin stream was not inspected, so the exact reason it was classified as remote was not established. We did not lower the execution policy to make it work.</p>
+<pre><code class="language-powershell">Get-ExecutionPolicy -List
+Get-ExecutionPolicy
+Get-FileHash $Script -Algorithm SHA256
+Get-AuthenticodeSignature $Script
+</code></pre>
+<figure class="evidence"><img alt="Unsigned script launch rejection" src="assets/21-signing-rejection.png"/><figcaption>Figure 20 — PowerShell refuses to load the unsigned transferred script. This is an execution-policy failure before health checks run, not an infrastructure-monitor warning.</figcaption></figure>
+
+<h3>13.2 Signed release workflow</h3>
+<p>The existing administrator signing workstation created a dedicated temporary lab self-signed code-signing certificate. The private key was requested non-exportable and remained in the signing user's personal certificate store. Code-signing EKU distinguishes purpose; a certificate is not an authorization to run arbitrary code. Only the public certificate was distributed to the servers. The self-signed certificate is a scoped lab trust decision, not a managed enterprise CA; CR-022 remains the planned enterprise PKI work.</p>
+<figure class="diagram"><img alt="Signed script distribution and trust boundary" src="assets/diagram-06-signing.png"/><figcaption>Diagram 5 — Hash verification, publisher trust, filesystem integrity and task execution are complementary controls. The signing key does not travel to the servers.</figcaption></figure>
+
+<p>The actual certificate creation and signing pattern:</p>
+<pre><code class="language-powershell">$Cert = New-SelfSignedCertificate `
+    -Subject 'CN=Nova Corp Lab Code Signing' `
+    -Type CodeSigningCert `
+    -CertStoreLocation 'Cert:\CurrentUser\My' `
+    -HashAlgorithm SHA256 -KeyLength 2048 `
+    -KeyExportPolicy NonExportable `
+    -NotAfter (Get-Date).AddYears(1)
+Export-Certificate -Cert $Cert -FilePath $PublicCert
+Import-Certificate -FilePath $PublicCert `
+    -CertStoreLocation 'Cert:\CurrentUser\Root'
+Set-AuthenticodeSignature -FilePath $Script -Certificate $Cert -HashAlgorithm SHA256
+Get-AuthenticodeSignature $Script
+Get-FileHash $Script -Algorithm SHA256
+</code></pre>
+<p>On approved servers the public certificate was placed in both machine-level Root and TrustedPublisher stores, following fingerprint verification. Root trust establishes the chain for the self-signed certificate; TrustedPublisher establishes publisher approval. LocalMachine stores allow the SYSTEM task to see the trust material. Certificate expiration is 3 December 2027; no trusted timestamp was established, so renewal and re-signing need planning. No certificate private key or recovery password is exported here.</p>
+<pre><code class="language-powershell">Import-Certificate -FilePath $PublicCert `
+    -CertStoreLocation 'Cert:\LocalMachine\Root'
+Import-Certificate -FilePath $PublicCert `
+    -CertStoreLocation 'Cert:\LocalMachine\TrustedPublisher'
+Get-AuthenticodeSignature $Script | Format-List Status,StatusMessage
+</code></pre>
+<p>The unsigned source hash matched on DC01/DC02 and the signing workstation. Signing appended the Authenticode block, so the new SHA-256 was expected to differ. The resulting signed release hash was:</p>
+<pre><code class="language-text">E60E7EE3F317321EC5C0FC5802E51E1D4D3EBE332067A13E5BB4E06D5012149C
+</code></pre>
+<figure class="evidence"><img alt="Signed release verification" src="assets/22-code-signing-valid.png"/><figcaption>Figure 21 — Authenticode status Valid, signature verified. The public lab signing subject is retained; certificate-specific identifiers are omitted.</figcaption></figure>
+
+<p>DC02 signed manual execution returned 13/13 PASS; FILES01 6/6 PASS. The later scheduler gate checked the pinned hash, approved signer and both machine-level trust stores on all three servers. AllSigned was selected for the task action, without changing the server-wide RemoteSigned policy. PowerShell execution policy is not a complete application control security boundary; locally written or replaced files and writable directories still matter.</p>
+<h3>13.3 Security finding CR016-SEC-ACL-001</h3>
+<p>Inspection revealed <code>NT AUTHORITY\Authenticated Users:(M)</code> on <code>C:\NovaAdmin</code>, the monitoring directory and the script, inherited or explicitly copied. All three Windows servers inherited excessive access from the C: root. Modify includes writing and deleting. The proposed monitoring job was designed to execute as SYSTEM; an ordinary user able to change its executable path could potentially turn scheduled automation into a privilege escalation. No evidence of actual exploitation was found.</p>
+<pre><code class="language-powershell">icacls 'C:\'
+icacls 'C:\NovaAdmin'
+icacls 'C:\NovaAdmin\Monitoring'
+icacls 'C:\NovaAdmin\Monitoring\Test-NovaInfrastructureHealth.ps1'
+Get-Acl 'C:\NovaAdmin' | Select-Object Owner,AreAccessRulesProtected
+</code></pre>
+<figure class="evidence"><img alt="Excessive permissions before remediation" src="assets/23-acl-before.png"/><figcaption>Figure 22 — Ordinary authenticated users have Modify on privileged automation paths. A valid signature alone does not remove this exposure.</figcaption></figure>
+
+<p>NTFS inheritance markers: <code>(I)</code> inherited, <code>(OI)</code> object inherit, <code>(CI)</code> container inherit, <code>(IO)</code> inherit only, <code>(F)</code> Full Control, <code>(M)</code> Modify and <code>(RX)</code> Read/Execute. The directory ACL and its ancestors matter, not merely the file ACL. A parent directory's delete-child permission can allow deletion of a protected child despite its own DACL. The owner can change a DACL, so ownership was checked separately.</p>
+<h3>13.4 Containment, inventory and scoped remediation</h3>
+<p>Existing SYSTEM tasks directly referencing NovaAdmin were identified with a scheduled-task action filter. DC01 had <code>Nova DC Backup Health Monitor</code> and <code>Nova DC Backup Retention</code>; FILES01 had <code>Nova Backup Health Monitor</code>; DC02 had no matching direct references. All three legacy tasks used <code>-ExecutionPolicy Bypass</code>. FILES01's actual backup-health script inherited Modify. The two DC01 tasks were visibly disabled; FILES01 disablement was instructed and the later restore batch explicitly disabled its task before changing it. The actual Windows Server Backup jobs were not deliberately disabled. Disabling a task prevents future scheduled launches but does not necessarily terminate an instance already running.</p>
+<p>Before altering ACLs, the administrator recursively inventoried path, owner, inheritance state and SDDL, rejecting reparse points in the remediation traversal. DC01 reported 193 inventoried objects; DC02 8; FILES01 earlier inventory 66. All reported objects were Administrators-owned. Original security descriptors were exported as CSV. SDDL is a text representation of security descriptors suitable for audit and controlled reconstruction; a CSV is not automatically a tested rollback.</p>
+<p>The remediation intentionally targeted only the administrative root, Scripts and Monitoring subtrees: remove inherited and unexpected explicit access rules, set owner to Administrators, grant SYSTEM and Administrators Full Control, preserve object/container inheritance on protected directories for new children. The script iterated over the exact target set and verified every resulting owner and allowed identity. This is the core API pattern, not a standalone instruction to reset a whole system volume:</p>
+<pre><code class="language-powershell">$Acl.SetAccessRuleProtection($true, $false)
+# Remove old ACEs on the selected object, set Administrators owner,
+# add SYSTEM and Administrators FullControl rules, then:
+Set-Acl -LiteralPath $Item.FullName -AclObject $Acl
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th style="text-align:right">Scoped objects verified</th>
+<th>Script signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC01</td>
+<td style="text-align:right">13</td>
+<td>Valid</td>
+</tr>
+<tr>
+<td>DC02</td>
+<td style="text-align:right">6</td>
+<td>Valid</td>
+</tr>
+<tr>
+<td>FILES01</td>
+<td style="text-align:right">8</td>
+<td>Valid</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align:right">27</td>
+<td>All verified</td>
+</tr>
+</tbody>
+</table>
+<figure class="evidence"><img alt="Scoped post-remediation ACL result" src="assets/24-acl-after.png"/><figcaption>Figure 23 — DC01 shows the protected administrative root, Monitoring and script with only SYSTEM and Administrators Full Control. The other two servers also passed their scoped batches.</figcaption></figure>
+
+<p>The initial batch's hash output was not displayed due to mixed PowerShell object formatting, so the next scheduling gate printed and compared it explicitly. The root C: volume's excessive permissions remain a separate unresolved issue. The narrow parent delete-child guard passed for the new task, but no ordinary-user effective-access negative test or full host security audit was completed. Do not recursively reset <code>C:\</code>; this could disrupt Windows, AD or installed applications. Scoped remediation and full host hardening are different outcomes.</p>
+<h2 id="chapter-14">14. Scheduled Windows monitoring and Linux storage monitoring</h2>
+<figure class="diagram"><img alt="Local monitoring architecture across Windows and Proxmox" src="assets/diagram-05-monitoring.png"/><figcaption>Diagram 6 — Separate OS-native schedulers execute health checks and preserve local reports. Centralized collection and notification remain future work.</figcaption></figure>
+
+<h3>14.1 Windows scheduled monitoring</h3>
+<p>Each new task checked the expected signed SHA-256 and signer, machine Root/TrustedPublisher trust and a narrow parent deletion-rights guard. The action uses the absolute Windows PowerShell executable, no profile, noninteractive mode, task-specific AllSigned, secured working directory and SYSTEM service account. The task repeats every 30 minutes, starts when available, ignores overlap, and has a five-minute execution limit. A missed or long-running check should not spawn many overlapping SYSTEM instances.</p>
+<pre><code class="language-powershell">$Action = New-ScheduledTaskAction `
+    -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" `
+    -Argument "-NoProfile -NonInteractive -ExecutionPolicy AllSigned -File `"$Script`"" `
+    -WorkingDirectory 'C:\NovaAdmin\Monitoring'
+$Trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(30) `
+    -RepetitionInterval (New-TimeSpan -Minutes 30)
+$Principal = New-ScheduledTaskPrincipal -UserId SYSTEM `
+    -LogonType ServiceAccount -RunLevel Highest
+$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable `
+    -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+Register-ScheduledTask -TaskName 'Nova Infrastructure Health Monitor' `
+    -Action $Action -Trigger $Trigger -Principal $Principal -Settings $Settings
+Start-ScheduledTask -TaskName 'Nova Infrastructure Health Monitor'
+Get-ScheduledTaskInfo -TaskName 'Nova Infrastructure Health Monitor'
+</code></pre>
+<p>The actual deployment batch polled until the task finished or timed out, checked a fresh CSV after the recorded start time, and queried the new Application event. This prevents an old successful result being misread as the new execution.</p>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>First triggered task run (3 Dec)</th>
+<th style="text-align:right">Result</th>
+<th>Next time</th>
+<th>New event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC01</td>
+<td>22:17:02</td>
+<td style="text-align:right">0</td>
+<td>22:47:01</td>
+<td>1600, 22:17:04</td>
+</tr>
+<tr>
+<td>DC02</td>
+<td>22:18:07</td>
+<td style="text-align:right">0</td>
+<td>22:48:07</td>
+<td>1600, 22:18:10</td>
+</tr>
+<tr>
+<td>FILES01</td>
+<td>22:18:43</td>
+<td style="text-align:right">0</td>
+<td>22:48:43</td>
+<td>1600, 22:18:44</td>
+</tr>
+</tbody>
+</table>
+<p>All three had the same signed hash and valid signature, zero missed runs, zero critical and warnings, and timestamped CSV files. These runs were invoked through Task Scheduler manually, not independently observed unattended time-triggered executions. The configured next times and successful task mechanism are evidenced. No reason to repeat the manual execution purely for another screenshot. At 48 runs/day/server, report retention needs a bounded policy; local alerts cannot notify an external observer of total host loss.</p>
+<figure class="evidence"><img alt="DC01 scheduled infrastructure task" src="assets/25-windows-scheduled.png"/><figcaption>Figure 24 — DC01 task exit0, signed hash, new CSV and information event1600.</figcaption></figure>
+
+<figure class="evidence"><img alt="DC02 scheduled infrastructure task" src="assets/26-windows-second-dc.png"/><figcaption>Figure 25 — DC02 equivalent result and next scheduled execution.</figcaption></figure>
+
+<figure class="evidence"><img alt="FILES01 scheduled infrastructure task" src="assets/27-windows-files.png"/><figcaption>Figure 26 — FILES01 equivalent result, no warnings or critical checks.</figcaption></figure>
+
+<h3>14.2 Proxmox storage and LVM baseline</h3>
+<p>The storage monitor addresses a different set of infrastructure risks. Proxmox uses a directory storage, an LVM thin pool and a separate backup filesystem. Thin provisioning gives guests logical disk capacity without allocating every block in advance. LVM data capacity measures allocated blocks and metadata tracks their mapping; either data or metadata exhaustion can disrupt writes. <code>df</code> reports filesystem usage, which differs from <code>pvesm</code> storage accounting and may include reserved blocks or rounding. The backup mount must exist before interpreting its capacity, otherwise <code>df /mnt/nova-backup</code> may silently report the root filesystem.</p>
+<pre><code class="language-bash">pvesm status
+lvs -o lv_name,lv_size,data_percent,metadata_percent,lv_attr
+df -h /
+df -h /mnt/nova-backup
+</code></pre>
+<p>At 22:07 on 3 December, all three Proxmox storage entries were active. The thin pool was approximately 371.41 GiB. Baseline values:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Observed</th>
+<th>Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proxmox <code>local</code></td>
+<td style="text-align:right">63.20%</td>
+<td>Active; filesystem below warning</td>
+</tr>
+<tr>
+<td><code>local-lvm</code> / thin data</td>
+<td style="text-align:right">54.61%</td>
+<td>Warning ≥80%, critical ≥90%</td>
+</tr>
+<tr>
+<td>Thin metadata</td>
+<td style="text-align:right">2.11%</td>
+<td>Same configured thresholds</td>
+</tr>
+<tr>
+<td><code>nova-backup</code></td>
+<td style="text-align:right">22.24%</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>Root filesystem</td>
+<td style="text-align:right">67%</td>
+<td>Below warning</td>
+</tr>
+<tr>
+<td>Backup filesystem</td>
+<td style="text-align:right">24%</td>
+<td>Mounted, below warning</td>
+</tr>
+</tbody>
+</table>
+<h3>14.3 Bash monitor and controlled critical result</h3>
+<p>The root-owned script <code>/usr/local/sbin/nova-storage-health</code> was created with mode750, checked using <code>bash -n</code>, and run manually. It sets <code>LC_ALL=C</code> for predictable numeric/output parsing; validates numeric metrics before comparing thresholds with awk; checks <code>mountpoint -q</code> before reading backup capacity; collects both <code>data_percent</code> and <code>metadata_percent</code>; and checks each storage name in <code>pvesm status</code>. It uses ISO timestamps, stdout and <code>logger</code> with daemon severity. Exit code 0 = healthy, 1 = warning, 2 = critical. The script explicitly checks missing metrics; it is a read-only health checker, not automatic disk cleanup.</p>
+<p>Key implementation extracts (from the issued script):</p>
+<pre><code class="language-bash">mountpoint -q /mnt/nova-backup
+lvs --noheadings --separator '|' \
+    -o data_percent,metadata_percent pve/data
+pvesm status
+# Numeric threshold comparison pattern:
+awk -v x="$value" 'BEGIN {exit !(x &gt;= 90)}'
+logger -t nova-storage-health -p "daemon.$priority" -- "$line"
+</code></pre>
+<pre><code class="language-bash">/usr/local/sbin/nova-storage-health
+echo "Exit code: $?"
+/usr/local/sbin/nova-storage-health --test-alert
+echo "Exit code: $?"
+journalctl -t nova-storage-health -n 12 --no-pager
+</code></pre>
+<p><strong>Actual:</strong> eight PASS results at 22:20:00–01, exit0; then eight PASS plus one clearly labeled <code>SIMULATED TEST ALERT - no actual storage fault</code> at 22:21:32, exit2. The red critical message appeared in the local journal. No disk filling or unmounting was needed to prove the alert path.</p>
+<figure class="evidence"><img alt="Eight storage checks and exit zero" src="assets/28-linux-storage.png"/><figcaption>Figure 27 — Mounted backup filesystem, healthy data/metadata and all storage entries active.</figcaption></figure>
+
+<figure class="evidence"><img alt="Linux synthetic alert and journal entry" src="assets/29-linux-alert.png"/><figcaption>Figure 28 — Controlled critical alert produced exit2 and was recorded by the local journal. It does not represent a real storage failure.</figcaption></figure>
+
+<h3>14.4 systemd timer versus Cron</h3>
+<p>A <code>Type=oneshot</code> service runs the script and exits. A timer starts the service after activation, then repeats without a continuously running custom daemon. systemd was selected because its timer, service result, resource accounting and journal can be inspected together. Cron could also schedule the script but would require separate output and lifecycle conventions.</p>
+<p><code>/etc/systemd/system/nova-storage-health.service</code>:</p>
+<pre><code class="language-ini">[Unit]
+Description=Nova Corp infrastructure storage health check
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nova-storage-health
+TimeoutStartSec=120
+</code></pre>
+<p><code>/etc/systemd/system/nova-storage-health.timer</code>:</p>
+<pre><code class="language-ini">[Unit]
+Description=Run Nova storage health checks every 30 minutes
+[Timer]
+OnActiveSec=10s
+OnUnitActiveSec=30min
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
+</code></pre>
+<pre><code class="language-bash">systemctl daemon-reload
+systemctl enable --now nova-storage-health.timer
+sleep 15
+systemctl list-timers nova-storage-health.timer --all
+systemctl status nova-storage-health.service --no-pager
+journalctl -u nova-storage-health.service -n 20 --no-pager
+</code></pre>
+<p>The actual timer-triggered service started 22:24:02, finished 22:24:03, status <code>0/SUCCESS</code>, CPU451ms, peak memory78M. The service became <code>inactive (dead)</code>, which is normal after successful completion of a oneshot. The timer is the persistent scheduling unit. <code>OnUnitActiveSec</code> measures from unit activation; these checks are not replayed for periods the host was off. Local journal persistence after reboot was not separately verified. A warning exit may mark a service run failed even though the timer continues; this distinction should be included in future alert rules. Duplicate journal rows are explained by both stdout capture and explicit logger writes.</p>
+<figure class="evidence"><img alt="Actual timer-triggered service and its successful exit" src="assets/30-linux-timer.png"/><figcaption>Figure 29 — TriggeredBy the timer, main process status0/SUCCESS and completed oneshot. Inactive service state here is expected, not a monitoring outage.</figcaption></figure>
+
+<h2 id="chapter-15">15. Legacy backup automation and actual DC01 recovery</h2>
+<h3>15.1 Source review: security and failure handling</h3>
+<p>The existing privileged backup scripts were reviewed from the operator's displayed <code>Get-Content</code> output. Independent pre-exposure byte-for-byte copies were not located in the repositories, so the signed replacements were treated as newly reviewed releases, not as evidence that old scripts had never been altered. No unexpected payloads or credentials were visible in the reviewed source. The three scripts and their original business policies are:</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Function / policy</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Test-NovaDCBackupHealth.ps1</code></td>
+<td>B: available, healthy, ≥20% free; last successful event ≤26h; target ≥7 System State versions</td>
+<td>Correct query failure handling, sign and restore health task.</td>
+</tr>
+<tr>
+<td><code>Test-NovaBackupHealth.ps1</code></td>
+<td>Same health/capacity/freshness policy; ≥7 recovery versions</td>
+<td>Correct, sign and restore.</td>
+</tr>
+<tr>
+<td><code>Invoke-NovaDCBackupRetention.ps1</code></td>
+<td>After successful backup ≤4h old, retain seven newest System State versions</td>
+<td>Keep disabled pending independent safe release and validated deletion policy.</td>
+</tr>
+</tbody>
+</table>
+<p>All three original scripts called <code>wbadmin get versions</code> and counted English output text without checking the native process exit status immediately. If the catalogue query failed, it could count zero versions and generate a misleading warning or even a success result. The retention script could misreport that no pruning was required. The monitor patch therefore used an absolute executable and checked the native process result before counting versions. The following excerpt shows the actual DC monitor correction; FILES01 uses event 4101 instead of 4201.</p>
+<pre><code class="language-powershell">$VersionOutput = &amp; "$env:SystemRoot\System32\wbadmin.exe" get versions -backupTarget:B: 2&gt;&amp;1
+$QueryExitCode = $LASTEXITCODE
+if ($QueryExitCode -ne 0) {
+    Write-EventLog -LogName $LogName -Source $EventSource `
+        -EventId 4201 -EntryType Error `
+        -Message "Backup catalogue query failed. Exit code: $QueryExitCode"
+    exit 1
+}
+</code></pre>
+<p>The legacy health scripts preserve their historical warning exit code 0; a scheduler result of 0 therefore cannot distinguish warning from healthy. Inspect event severity and IDs. A backup success event by itself also does not prove that the correct target/catalogue/version contains a recoverable image. Cross-check both event and catalogue. The old retention script used <code>wbadmin delete systemstatebackup -keepVersions:7 ... -quiet</code>, a destructive command by design; it was not run or re-enabled during this recovery work. The native deletion command, target checks and recovery prerequisites must be reviewed before restoring automated pruning.</p>
+<h3>15.2 Restoring health monitoring without weakening controls</h3>
+<p>On the signing workstation, each submitted health script was hash-checked, the original preserved, the correction applied and the resulting script signed with the existing lab certificate. On the destination servers, the restoration batch verified expected signer and operator-entered signed hash, reset the script ACL from the secured Scripts parent, checked allowed identities, exported the previous task definition and changed the action to the absolute PowerShell executable with AllSigned and noninteractive mode. The original task schedule and SYSTEM identity were retained; the tasks were enabled and manually triggered through Task Scheduler. No additional duplicate monitor was created.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th style="text-align:right">Healthy event</th>
+<th style="text-align:right">Warning event</th>
+<th style="text-align:right">Error event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC01 (<code>NovaDCBackupMonitor</code>)</td>
+<td style="text-align:right">4200</td>
+<td style="text-align:right">4202</td>
+<td style="text-align:right">4201</td>
+</tr>
+<tr>
+<td>FILES01 (<code>NovaBackupMonitor</code>)</td>
+<td style="text-align:right">4100</td>
+<td style="text-align:right">4102</td>
+<td style="text-align:right">4101</td>
+</tr>
+</tbody>
+</table>
+<h3>15.3 A real alert — not a monitoring deployment failure</h3>
+<p>DC01's restored monitor ran at 23:08:09 on 3 December and returned exit1. Event4201 at 23:08:17 reported the last successful backup was <strong>56.94 hours old</strong> and only <strong>two</strong> System State versions were available. Expected policy was ≤26h and seven versions. The task itself ran as intended; the health result correctly failed. The script ACL was now SYSTEM and Administrators only.</p>
+<figure class="evidence"><img alt="DC01 real stale-backup alert" src="assets/31-dc-backup-alert.png"/><figcaption>Figure 30 — Genuine backup health error, unlike the earlier synthetic monitoring test. The restored task detects stale recovery data.</figcaption></figure>
+
+<p>FILES01's restored monitor at 23:12:50 returned 0; event4100 reported B: Healthy, 97.89% free, last successful backup at 22:00:40 on 3 December, 26 available recovery versions and target seven. The task and backup health both passed. The backup policy states a minimum of seven, not an instruction to delete all extra file-server versions.</p>
+<figure class="evidence"><img alt="FILES01 restored health monitor passing" src="assets/32-file-backup-pass.png"/><figcaption>Figure 31 — FILES01 backup monitoring restored, current successful backup and sufficient recovery depth.</figcaption></figure>
+
+<p>On DC01 a read-only catalogue query displayed two prior versions, dated 27 November and 1 December, both System State capable. The query returned exit0. <code>wbadmin get status</code> showed file discovery progress, so a backup was already running. The correct action was to allow it to finish, not launch a second backup or prune historical versions. The actual Windows backup job was not deliberately disabled.</p>
+<h3>15.4 Successful completion on 4 December</h3>
+<pre><code class="language-powershell">wbadmin get versions -backupTarget:B: -machine:nova-dc01
+Get-WinEvent -FilterHashtable @{
+    LogName = 'Microsoft-Windows-Backup'
+    Id = 4
+} -MaxEvents 1 | Select-Object TimeCreated,Id
+</code></pre>
+<p><strong>Expected:</strong> new successful backup event and an additional System State-capable recovery version. <strong>Actual:</strong> event4 at <strong>4 December 2026, 00:14:55 CET</strong>. The new catalogue entry had local backup time 3 December 23:00 and version identifier <code>12/03/2026-22:00</code>; all three entries advertise recovery of volumes, files, applications and System State. The freshness issue recovered. Depth is now <strong>3/7</strong> and cannot be fixed immediately by claiming seven copies. Keep retention disabled pending safe review and continue accumulating real backups. A new task health event after this completion is not independently captured; no actual restore of the newest DC backup has been performed. The reason for the earlier gaps still needs investigation.</p>
+<figure class="evidence"><img alt="Latest DC01 recovery catalogue and successful event" src="assets/35-dc-backup-recovered.png"/><figcaption>Figure 32 — The post-closure backup completed successfully. Three catalogue entries and a new event4 support freshness recovery. Snapshot IDs are masked.</figcaption></figure>
+
+<h2 id="chapter-16">16. Final configuration archive and recovery evidence</h2>
+<h3>16.1 Final local Proxmox configuration export</h3>
+<p>The initial off-host VM backup was a recovery prerequisite, not a backup of all new CR-016 network and monitoring changes. At closure we created a new scoped configuration archive, after completing the implementation. It includes the host's network files, storage settings, firewall policy, firewall VM configuration and Linux health-monitoring script and unit files. <code>tar -czf</code> compresses the files; gzip is not encryption. A root-only temporary directory and umask protect the source staging files, and the archive was moved to the encrypted external recovery volume.</p>
+<pre><code class="language-bash">(
+set -e
+umask 077
+DIR=$(mktemp -d /root/cr016-final.XXXXXX)
+tar -czf "$DIR/proxmox-config.tar.gz" -C / \
+    etc/network/interfaces \
+    etc/network/interfaces.d \
+    etc/hosts \
+    etc/pve/storage.cfg \
+    etc/pve/firewall/cluster.fw \
+    etc/pve/nodes/nova-prox01/host.fw \
+    etc/pve/nodes/nova-prox01/qemu-server/100.conf \
+    usr/local/sbin/nova-storage-health \
+    etc/systemd/system/nova-storage-health.service \
+    etc/systemd/system/nova-storage-health.timer
+tar -tzf "$DIR/proxmox-config.tar.gz"
+sha256sum "$DIR/proxmox-config.tar.gz"
+)
+</code></pre>
+<p>The actual listing contained all requested paths, including the <code>interfaces.d/sdn</code> entry, and the source SHA-256 was produced. Listing an archive verifies it can be read/listed, not that applying its contents will restore a functioning host. It does not contain all VM disks or a complete PVE/AD configuration image. The source fingerprint is useful for independent byte verification, not a replacement for a signature or recovery test.</p>
+<h3>16.2 Independent destination integrity and pfSense export</h3>
+<p>The operator copied the archive via the authorized management path. The destination drive was <code>R:</code>, not <code>H:</code> on this machine. The following command compared the independent destination's hash with the source hash.</p>
+<pre><code class="language-powershell">$Final = 'R:\NovaCorp\CR-016\Final'
+$Expected = '6653f45c2b81f36632d7e71e1615bcfd8bc637586955447631913a6bab4c267c'
+$Actual = (Get-FileHash "$Final\proxmox-config.tar.gz" -Algorithm SHA256).Hash
+$Actual -eq $Expected
+</code></pre>
+<p><strong>Actual:</strong> True. The operator also saved the final pfSense configuration through Diagnostics → Backup &amp; Restore, following the instructed encrypted export settings (all configuration, include packages, omit RRD data, encryption enabled), and created a SHA-256 manifest. The screenshot confirms the file presence; the native XML encryption selection, decryption/restore and its independently compared checksum were not separately captured. The external recovery volume was previously verified BitLocker-protected; final lock/disconnect was requested but not independently shown. No raw configuration or recovery credentials are included here.</p>
+<figure class="evidence"><img alt="Destination hash comparison returns true" src="assets/33-offhost-hash.png"/><figcaption>Figure 33 — Final Proxmox configuration transfer verified byte-for-byte against the source digest.</figcaption></figure>
+
+<figure class="evidence"><img alt="Final external recovery files" src="assets/34-recovery-artifacts.png"/><figcaption>Figure 34 — Final recovery folder contains the pfSense XML, Proxmox configuration archive and manifest.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th style="text-align:right">Length</th>
+<th>Verified outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proxmox-config.tar.gz</code></td>
+<td style="text-align:right">2,981 bytes</td>
+<td>Source and destination SHA-256 matched.</td>
+</tr>
+<tr>
+<td><code>pfsense_cr-016_final_backup.xml</code></td>
+<td style="text-align:right">75,737 bytes</td>
+<td>File present; encrypted export operator-confirmed, restore not tested.</td>
+</tr>
+<tr>
+<td><code>SHA256-Manifest.csv</code></td>
+<td style="text-align:right">288 bytes</td>
+<td>File present; manifest contents not independently displayed.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="chapter-17">17. Validation, remaining risk and acceptance</h2>
+<h3>17.1 Consolidated acceptance matrix</h3>
+<p>The table is deliberately scoped: a PASS is tied to the described test, not to an unlimited security claim. A conditional closure preserves open gates without artificially extending implementation time or hiding operational risk.</p>
+<table>
+<thead>
+<tr>
+<th>Gate / test</th>
+<th>Expected</th>
+<th>Actual / disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial independent recovery</td>
+<td>Encrypted off-host archive, matching hashes, disposable restore</td>
+<td>Scoped PASS; firewall VM boot restore not tested.</td>
+</tr>
+<tr>
+<td>VPN_ADMIN identity / route</td>
+<td>Separate keys and /32s; correct source and selected route</td>
+<td>Functional PASS; exposed earlier key revocation evidence still open.</td>
+</tr>
+<tr>
+<td>Staff route negative</td>
+<td>Packet through staff tunnel, policy denies</td>
+<td>PASS; selected route and matching drop log.</td>
+</tr>
+<tr>
+<td>Proxmox management</td>
+<td>Correct VLAN10 return path and authorized access</td>
+<td>PASS in observed scope; legacy IP/default retained, host policy enforces isolation.</td>
+</tr>
+<tr>
+<td>Proxmox host filtering</td>
+<td>Reviewed active host rules, direct legacy access denied</td>
+<td>Scoped PASS; rollback timer cancelled after validation.</td>
+</tr>
+<tr>
+<td>pfSense GUI</td>
+<td>Protected management allowed; direct WAN GUI denied</td>
+<td>Scoped PASS; automatic anti-lockout rule removed.</td>
+</tr>
+<tr>
+<td>RDP</td>
+<td>Approved admin TCP succeeds, staff TCP denied, NLA</td>
+<td>3/3 positive and 3/3 negative; user confirmed access, individual interactive proof limited.</td>
+</tr>
+<tr>
+<td>External admin transport</td>
+<td>Hotspot, handshake, protected ports</td>
+<td>PASS from tested mobile network.</td>
+</tr>
+<tr>
+<td>Public service exposure</td>
+<td>Direct TCP22/443/445/3389/8006 fail</td>
+<td>5/5 expected denials; not exhaustive port/IPv6 assessment.</td>
+</tr>
+<tr>
+<td>Unknown key</td>
+<td>No authentication / service access; authorized recovery</td>
+<td>PASS; not proof of revoking previously authorized key.</td>
+</tr>
+<tr>
+<td>Cloudflare DDNS</td>
+<td>Successful update and correct DNS answer</td>
+<td>Scoped PASS; real address change and live re-resolution not tested.</td>
+</tr>
+<tr>
+<td>INC-016B</td>
+<td>Firewall stop causes loss; local recovery restores business</td>
+<td>Scoped PASS; exact RTO unavailable.</td>
+</tr>
+<tr>
+<td>INC-016A</td>
+<td>Excessive rule simulation and correction</td>
+<td>Deferred by owner to 2027; not executed.</td>
+</tr>
+<tr>
+<td>Windows monitor</td>
+<td>All role checks; healthy event and synthetic alert</td>
+<td>PASS; initial collector defect corrected.</td>
+</tr>
+<tr>
+<td>Signed release / ACL</td>
+<td>Valid, pinned hash; protected executable path</td>
+<td>Scoped PASS all three; broader root ACL open.</td>
+</tr>
+<tr>
+<td>Windows scheduler</td>
+<td>New task execution, reports, events</td>
+<td>3/3 PASS on manual task invocation; unattended repetition not separately captured.</td>
+</tr>
+<tr>
+<td>Proxmox monitor</td>
+<td>Healthy check, synthetic alert, timer-triggered run</td>
+<td>8/8 PASS, test exit2 and timer exit0.</td>
+</tr>
+<tr>
+<td>Legacy health tasks</td>
+<td>Restore reviewed signed monitors</td>
+<td>Both restored; DC01 genuine error and later backup recovery.</td>
+</tr>
+<tr>
+<td>Final recovery copies</td>
+<td>Configuration archive present, hash matched</td>
+<td>Proxmox PASS; pfSense presence shown, native encryption/restore evidence limited.</td>
+</tr>
+</tbody>
+</table>
+<h3>17.2 Operational exceptions and follow-up register</h3>
+<table>
+<thead>
+<tr>
+<th>Priority / finding</th>
+<th>Remaining action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credential security — open gate</td>
+<td>Verify previous administrator-client key revocation/replacement from trusted records; if not done, revoke and replace via independent console before further privileged use. Never publish the exposed key.</td>
+</tr>
+<tr>
+<td>Privileged endpoint security</td>
+<td>Resolve accepted lab-only at-rest/servicing exception for main admin endpoint and protect datastore; avoid domain-admin credentials on inadequately protected endpoints.</td>
+</tr>
+<tr>
+<td>Root C: permissions</td>
+<td>Scope and remediate broader excessive NTFS access after impact review. Do not blanket-reset system volume. Audit other privileged executables and owners.</td>
+</tr>
+<tr>
+<td>DC01 backup health</td>
+<td>Freshness recovered 4 Dec, depth 3/7. Verify next monitor result and recurring backups; investigate missed schedule. Retention remains disabled pending signed safe release.</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Verify latest encrypted configuration and lock/disconnect; test actual recovery at later DR gate. Maintain recovery-key access separately.</td>
+</tr>
+<tr>
+<td>INC-016A</td>
+<td>Owner-deferred 2027 incident exercise. Not a completed acceptance test.</td>
+</tr>
+<tr>
+<td>Network evidence</td>
+<td>RDP interactive proof limits, host peer RDP deferred, wider IPv6 exposure, actual ISP IP change and client re-resolution not established.</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Central notification/offline detection, CSV retention, reboot persistence and warning-branch testing remain later work.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conditional closure:</strong> implementation was accepted on 3 December with recorded exceptions. The new successful DC01 backup on 4 December removes the observed freshness blocker, not all backup or credential risks. The next candidate is CR-017; before risky identity changes, confirm emergency access and current recovery, and close the credential gate. No new CR-017 deployment is implied by this record.</p>
+<h2 id="chapter-18">18. Operator runbook, command reference and glossary</h2>
+<h3>18.1 First response to a symptom</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Smallest useful check</th>
+<th>Interpretation / next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPN active but nothing works</td>
+<td>WireGuard latest handshake/transfer, <code>Find-NetRoute</code></td>
+<td>Interface state is not authentication; distinguish stale endpoint, outer transport and inner routing.</td>
+</tr>
+<tr>
+<td>Handshake works, GUI fails</td>
+<td><code>Test-NetConnection</code> with source/interface, relevant PF/host logs</td>
+<td>Check intended port, ingress source and return route, then application authentication.</td>
+</tr>
+<tr>
+<td>Staff cannot reach admin GUI</td>
+<td>Selected route plus pfSense block log</td>
+<td>If expected denial, do not broaden access. Verify staff business resource if needed.</td>
+</tr>
+<tr>
+<td>pfSense unavailable</td>
+<td>Physical VMware console, <code>qm status 100</code></td>
+<td>Use independent console; if guest stopped unexpectedly, inspect reason then authorized startup.</td>
+</tr>
+<tr>
+<td>AD replication alert</td>
+<td><code>repadmin /showrepl</code> on both DCs and namingContexts</td>
+<td>Distinguish missing collector data from actual replication failure.</td>
+</tr>
+<tr>
+<td>PowerShell script blocked</td>
+<td><code>Get-ExecutionPolicy -List</code>, <code>Get-AuthenticodeSignature</code>, <code>Get-FileHash</code></td>
+<td>Verify release and publisher; don't switch to Bypass to conceal signature failure.</td>
+</tr>
+<tr>
+<td>Health task reports error</td>
+<td>Recent task result, new event and report</td>
+<td>A nonzero exit can be a genuine detected fault, not a broken scheduler.</td>
+</tr>
+<tr>
+<td>Linux service says inactive</td>
+<td>Timer next run, service <code>Result</code>, journal</td>
+<td>Successful oneshot is normally inactive after it exits.</td>
+</tr>
+<tr>
+<td>Backup stale</td>
+<td>Backup event4, <code>wbadmin get versions</code>, <code>wbadmin get status</code></td>
+<td>Check active job before launching anything. No deletion until recovery gate is satisfied.</td>
+</tr>
+</tbody>
+</table>
+<h3>18.2 Operational command reference</h3>
+<p>These commands were used in this change or are the documented read-only operational checks. Run only on the correct host under authorized identity; do not make a configuration change simply because a probe fails.</p>
+<pre><code class="language-powershell"># Windows route and service validation
+Find-NetRoute -RemoteIPAddress 10.10.10.2
+Test-NetConnection 10.10.10.2 -Port 8006
+Resolve-DnsName nova-files01.nova.corp -Server 10.10.20.10
+# Monitoring and local events
+Get-ScheduledTaskInfo -TaskName 'Nova Infrastructure Health Monitor'
+Get-WinEvent -FilterHashtable @{
+    LogName='Application'; ProviderName='NovaInfrastructureHealth'
+} -MaxEvents 1 | Format-List TimeCreated,Id,LevelDisplayName,Message
+# Backup status and permissions
+wbadmin get versions -backupTarget:B: -machine:nova-dc01
+icacls 'C:\NovaAdmin\Scripts'
+Get-AuthenticodeSignature 'C:\NovaAdmin\Monitoring\Test-NovaInfrastructureHealth.ps1'
+</code></pre>
+<pre><code class="language-bash"># Proxmox routing / firewall inspection
+ip -br addr
+ip route
+pve-firewall status
+iptables -S PVEFW-HOST-IN
+ip6tables -S PVEFW-HOST-IN
+qm status 100
+# Storage and scheduled health
+pvesm status
+lvs -o lv_name,lv_size,data_percent,metadata_percent,lv_attr
+systemctl list-timers nova-storage-health.timer --all
+journalctl -u nova-storage-health.service -n 20 --no-pager
+</code></pre>
+<pre><code class="language-sh"># pfSense Diagnostics command prompt: read-only PF inspection
+pfctl -s info
+pfctl -sr
+netstat -rn -f inet
+</code></pre>
+<h3>18.3 Glossary</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain-language meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Management plane</td>
+<td>Administrative interfaces and services used to operate infrastructure.</td>
+</tr>
+<tr>
+<td>Underlay / overlay</td>
+<td>Actual network carrying packets / logical VPN network built above it.</td>
+</tr>
+<tr>
+<td>Bridge, VLAN, trunk</td>
+<td>Virtual Ethernet switch, separate broadcast segment, link carrying multiple tagged segments.</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Interface on which a packet arrives; crucial for pfSense rule placement.</td>
+</tr>
+<tr>
+<td>PF state</td>
+<td>Recorded connection relationship used to allow legitimate reply traffic.</td>
+</tr>
+<tr>
+<td>Quick rule</td>
+<td>PF rule that stops further evaluation when matched.</td>
+</tr>
+<tr>
+<td>AllowedIPs</td>
+<td>WireGuard routing/peer-selection and accepted inner-source constraint.</td>
+</tr>
+<tr>
+<td>DNAT / SNAT</td>
+<td>Destination/source address translation. Port forwarding is a form of DNAT.</td>
+</tr>
+<tr>
+<td>CGNAT</td>
+<td>ISP-controlled NAT that may prevent ordinary home-router inbound forwarding.</td>
+</tr>
+<tr>
+<td>DDNS / TTL</td>
+<td>Automated DNS-record updates / resolver cache lifetime.</td>
+</tr>
+<tr>
+<td>NLA</td>
+<td>RDP authentication before full remote desktop session establishment.</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td>A byte fingerprint; equality verifies copied content, not successful recovery or authorized origin by itself.</td>
+</tr>
+<tr>
+<td>Authenticode</td>
+<td>Windows digital code signature used to verify integrity and trusted publisher.</td>
+</tr>
+<tr>
+<td>DACL / ACE / SDDL</td>
+<td>Access control list, individual access entry, text representation of security descriptor.</td>
+</tr>
+<tr>
+<td>SYSTEM</td>
+<td>Highly privileged local Windows service identity; executable paths must be protected.</td>
+</tr>
+<tr>
+<td>Thin pool</td>
+<td>LVM storage whose physical blocks are allocated as needed; data and metadata capacity both matter.</td>
+</tr>
+<tr>
+<td>Oneshot / timer</td>
+<td>Unit that runs and exits; separate unit schedules activation.</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Recovery time objective / acceptable data loss; neither is established by archive presence alone.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="chapter-19">19. Lessons learned, final state and conclusion</h2>
+<p>The biggest architectural lesson is that segmentation is not simply creating VLANs or installing a VPN. It requires a working underlay, correct routes in both directions, key-based peer authentication, narrowly scoped ingress firewall rules, host protection where traffic bypasses the router, and application authorization. Each layer has its own evidence. The negative tests mattered because they demonstrated intentional denials through the correct path rather than relying on missing routes.</p>
+<p>Recovery and monitoring provided equally important lessons. A backup on the same host is not independent recovery; a matching hash is not a successful VM restore; an encrypted volume is not an ACL; a successful monitor run is not necessarily a healthy system; an unhealthy monitor result is not necessarily a real service fault. The v1.0 replication incident, unsigned script rejection, excessive NTFS permissions and genuine stale-backup alert illustrate why we must diagnose evidence before changing the infrastructure.</p>
+<p>The lab now has a dedicated administrator path, protected management services, external VPN access with DDNS, independent console recovery, signed Windows monitoring and a Proxmox storage timer. The final configuration copy is available off-host and the latest DC01 backup completed. The owner selected conditional closure, with meaningful exceptions retained rather than falsely completed. This is a more useful foundation for operating a simulated enterprise than adding more repeated tests of already validated functionality.</p>
+<p><strong>Next working approach:</strong> target at most two build days per CR; group related implementation and verification steps; repeat a test only when the relevant configuration or failure changes; preserve detailed journals and evidence; defer optional incident simulations explicitly to the 2027 operations backlog. Security-critical or destructive prerequisites are not waived by a time target. CR-017 is next for planning and execution after the recovery and credential preflight. The locked roadmap and CR IDs are unchanged.</p>
+<h3>Evidence and publication notes</h3>
+<p>This edition contains selected actual captures from 3 December and the post-midnight backup confirmation, along with six original explanatory diagrams. Earlier recovery and management-stage captures are described from the private chronological engineering journal; they are not all available as transferable originals in this public package. Some screen captures were cropped to the relevant result and masked for privacy; they do not prove facts outside the visible fields. The private evidence archive retains the available original December 3 captures and their SHA-256 manifest. Raw images, public endpoint details, keys, configuration archives and sensitive identifiers must remain private. Any exposed-key screenshot must not be published or mirrored as an unredacted artifact. The public journal does not contain full live script bytes or private task XML exports; code extracts are labeled and described in context. The source of exact historical commands and evidence remains the private engineering journal.</p>
+<h3>References for further study</h3>
+<p>The following documentation sources are also recorded in the working journal. They explain technologies and command semantics; they are not proof of any lab result.</p>
+<ul>
+<li>Netgate: WireGuard interface assignment and rules — https://docs.netgate.com/pfsense/en/latest/vpn/wireguard/assign.html and https://docs.netgate.com/pfsense/en/latest/vpn/wireguard/rules.html</li>
+<li>Netgate: pfSense configuration backup — https://docs.netgate.com/pfsense/en/latest/backup/configuration.html</li>
+<li>Microsoft: Find-NetRoute — https://learn.microsoft.com/en-us/powershell/module/nettcpip/find-netroute</li>
+<li>Microsoft: backup versions and System State retention — https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-get-versions and https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-delete-systemstatebackup</li>
+<li>Proxmox firewall documentation — https://github.com/proxmox/pve-docs/blob/master/pve-firewall.adoc</li>
+<li>WireGuard Windows enterprise management — https://github.com/WireGuard/wireguard-windows/blob/master/docs/enterprise.md</li>
+</ul>
+<p><strong>End of CR-016 public engineering journal.</strong></p>
+</body></html>

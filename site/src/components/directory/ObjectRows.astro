@@ -1,0 +1,23 @@
+---
+/** Expandable rows for directory objects, in the same table style as "Inside this machine". */
+import AdIcon from "./AdIcon.astro";
+import Evidence from "../machine/Evidence.astro";
+import type { ObjRow } from "./types";
+interface Props { rows: ObjRow[]; head?: [string, string] }
+const { rows, head = ["Item", "What it tells you"] } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+---
+<div class="mx-table">
+  <div class="mx-head" aria-hidden="true"><span>{head[0]}</span><span>{head[1]}</span></div>
+  {rows.map((r) => <details class="mx-row" id={r.id}>
+    <summary><span class="mx-name">{r.icon && <span class="mx-icon"><AdIcon type={r.icon} /></span>}{r.name}</span><span class="mx-purpose">{r.purpose}</span></summary>
+    <div class="mx-body">
+      {r.kv && r.kv.length > 0 && <dl class="mx-kv">{r.kv.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>}
+      {r.table && <div class="ox-table-wrap"><table class="mx-compare ox-table">{r.table.caption && <caption>{r.table.caption}</caption>}<thead><tr>{r.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody>{r.table.rows.map((row) => <tr>{row.map((c) => <td set:html={c} />)}</tr>)}</tbody></table></div>}
+      {r.items && r.items.length > 0 && <ul>{r.items.map((c) => <li set:html={c} />)}</ul>}
+      {r.evidence?.length ? <Evidence ids={r.evidence} /> : null}
+      {r.links && r.links.length > 0 && <p class="mx-links">{r.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</p>}
+    </div>
+  </details>)}
+</div>

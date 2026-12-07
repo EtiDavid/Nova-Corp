@@ -1,4 +1,7 @@
 ---
+import { serviceHref } from "../../../data/canonical-registry.mjs";
+import JournalProof from "../../../components/project/JournalProof.astro";
+import "../../../styles/project-first.css";
 import ProxmoxLayers from "../../../components/nova/xf/ProxmoxLayers.astro";
 import VlanTags from "../../../components/nova/xf/VlanTags.astro";
 import NameLookup from "../../../components/nova/xf/NameLookup.astro";
@@ -27,15 +30,58 @@ const b = nova.builtIn(id);
 const sup = !!c.supplemental;
 const i = nova.done.findIndex((x: any) => x.id === id);
 const journal = await journalHref(c.journal, base);
+const outcomes:Record<string,string> = {
+  "CR-001":"Proxmox gave the lab a place to run separate virtual servers on one physical computer.",
+  "CR-002":"The lab split employee devices, servers and management tools into separate networks. pfSense controls traffic between them.",
+  "CR-003":"Employees could use a company account, and work computers could find company services through internal DNS.",
+  "CR-004":"A second domain controller was added. Snapshots recovered the build after a connection problem whose original cause remained unproven.",
+  "CR-005":"Employee accounts were organized by department so policies and access could be managed consistently.",
+  "CR-006":"Windows settings could be managed centrally. The lab checked which settings actually reached the workstation.",
+  "CR-007":"An employee device outside the lab could reach approved services through WireGuard after a peer-key issue was corrected.",
+  "CR-008":"NOVA-FILES01 became the company file server. Correcting the domain controllers’ subnet settings restored the service connections tested during deployment.",
+  "CR-009":"Employees could find their department folders through mapped drives. The lab checked both allowed and denied access.",
+  "CR-010":"One company path led to the department shares, and an earlier file version was restored. Each share still depended on a single target.",
+  "CR-011":"The PowerShell toolkit could repeat common account tasks. A failed account setup exposed a cleanup problem that was corrected and retested.",
+  "CR-012":"Windows backups were stored on a separate disk, and a restored file matched the original.",
+  "CR-013":"DC02 kept sign-in working when DC01 was deliberately stopped. Both servers still run on the same physical host.",
+  "CR-014":"The lab ran cross-service fault exercises to practice finding and verifying fixes. The external VPN test was deferred.",
+  "CR-015":"The Windows foundation closed with conditions after validation. The roadmap records the remaining work.",
+  "CR-A":"A physical Windows laptop outside the virtual lab joined the domain and used the staff VPN for approved services."
+};
+const primaryIncident:Record<string,string> = {
+  "CR-004":"dc02-cannot-reach-dc01", "CR-007":"wireguard-handshake", "CR-008":"fileserver-subnet",
+  "CR-011":"bulk-users-partial-rollback", "CR-012":"backup-target-unavailable", "CR-013":"dc01-outage",
+  "CR-A":"missing-departmental-drive"
+};
 const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.done[i + 1];
 ---
 <NovaLayout title={`${c.id}: ${c.title}`} description={`${c.title}. ${c.goal} Part of the Nova Corp lab by David Eti.`} current="changes">
-  <section class="incident-head"><div class="wrap prose-narrow">
-    <p class="tiny"><a href={base + "changes/"}>← All changes</a></p>
-    <h1 style="margin-top:10px">{c.title}</h1>
-    <p class="lead" style="margin-top:12px"><span class="mono">{c.id}</span>{sup && " · supplemental, outside the numbered roadmap"} · {c.goal}</p>
-  </div></section>
-  <div class="wrap prose-narrow">
+  {id==="CR-016"?<div class="project-first"><section class="route"><div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"changes/"}>Changes</a> / CR-016</nav>
+    <h1>Separate remote access for employees and administrators</h1>
+    <p class="lead">Employees use their VPN for work services such as sign-in and file sharing. Administrators now have a separate VPN for approved management services. CR-016 also tested how the lab could recover from a firewall outage.</p>
+    <nav class="crumb capability-sections" aria-label="Page sections"><a href="#access">Remote access</a><a href="#console-recovery">Console recovery</a><a href="#monitoring">Monitoring</a><a href="#backup-copy">Backup copy</a><a href="#journal">Journal</a></nav>
+    <section class="routecard" id="access"><h2>Remote access</h2><p>The administrator laptop reached the approved management services through its own WireGuard tunnel. The tested employee connection could still open the IT share and was blocked from Proxmox management.</p><a href={base+"case-studies/secure-remote-access/"}>Read the remote access case</a></section>
+    <section class="routecard" id="console-recovery"><h2>Console recovery</h2><p>When the firewall VM stopped, the remote management route went down. The local VMware console on the Windows host let the operator reach Proxmox, restart the firewall and recheck both access paths.</p><a href={base+"case-studies/console/"}>See how the firewall recovered</a></section>
+    <section class="routecard" id="monitoring"><h2>Monitoring</h2><p>Local Windows and Proxmox checks recorded health results. A stale DC01 backup was flagged and a later successful backup was verified.</p><a href={base+"incidents/dc-backup-stale/"}>See the stale backup investigation</a></section>
+    <section class="routecard" id="backup-copy"><h2>Check the configuration copy</h2><p>The Proxmox configuration archive was copied to a separate recovery drive. Its SHA-256 fingerprint matched the source. The screenshot records the comparison returning True.</p>
+    <JournalProof items={[{file:"33-offhost-hash.png",page:46,caption:"The copy on the recovery drive matched the source fingerprint."}]}/>
+    <p>This verifies the archive copy. A complete host restore is a separate test. The pfSense export was present on the drive, with separate restore verification still open.</p></section>
+    <section class="routecard"><h2>What remains open</h2><p>CR-016 closed conditionally. The broader drive-root permissions finding, previous peer-key verification and DC backup retention are still follow-ups. The console exercise used the same physical host.</p></section>
+    <section class="routecard" id="journal"><h2>Engineering journal</h2><p><a href={base+"journals/Journal-CR-016/"}>Open the journal reader</a> · <a href={base+"journals/Journal-CR-016/#illustrated-journal"}>Read the illustrated journal</a> · <a href={base+"pdf-journals/Journal-CR-016.pdf"}>Open the original PDF</a></p></section>
+  </div></section></div>:<>
+  <div class="project-first"><section class="route"><div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={base}>Home</a> / <a href={base+"changes/"}>Changes</a> / {id}</nav>
+    <h1>{c.title}</h1>
+    <p class="lead">{outcomes[id]??c.goal}</p>
+    <nav class="crumb capability-sections" aria-label="Page sections"><a href="#validation">How it was checked</a><a href="#change-details">Implementation</a><a href="#journal">Journal</a></nav>
+    <section class="routecard" id="validation"><h2>How it was checked</h2>
+      <p>{c.validated??"The record documents the accounts and groups created for each department."}</p>
+      {primaryIncident[id]&&<p><a class="textlink" href={base+"incidents/"+primaryIncident[id]+"/"}>Read the related investigation</a></p>}
+      {c.limits?.length>0&&<><h3>Limits of this change</h3><ul>{c.limits.map((x:string)=><li>{x}</li>)}</ul></>}
+    </section>
+    <section class="routecard" id="change-details"><h2>What changed</h2>
+      <ul>{(c.built??[]).map((x:string)=><li>{x}</li>)}</ul>
     {id === "CR-001" && <ProxmoxLayers start="stack" />}
     {id === "CR-002" && <VlanTags />}
     {id === "CR-003" && <NameLookup />}
@@ -50,25 +96,23 @@ const prev = sup ? undefined : nova.done[i - 1], nextC = sup ? undefined : nova.
     {id === "CR-013" && <DcSignIn start="outage" />}
     {id === "CR-014" && <FilesDoors />}
     {id === "CR-015" && <FirewallRules />}
-  </div>
-  <div class="wrap prose-narrow" style="padding-bottom:40px">
-    <h2 style="margin-top:20px">What I built</h2>
-    <ul>{(c.built ?? []).map((x: string) => <li>{x}</li>)}</ul>
+    <details><summary>Affected systems and technical records</summary>
     {b.adds.length > 0 && <p class="tiny" style="margin-top:10px">Added to the map: {b.adds.map((s: any, n: number) => <>{n ? ", " : ""}<a href={base + "systems/" + s.id + "/"}>{s.name}</a></>)}.</p>}
     {b.changes.length > 0 && <p class="tiny" style="margin-top:6px">Changed on the map: {b.changes.map((s: any, n: number) => <>{n ? ", " : ""}<a href={base + "systems/" + s.id + "/"}>{s.name}</a></>)}.</p>}
-    {b.services.length > 0 && <p class="tiny" style="margin-top:6px">Services: {b.services.map((v: any, n: number) => <>{n ? ", " : ""}<a href={base + "services/" + v.id + "/"}>{v.name}</a></>)}.</p>}
+    {b.services.length > 0 && <p class="tiny" style="margin-top:6px">Services: {b.services.map((v: any, n: number) => <>{n ? ", " : ""}<a href={base + serviceHref(v.id)}>{v.name}</a></>)}.</p>}
     {b.incidents.length > 0 && <>
-      <h2 style="margin-top:28px">What broke</h2>
+      <h3>Investigations linked to this change</h3>
       <ul class="plainlist">{b.incidents.map((n: any) => <li><span class={"type " + n.type} style="margin-right:8px">{typeLabel[n.type]}</span><a href={base + "incidents/" + n.slug + "/"}>{n.shortTitle ?? n.title}</a></li>)}</ul></>}
-    {c.validated && <><h2 style="margin-top:28px">How it was validated</h2><p style="margin-top:6px">{c.validated}</p></>}
+    </details></section>
     {id === "CR-A" && <>
       <h2 style="margin-top:28px">Evidence</h2>
       <p class="tiny" style="margin-top:6px">Sanitized figures from the private CR-A journal. The two investigations carry their own screenshots: <a href={base + "incidents/vpn-hotspot-endpoint/"}>the hotspot VPN</a> and <a href={base + "incidents/missing-departmental-drive/"}>the missing drive</a>. A hotspot name, link-local addresses and a domain ID were covered with solid boxes. The original screenshots stay private.</p>
       {["laptop-domain-joined", "laptop-kerberos-tickets", "usb-moyo-allowed", "usb-john-denied", "rdp-winrm-blocked-logs"].map((f) => <EvidenceFigure id={f} />)}
     </>}
-    {c.limits && c.limits.length > 0 && <><h2 style="margin-top:28px">What this does not prove</h2><ul>{c.limits.map((x: string) => <li>{x}</li>)}</ul></>}
-    <h2 style="margin-top:28px">{sup ? "Sanitized public summary" : "Original journal"}</h2>
-    <p style="margin-top:6px"><a class="nv-link" href={journal.href}>{sup ? "Read the sanitized summary" : "Full journal (" + c.id + ")"}{journal.external ? " ↗" : " →"}</a></p>
-    <p class="tiny" style="margin-top:28px">{prev && <a href={base + "changes/" + prev.id + "/"}>← {prev.id}</a>}{prev && nextC && "  ·  "}{nextC && <a href={base + "changes/" + nextC.id + "/"}>{nextC.id} →</a>}</p>
-  </div>
+    <section class="routecard" id="journal"><h2>{sup?"Public evidence summary":"Engineering journal"}</h2>
+      <p><a class="textlink" href={journal.href}>{sup?"Read the sanitized summary":"Full journal ("+c.id+")"}</a></p>
+    </section>
+    <nav class="crumb" aria-label="Adjacent changes">{prev&&<a href={base+"changes/"+prev.id+"/"}>Previous change · {prev.id}</a>}{nextC&&<a href={base+"changes/"+nextC.id+"/"}>Next change · {nextC.id}</a>}</nav>
+  </div></section></div>
+</>}
 </NovaLayout>

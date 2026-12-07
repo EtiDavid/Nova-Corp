@@ -8,5 +8,5 @@
     "A second domain controller, DC02, in the same domain",
     "Replication between the two, FSMO roles moved, and failure tests"
   ],
-  "validated": "It had to pass controlled failure tests to count as done. The build hit a 24-hour failure I never fully explained, and I finished it after restoring snapshots."
+  "validated": "Snapshots restored the baseline. The deployment was repeated and verified after a connection problem whose original cause remains unproven."
 }

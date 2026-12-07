@@ -8,5 +8,5 @@
     "Proxmox VE, the virtualization platform every other system runs on",
     "A foundation made for snapshots and rollback"
   ],
-  "validated": "I diagnosed and fixed two problems on the way: Proxmox would not start nested, and package updates failed with 401 Unauthorized."
+  "validated": "The lab resolved the nested startup failure and package-update error before testing the Proxmox setup."
 }

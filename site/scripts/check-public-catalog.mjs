@@ -11,7 +11,7 @@ const scopes=[
  {label:"20 typed directory accounts",path:"people",count:20},
  {label:"11 company-created security groups",path:"groups",count:11},
  {label:"5 departmental shared-folder profiles",path:"files/shares",count:5},
- {label:"8 configured network areas including WAN/LAN/VPN",path:"network/zones",count:8},
+ {label:"9 documented network areas including WAN/LAN and the two VPNs",path:"network/zones",count:9},
  {label:"17 ordered pfSense rules",path:"network/rules",count:17},
  {label:"5 pfSense aliases",path:"network/aliases",count:5},
  {label:"7 recorded GPO objects",path:"policies",count:7},

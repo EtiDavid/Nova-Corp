@@ -1,0 +1,100 @@
+{
+  "identity": {
+    "title": "One identity for the whole company",
+    "intro": "Active Directory manages company accounts, work computers and shared access in one place.",
+    "sections": [
+      [
+        "How the directory is organized",
+        "The nova.corp directory runs on DC01 and DC02. It uses organizational units, or OUs, to organize people and computers and apply settings to the right ones.",
+        "directory/"
+      ],
+      [
+        "Who can open each folder",
+        "The file server grants access by team. Adding an employee to the IT group gives them the access assigned to that team.",
+        "groups/it-users/"
+      ],
+      [
+        "How computers find and use the directory",
+        "DNS helps a work computer find the sign-in server. Kerberos checks the employee’s sign-in. LDAP lets applications look up information in the directory.",
+        "learn/kerberos/"
+      ],
+      [
+        "Company settings on work computers",
+        "Group Policy sets up shared drives and applies rules to work computers. The gpresult command shows which settings a computer received.",
+        "policies/"
+      ],
+      [
+        "What happens when a sign-in server stops",
+        "The two servers share changes so each has a copy of the company directory. DC02 handled sign-in during a test outage on DC01. Both servers share one physical host.",
+        "incidents/dc01-outage/"
+      ],
+      [
+        "Account setup and administrator access",
+        "PowerShell automates account setup. Ticket-driven onboarding and offboarding, separate administrator accounts, and automatically managed local administrator passwords are planned.",
+        "roadmap/"
+      ]
+    ]
+  },
+  "network": {
+    "title": "One connected network, different trust boundaries",
+    "intro": "The lab separates employee devices, servers and management tools into different networks. The firewall controls how they connect.",
+    "sections": [
+      [
+        "Physical host and virtual switching",
+        "Windows runs VMware Workstation; Proxmox is nested within it. vmbr0 connects the pfSense WAN NIC to the upstream home network. vmbr1 is an isolated VLAN-aware bridge, with a trunk to pfSense and access-style ports for guest VMs. The Proxmox vmbr1.10 subinterface provides the management IP; it is not another router.",
+        "systems/nova-prox01/"
+      ],
+      [
+        "VLANs and subnets",
+        "Five configured VLANs separate MGMT (10), INFRA (20), APP (30), CLIENT (40) and DMZ (50). A VLAN separates Layer 2 broadcast traffic; a subnet defines Layer 3 addressing and routes. The employee and administrator VPN networks are tunnels, not extra VLANs.",
+        "network/#vlans"
+      ],
+      [
+        "Routing and firewall decisions",
+        "pfSense controls traffic moving between networks. Devices on the same network can often talk directly. In CR-008, the file server’s network settings sent replies the wrong way.",
+        "incidents/fileserver-subnet/"
+      ],
+      [
+        "Remote employees versus administrators",
+        "Employees use WireGuard to reach approved services such as sign-in and file sharing. Administrators use a separate VPN for managing the lab. Each service still checks the account.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Internet access, NAT and DDNS",
+        "The upstream router forwards only the required WireGuard UDP transport to the pfSense private WAN. A DNS-only Cloudflare record gives the VPN client a stable name; pfSense updates the current public IPv4 address. The VPN traffic is not proxied through Cloudflare.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Management path and host firewall",
+        "Administrators reach Proxmox through the management network on VLAN 10. The lab tested the allowed management route and confirmed that the tested employee connection was blocked.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Troubleshooting by observing traffic",
+        "In CR-004, rolling back restored service, but the cause remained unknown. In CR-008, traffic captures showed why a similar failure happened: the file server used the wrong network size.",
+        "incidents/dc02-cannot-reach-dc01/"
+      ]
+    ]
+  },
+  "security": {
+    "title": "Access is more than network connectivity",
+    "intro": "Employees can reach the services they need for work. Managing those services requires a separate route and an authorized administrator account.",
+    "sections": [
+      [
+        "Separate management and employee networks",
+        "Administrators connect through a separate VPN. The firewall and the host limit which management services that VPN can reach.",
+        "case-studies/secure-remote-access/"
+      ],
+      [
+        "Privilege and code trust",
+        "Some administrator scripts were stored in folders regular users could edit. The lab restricted those folders, signed the scripts and checked they still ran. The permissions at the top of the drive are still under review.",
+        "case-studies/acl/"
+      ],
+      [
+        "Identity and endpoint hardening",
+        "Separate administrator accounts, automatically managed local passwords and endpoint controls are planned.",
+        "capabilities/identity/"
+      ]
+    ]
+  }
+}

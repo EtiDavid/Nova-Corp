@@ -4,7 +4,7 @@
     {
       "name": "MGMT",
       "id": 10,
-      "state": "configured"
+      "state": "in use"
     },
     {
       "name": "INFRA",
@@ -27,18 +27,18 @@
       "state": "reserved"
     }
   ],
-  "wireguardNote": "A WireGuard network exists but is not used yet. It is left off the site for now (DEC-08).",
-  "lastEvidenceDate": "2026-11-22",
+  "wireguardNote": "Separate employee and administrator WireGuard tunnels; scoped external access validated in CR-A and CR-016. VPNs are not VLANs.",
+  "lastEvidenceDate": "2026-12-04",
   "signOff": {
     "date": "2026-11-21",
     "result": "conditional pass",
     "conditions": [
-      "External WireGuard validation and privileged-admin isolation moved to CR-016",
       "No centralized monitoring yet",
       "The whole lab shares one physical host",
-      "The second-operator runbook test was waived"
+      "The second-operator runbook test was waived",
+      "CR-016 conditionally closed: deferred incident, scoped security and recovery exceptions remain."
     ]
   },
-  "nextChange": "CR-016",
-  "nextChangeStatus": "not started"
+  "nextChange": "CR-017",
+  "nextChangeStatus": "preflight initiated; no implementation evidenced"
 }

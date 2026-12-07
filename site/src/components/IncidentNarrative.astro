@@ -43,7 +43,7 @@ const journalImages = slug === "wireguard-handshake" ? [
   { file: "04_rule_order.png", title: "Rule evaluation and VPN scope", alt: "Original CR-007 rule-order illustration differentiating allowed remote access and blocked destinations" }
 ] : [];
 ---
-<div class="incident-source-document reference-content" id="full-investigation"><Fragment set:html={code} /></div>
+<div class="incident-source-document reference-content" id="full-investigation"><Fragment set:html={code.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/g, block=>'<details class="incident-command"><summary>Recorded commands</summary>'+block+'</details>')} /></div>
 {journalImages.length > 0 && <section class="incident-journal-figures" aria-label="Figures from the original change-request journal">
   <h2>How the packet travels</h2>
   <p class="tiny">These drawings were published in CR-007. They explain packet flow and troubleshooting. They are <strong>not</strong> screenshots of recorded handshakes or packet captures.</p>

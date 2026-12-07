@@ -1,0 +1,28 @@
+---
+import {D,nodeHtml} from "../../lib/project-first.mjs";
+interface Props {map:{title:string;description:string;rows:string[][];kind:string;nodes:string[]}}
+const {map}=Astro.props;const base=import.meta.env.BASE_URL;
+const edges=D.edges.filter(([a,b,k])=>map.nodes.includes(a)&&map.nodes.includes(b)&&k===map.kind);
+---
+<figure class="cap-focus-map" data-cap-focus>
+<figcaption><h2>{map.title}</h2><p>{map.description}</p></figcaption>
+<div class="cap-focus-canvas" data-focus-canvas>
+<svg data-focus-lines aria-hidden="true"></svg>
+{map.rows.map(row=><div class="cap-focus-row" style={"--columns:"+row.length}>{row.map(id=><div class="cap-focus-item" data-focus-node={id}><Fragment set:html={nodeHtml(id,base)}/></div>)}</div>)}
+</div>
+<p class="cap-focus-caption"><span class="cap-focus-key"></span>{map.kind==="network"?"Network connectivity · not a packet capture":"Logical service dependency · not a packet route"} <a href={base+"infrastructure/?view="+(map.kind==="network"?"network":"dependencies")}>Full architecture →</a></p>
+<details class="cap-focus-relationships"><summary>Connection details</summary><ul>{edges.map(([a,b,k,label])=><li><span>{D.nodes[a].title} {k==="dependency"?"→":"—"} {D.nodes[b].title}</span> <small>{label}</small></li>)}</ul></details>
+<script type="application/json" class="cap-focus-data" set:html={JSON.stringify(edges)}/>
+</figure>
+<script>
+for(const figure of document.querySelectorAll<HTMLElement>("[data-cap-focus]")){
+ const canvas=figure.querySelector<HTMLElement>("[data-focus-canvas]"),svg=figure.querySelector<SVGSVGElement>("[data-focus-lines]"),data=figure.querySelector(".cap-focus-data");
+ if(!canvas||!svg||!data)continue;
+ const edges=JSON.parse(data.textContent||"[]") as string[][];
+ const draw=()=>{svg.replaceChildren();if(innerWidth<680)return;const box=canvas.getBoundingClientRect();svg.setAttribute("viewBox","0 0 "+box.width+" "+box.height);
+ for(const [a,b,kind,label] of edges){const na=canvas.querySelector<HTMLElement>('[data-focus-node="'+a+'"]'),nb=canvas.querySelector<HTMLElement>('[data-focus-node="'+b+'"]');if(!na||!nb)continue;const x=na.getBoundingClientRect(),y=nb.getBoundingClientRect();const ax=x.left+x.width/2-box.left,ay=x.top+x.height/2-box.top,bx=y.left+y.width/2-box.left,by=y.top+y.height/2-box.top;
+ const path=document.createElementNS("http://www.w3.org/2000/svg","path");const title=document.createElementNS("http://www.w3.org/2000/svg","title");title.textContent=label;path.append(title);path.setAttribute("d","M "+ax+" "+ay+" L "+bx+" "+by);path.setAttribute("class","cap-focus-edge "+kind);svg.append(path);}
+ };
+ new ResizeObserver(draw).observe(canvas);draw();
+}
+</script>

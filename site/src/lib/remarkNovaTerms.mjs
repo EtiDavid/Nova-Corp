@@ -1,17 +1,13 @@
 // Remark plugin: turns [[DNS]] into <span class="term" data-term="dns">DNS</span>.
 // The page script (NovaLayout) decorates only the first mention per page and never in headings, links or buttons.
 // An unknown term fails the build, like any other broken reference.
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { visit } from "unist-util-visit";
+import { glossary } from "../data/glossary.mjs";
 
+// Names, full names and aliases all resolve to the one authoritative glossary entry.
 export default function remarkNovaTerms() {
-  const dir = join(process.cwd(), "src/content/nova/glossary");
   const lookup = new Map();
-  for (const f of readdirSync(dir).filter(n => n.endsWith(".json"))) {
-    const g = JSON.parse(readFileSync(join(dir, f), "utf8"));
-    [g.term, ...g.aliases].forEach(t => lookup.set(t.toLowerCase(), g.id));
-  }
+  for (const g of glossary) [g.term, g.full, ...g.aliases].filter(Boolean).forEach(t => lookup.set(t.toLowerCase(), g.id));
   return (tree, file) => {
     visit(tree, "text", (node, index, parent) => {
       if (!parent || !/\[\[[^\]]+\]\]/.test(node.value)) return;

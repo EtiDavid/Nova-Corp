@@ -1,6 +1,6 @@
 ---
 title: "DC02 could not reach DC01, but ping worked."
-summary: "After moving the domain controllers to VLAN 20, DC02 could not open SMB or RPC connections to DC01. I never proved the cause, rolled back to snapshots, and met the same kind of failure again in CR-008."
+summary: "DC02 could ping the first domain controller, but required services did not connect. Restoring snapshots recovered the deployment. The original cause remains unproven."
 date: "Date not recorded"
 outcome: "Recovered by restoring snapshots; cause not proven"
 status: "tested"
@@ -14,8 +14,8 @@ segment: { from: "nova-dc01", to: "nova-dc02", line: "identity" }
 pin: { col: 67, row: 23.5 }
 shortTitle: "DC02 could not reach DC01, but ping worked."
 saw: "DC02 could not open SMB or RPC connections to DC01, so I could not join it to the domain or promote it. Ping worked both ways."
-cause: "Not proven. Every layer I tested looked healthy. I now think it was the same subnet mismatch I found in CR-008, but I cannot prove it."
-fix: "I restored both domain controllers from their pre-CR-004 snapshots and ran the deployment again."
+cause: "The cause remains unproven. The later file server investigation confirmed a subnet mismatch in a separate incident with similar symptoms."
+fix: "Both controllers were restored from their pre-change snapshots and the deployment was repeated."
 proof: "On the clean baseline, ports 445 and 135 connected at once, the domain join and promotion worked, and replication was healthy."
 copyStatus: "rewritten"
 ---
@@ -43,7 +43,11 @@ Test-NetConnection 10.10.20.10 -Port 445
 
 ### 3. Is Windows Firewall blocking it?
 
-I checked the Active Directory, File and Printer Sharing and RPC rule groups on DC01: all enabled, the network profile was `DomainAuthenticated`, and there were no block rules. Then I turned the firewall off completely. **Same result.** Not the firewall.
+**Method:** I checked the Active Directory, File and Printer Sharing and RPC rule groups on DC01, then turned the firewall off completely.
+
+**Actual:** all three rule groups were enabled, the network profile was `DomainAuthenticated`, and there were no block rules. With the firewall off: **same result.**
+
+**Interpretation:** not the firewall.
 
 ### 4. Is it DNS?
 
@@ -52,14 +56,20 @@ nslookup nova.corp
 Resolve-DnsName nova.corp
 ```
 
-I asked [[DNS]] for both names. Both resolved, and the LDAP and Kerberos SRV records were there. Not DNS.
+**Actual:** I asked [[DNS]] for both names. Both resolved, and the LDAP and Kerberos SRV records were there.
+
+**Interpretation:** not DNS.
 
 <details>
 <summary>Show the other 5 steps</summary>
 
 ### 5. What does the handshake look like?
 
-I captured on DC02 with Wireshark. DC02 sent a SYN, DC01 answered with a SYN-ACK, but DC02 never received it. DC02 kept resending the SYN until DC01 reset the connection. A working ping had told me nothing about whether TCP would connect.
+**Method:** a capture on DC02 with Wireshark.
+
+**Actual:** DC02 sent a SYN, DC01 answered with a SYN-ACK, but DC02 never received it. DC02 kept resending the SYN until DC01 reset the connection.
+
+**Interpretation:** a working ping had told me nothing about whether TCP would connect.
 
 ### 6. Is the Windows network stack dropping it?
 
@@ -67,7 +77,9 @@ I captured on DC02 with Wireshark. DC02 sent a SYN, DC01 answered with a SYN-ACK
 pktmon start --etw -m real-time
 ```
 
-On DC01, the SYN arrived and the SYN-ACK left. Now and then a `land attack` drop showed up. Later captures with clean SYN packets failed the same way, so that was not the cause.
+**Actual:** on DC01, the SYN arrived and the SYN-ACK left. Now and then a `land attack` drop showed up.
+
+**Interpretation:** later captures with clean SYN packets failed the same way, so that was not the cause.
 
 ### 7. Is the virtual switch dropping it?
 
@@ -75,31 +87,41 @@ On DC01, the SYN arrived and the SYN-ACK left. Now and then a `land attack` drop
 tcpdump -i vmbr1 -nn host 10.10.20.10 or host 10.10.20.11
 ```
 
-The Proxmox bridge saw the SYN, the SYN-ACK and every retransmission, and it forwarded all of them. ARP was fine. This was the most useful test: it put the problem below Windows on DC01 and the bridge, and showed the bridge was not at fault.
+**Actual:** the Proxmox bridge saw the SYN, the SYN-ACK and every retransmission, and it forwarded all of them. ARP was fine.
+
+**Interpretation:** this was the most useful test: it put the problem below Windows on DC01 and the bridge, and showed the bridge was not at fault.
 
 ### 8. Is pfSense involved?
 
-Two hosts on the same VLAN are switched at the bridge, so this traffic never reaches pfSense. I checked the VLAN 20 rules anyway, and the capture agreed.
+**Why:** two hosts on the same VLAN are switched at the bridge, so this traffic never reaches pfSense.
+
+**Actual:** I checked the VLAN 20 rules anyway, and the capture agreed.
 
 ### 9. Is DC02 itself broken?
 
-I built a fresh Windows Server, promoted it in a separate temporary domain, and connected to it from DC02 on 445 and 135. Both worked at once. DC02 could make these connections; only DC01 and DC02 could not.
+**Method:** I built a fresh Windows Server, promoted it in a separate temporary domain, and connected to it from DC02 on 445 and 135.
+
+**Actual:** both worked at once.
+
+**Interpretation:** DC02 could make these connections; only DC01 and DC02 could not.
 
 </details>
 
-## The fix, and how I proved it
+## Solution
 
-After about 24 hours I stopped investigating. Nothing I could prove pointed to a fix, so I used the snapshots I had taken before CR-004. I restored DC01 and DC02, removed the temporary test environment, and ran the deployment again from checkpoint 1.
+After about 24 hours I stopped investigating. Nothing I could prove pointed to a fix, so I used the snapshots I had taken before the change. I restored DC01 and DC02, removed the temporary test environment, and ran the deployment again from checkpoint 1.
 
-On the clean baseline, ports 445 and 135 connected immediately, the domain join and domain controller promotion finished, and replication was healthy. All validation tests passed, and the problem did not come back.
+## Validation
 
-## Found later, in CR-008
+All validation tests passed, and the problem did not come back.
+
+## Finding: a similar failure was explained later
 
 During the file server build I hit the same kind of failure: ping worked, but TCP connections to a domain controller failed. This time a capture on the Proxmox bridge showed FILES01 sending its traffic straight to the domain controller, while the domain controller sent its replies through pfSense. The cause was a mismatch: DC01 and DC02 were configured with a `/32` prefix and FILES01 with `/24`. I put all three servers on `/24` and it worked. The full case is [Same network, two subnet masks](/incidents/fileserver-subnet/).
 
-I think the same setting was behind the CR-004 failure, but I cannot prove it. The CR-004 journal does not record the prefix lengths, and the rollback removed the evidence.
+I think the same setting was behind this failure, but I cannot prove it. This journal does not record the prefix lengths, and the rollback removed the evidence.
 
-## What I would take from this
+## Lessons
 
 - A working ping proves very little. Test the real port, in both directions.
 - Capture on the bridge, below the guests, before blaming a guest.
@@ -107,4 +129,4 @@ I think the same setting was behind the CR-004 failure, but I cannot prove it. T
 
 ## What this doesn't prove
 
-I never proved the cause of the CR-004 failure. The journal's best guess is a corrupted network state on DC02, but restoring the snapshots stopped me from testing it, and the subnet idea above is a suspicion, not a result.
+I never proved the cause of this failure. The journal's best guess is a corrupted network state on DC02, but restoring the snapshots stopped me from testing it, and the subnet idea above is a suspicion, not a result.

@@ -14,8 +14,8 @@ segment: null
 pin: { col: 30, row: 24 }
 shortTitle: "Every VLAN went silent: the frames were tagged twice."
 saw: "Virtual machines on the VLAN interfaces could not communicate with pfSense. The gateway addresses did not answer."
-cause: "The virtual machine network adapters were still VLAN tagged, while pfSense was already doing the tagging on the trunk. The traffic was effectively double tagged and was not processed."
-fix: "I removed the VLAN tag from the affected virtual machine adapters and let pfSense do all the tagging."
+cause: "Both the virtual adapter and pfSense were adding a network label to the same traffic. The gateway could not read the result as expected."
+fix: "Removing the extra label from the affected adapters left pfSense in charge of tagging that traffic."
 proof: "Clients got connectivity straight away."
 limits: "The journal does not print a packet capture of the double tag. The explanation fits every symptom and the fix, but the tag itself was not captured."
 copyStatus: "rewritten"

@@ -1,0 +1,80 @@
+---
+/**
+ * Extended technology template (v2 §5.4). Same shell, rail, map, story panels, tables and section rhythm
+ * as the machine and directory pages. Order:
+ *   what and why → Where it fits (focused map) → How it works (step stories) → In Nova Corp (actual
+ *   implementation, dependencies, security, limits) → Inside <technology> (expandable concepts and
+ *   configuration) → Technical checks → Related tests and incidents → Engineering journals.
+ * Simple sub-terms link to the glossary rather than to pages of their own.
+ */
+import ProfileShell from "../profile/ProfileShell.astro";
+import MachineMap from "../machine/MachineMap.astro";
+import CheckTable from "../machine/CheckTable.astro";
+import OpenHashTarget from "../machine/OpenHashTarget.astro";
+import ObjectRows from "../directory/ObjectRows.astro";
+import StoryPanels from "../profile/StoryPanels.astro";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import type { TechnologyProfileData } from "./types";
+interface Props { profile: TechnologyProfileData }
+const { profile: p } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const toc: [string, string][] = [
+  ["Where it fits", "where-it-fits"], ["How it works", "how-it-works"], ["In Nova Corp", "in-nova-corp"],
+  ["Inside " + p.short, "inside"], ["Technical checks", "checks"],
+  ...(p.related.length ? [["Related tests and incidents", "related"] as [string, string]] : []),
+  ["Engineering journals", "journals"],
+];
+---
+<ProfileShell title={p.title} role={p.role} logo={p.logo} lead={p.lead} facts={p.facts} fullFacts={p.fullFacts} toc={toc} profileTitle="Technology profile" pageClass={"machine-profile object-profile technology-profile tech-" + p.slug}>
+  <section class="dc-section" aria-labelledby="what">
+    <h2 id="what">{p.whatTitle}</h2>
+    {p.what.map((t) => <p set:html={t} />)}
+  </section>
+
+  <section class="dc-section" aria-labelledby="where-it-fits">
+    <h2 id="where-it-fits">Where it fits</h2>
+    <MachineMap map={p.map} />
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How it works</h2>
+    {p.howIntro && <p set:html={p.howIntro} />}
+    <StoryPanels stories={p.stories} />
+    <slot name="how" />
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="in-nova-corp">
+      <h2 id="in-nova-corp">In Nova Corp</h2>
+      {p.inNova.map((t) => <p set:html={t} />)}
+      <dl class="mx-kv tech-summary">{p.inNovaFacts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
+    </section>
+
+    <section class="dc-section" aria-labelledby="inside">
+      <h2 id="inside">Inside {p.short}</h2>
+      <p>{p.insideIntro}</p>
+      <ObjectRows rows={p.inside} head={["Part", "What it does"]} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="checks">
+      <h2 id="checks">Technical checks</h2>
+      <p>{p.checksIntro}</p>
+      <CheckTable checks={p.checks} />
+    </section>
+
+    {p.related.length > 0 && <section class="dc-section" aria-labelledby="related">
+      <h2 id="related">Related tests and incidents</h2>
+      <ul class="mx-records">{p.related.map((r) => <li><a href={href(r.href)}>{r.title}</a> <span class="mx-kind">{r.kind}</span><span class="mx-outcome">{r.outcome}</span></li>)}</ul>
+    </section>}
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">{p.journals.map(([l, h]) => <li><a href={href(h)}>{l}</a></li>)}</ul>
+      {p.terms.length > 0 && <p class="mx-links">Terms on this page: {p.terms.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</p>}
+      {p.sources.length > 0 && <p class="mx-links">{p.sources.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</p>}
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />

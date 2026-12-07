@@ -9,5 +9,5 @@
     "No new server: it tested and hardened the existing two-controller design",
     "Checks of replication, DNS settings on every system and Windows time"
   ],
-  "validated": "I took DC01 offline on purpose, then broke replication on DC02 and repaired it."
+  "validated": "The lab stopped DC01 and confirmed sign-in through DC02. A separate exercise introduced and repaired a replication issue."
 }

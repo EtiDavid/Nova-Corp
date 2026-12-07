@@ -1,0 +1,123 @@
+---
+/**
+ * The one firewall rule catalogue (v2 §6.2). Full mode: every recorded rule grouped by the interface where
+ * pfSense reads it, each row expandable, with search and interface/action/layer filters.
+ * Compact mode (NOVA-FW01): the same data as a short per-interface summary that links each rule to its
+ * catalogue entry. There is no second, separately maintained rule table.
+ */
+import Evidence from "../machine/Evidence.astro";
+import { catalogueRules, ruleInterfaces, ruleAnchor, ruleHref, aliasHref, aliasByName, coverageCaveat, type CatalogueRule } from "../../data/network-catalogue";
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const groups = ruleInterfaces.map((f) => ({ ...f, rules: catalogueRules.filter((r) => r.iface === f.slug) })).filter((g) => g.rules.length);
+const stateClass = (s: string) => s === "Recorded test" ? "recorded-test" : s === "Recorded configuration" ? "recorded-configuration" : "suggested-check";
+const text = (r: CatalogueRule) => [r.title, r.iface, r.action, r.layer, r.family, r.protocol, r.source, r.destination, r.ports, r.recordedName ?? "", r.trackerId ?? "", ...r.aliases, ...r.aliases.flatMap((a) => aliasByName(a)?.members ?? []), r.purpose].join(" ").toLowerCase();
+const port = (r: CatalogueRule) => r.protocol === "Any" ? "Any" : r.ports === "Any" || r.ports === "—" ? r.protocol : r.protocol + " " + r.ports;
+const aliasLinks = (s: string, aliases: string[]) => aliases.reduce((out, a) => out.replace(a, `<a href="${base + aliasHref(a)}">${a}</a>`), s);
+---
+{compact ? <div class="rule-summary">
+  <p class="mx-outcome">{coverageCaveat}</p>
+  {groups.map((g) => <div class="rule-summary-group">
+    <h4><a href={base + "network/rules/#" + g.slug}>{g.name}</a></h4>
+    <ol>{g.rules.map((r) => <li data-saved-rule={r.layer === "Saved" ? r.id : undefined} data-later-rule={r.layer !== "Saved" ? r.id : undefined}>
+      <span class={"mx-state act-" + r.action.toLowerCase()}>{r.action}</span> <a href={base + ruleHref(r.id)}>{r.title}</a> <span class="mx-kind">{r.layer === "Saved" ? "Saved" : r.layer === "Automatic" ? "Automatic" : "Later"}</span>
+    </li>)}</ol>
+  </div>)}
+</div> : <div class="rule-catalogue" data-rc-root>
+  <div class="gl-tools rc-tools" hidden data-rc-tools>
+    <div class="ox-filter">
+      <label for="rc-search">Search the rules</label>
+      <input id="rc-search" type="search" autocomplete="off" placeholder="Try 445, 10.10.20.10 or Proxmox" data-rc-search />
+    </div>
+    <div class="rc-selects">
+      <label>Interface <select data-rc-iface><option value="all">All interfaces</option>{groups.map((g) => <option value={g.slug}>{g.name}</option>)}</select></label>
+      <div class="gl-cats" role="group" aria-label="Show rules by action">
+        <button type="button" aria-pressed="true" data-rc-action="all">All</button>
+        <button type="button" aria-pressed="false" data-rc-action="Pass">Pass</button>
+        <button type="button" aria-pressed="false" data-rc-action="Block">Block</button>
+      </div>
+      <div class="gl-cats" role="group" aria-label="Show rules by record">
+        <button type="button" aria-pressed="true" data-rc-layer="all">Saved and later</button>
+        <button type="button" aria-pressed="false" data-rc-layer="Saved">Saved list only</button>
+        <button type="button" aria-pressed="false" data-rc-layer="Later">Later changes only</button>
+      </div>
+    </div>
+    <p class="gl-count mx-outcome" role="status" aria-live="polite" data-rc-count>{catalogueRules.length} rules</p>
+  </div>
+  <nav class="gl-letters rc-ifaces" aria-label="Firewall rule interfaces">{groups.map((g) => <a href={"#" + g.slug}>{g.name}</a>)}</nav>
+  <p class="gl-empty" hidden data-rc-empty>No rule matches. <button type="button" class="gl-reset" data-rc-reset>Show all rules</button></p>
+  {groups.map((g) => <section class="rc-group" id={g.slug} data-rc-group={g.slug} aria-labelledby={"h-" + g.slug}>
+    <h3 id={"h-" + g.slug}>{g.name}</h3>
+    <p class="rc-note">{g.note} {g.slug !== "floating" && <a href={base + "network/#" + g.slug}>Interface record</a>}</p>
+    <div class="mx-table rc-list">
+      <div class="mx-head" aria-hidden="true"><span>Rule</span><span>From → to</span><span>Match</span><span>Action</span></div>
+      {g.rules.map((r) => <details class="mx-row" id={ruleAnchor(r.id)} data-rc-row data-iface={r.iface} data-action={r.action} data-layer={r.layer === "Saved" ? "Saved" : "Later"} data-text={text(r)} data-saved-rule={r.layer === "Saved" ? r.id : undefined}>
+        <summary><span class="mx-name">{r.title}<span class="mx-kind">{r.layer === "Saved" ? "Saved" : r.layer === "Automatic" ? "Automatic" : "Later change"}</span></span><span class="mx-purpose">{r.source} → {r.destination}</span><span class="mx-method">{r.family} · {port(r)}</span><span class={"mx-state act-" + r.action.toLowerCase()}>{r.action}</span></summary>
+        <div class="mx-body">
+          <dl class="mx-kv">
+            <div><dt>What it does</dt><dd>{r.purpose}</dd></div>
+            <div><dt>Example</dt><dd>{r.example}</dd></div>
+            <div><dt>Match</dt><dd><ul class="rc-match">
+              <li>Read on <strong>{g.name}</strong>{r.iface === "floating" ? "" : " (incoming traffic)"} · {r.position}</li>
+              <li>{r.action} · {r.family} · protocol {r.protocol} · port <span set:html={aliasLinks(r.ports, r.aliases)} /></li>
+              <li>Source <span set:html={aliasLinks(r.source, r.aliases)} /> → destination <span set:html={aliasLinks(r.destination, r.aliases)} /></li>
+              <li>Logging: {r.logging}</li>
+              {r.recordedName && <li>Recorded description: <code>{r.recordedName}</code></li>}
+            </ul></dd></div>
+            <div><dt>How it relates</dt><dd>{r.relation}</dd></div>
+            <div><dt>Recorded tests</dt><dd><ul class="rc-tests">{r.tests.map((t) => <li><span class={"mx-state " + stateClass(t.state)}>{t.state}</span> {t.text}{t.links?.length ? <Fragment> {t.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</Fragment> : null}</li>)}</ul></dd></div>
+            {r.links.length > 0 && <div><dt>Related</dt><dd>{r.links.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>}
+            <div><dt>Source</dt><dd>{r.trackerId && <Fragment>Tracker <code>{r.trackerId}</code> · </Fragment>}{r.sources.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>
+          </dl>
+          {r.evidence?.length ? <details class="mx-proof"><summary>See the screenshot</summary><Evidence ids={r.evidence} /></details> : null}
+        </div>
+      </details>)}
+    </div>
+  </section>)}
+</div>}
+{!compact && <script>
+  const root = document.querySelector<HTMLElement>("[data-rc-root]");
+  const tools = root?.querySelector<HTMLElement>("[data-rc-tools]");
+  const input = root?.querySelector<HTMLInputElement>("[data-rc-search]");
+  const iface = root?.querySelector<HTMLSelectElement>("[data-rc-iface]");
+  const count = root?.querySelector<HTMLElement>("[data-rc-count]");
+  const empty = root?.querySelector<HTMLElement>("[data-rc-empty]");
+  const rows = [...(root?.querySelectorAll<HTMLDetailsElement>("[data-rc-row]") ?? [])];
+  const groups = [...(root?.querySelectorAll<HTMLElement>("[data-rc-group]") ?? [])];
+  const actions = [...(root?.querySelectorAll<HTMLButtonElement>("[data-rc-action]") ?? [])];
+  const layers = [...(root?.querySelectorAll<HTMLButtonElement>("[data-rc-layer]") ?? [])];
+  let action = "all", layer = "all";
+  if (tools) tools.hidden = false;
+  function apply() {
+    const words = (input?.value ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const f = iface?.value ?? "all";
+    let n = 0;
+    for (const r of rows) {
+      const show = (f === "all" || r.dataset.iface === f) && (action === "all" || r.dataset.action === action) && (layer === "all" || r.dataset.layer === layer) && words.every((w) => (r.dataset.text ?? "").includes(w));
+      r.hidden = !show; if (show) n++;
+    }
+    for (const g of groups) g.hidden = !g.querySelector("[data-rc-row]:not([hidden])");
+    const filtered = words.length || f !== "all" || action !== "all" || layer !== "all";
+    if (count) count.textContent = filtered ? `${n} of ${rows.length} rules` : `${rows.length} rules`;
+    if (empty) empty.hidden = n > 0;
+  }
+  function press(list: HTMLButtonElement[], b: HTMLButtonElement) { for (const x of list) x.setAttribute("aria-pressed", String(x === b)); }
+  function reset() { if (input) input.value = ""; if (iface) iface.value = "all"; action = layer = "all"; press(actions, actions[0]); press(layers, layers[0]); apply(); }
+  input?.addEventListener("input", apply);
+  iface?.addEventListener("change", apply);
+  for (const b of actions) b.addEventListener("click", () => { action = b.dataset.rcAction ?? "all"; press(actions, b); apply(); });
+  for (const b of layers) b.addEventListener("click", () => { layer = b.dataset.rcLayer ?? "all"; press(layers, b); apply(); });
+  root?.querySelector("[data-rc-reset]")?.addEventListener("click", () => { reset(); input?.focus(); });
+  // A direct link (#rule-1795199640 or #client) always shows its target, even when a filter would hide it.
+  function openTarget(id: string) {
+    const el = id ? document.getElementById(id) : null; if (!el || !root?.contains(el)) return;
+    if (el.hidden || el.closest("[hidden]")) reset();
+    if (el instanceof HTMLDetailsElement) { el.open = true; el.querySelector("summary")?.focus({ preventScroll: true }); }
+    el.scrollIntoView({ block: "start" });
+  }
+  const fromHash = () => openTarget(decodeURIComponent(location.hash.slice(1)));
+  addEventListener("hashchange", fromHash);
+  fromHash();
+</script>}

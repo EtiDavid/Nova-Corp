@@ -28,13 +28,17 @@ const expectedPages={
   "six DHCP scopes","Original engineering records","Technical Profile","Technical checks","/reference/explore/systems/NOVA-FW01/"
  ],
  "systems/nova-prox01/index.html":["Technical Profile","Technical checks","86.73%","52.88%","/reference/explore/systems/NOVA-PROX01/"],
- "systems/nova-dc01/index.html":["Related tests and incidents","Domain Controller","directory","Technical Profile"],
+ "systems/nova-dc01/index.html":["Engineering journals","Related tests and incidents","replication-restored.png","directory","Technical Profile"],
  "systems/nova-files01/index.html":["Technical profile","Backup","shared"],
  "policies/domain-password/index.html":["Complete original Group Policy explanation","Password"],
- "network/zones/client/index.html":["Complete network-zone documentation","CLIENT"],
- "network/rules/1795199640/index.html":["Full documented rule explanation","BLOCK"],
- "files/shares/it/index.html":["What is the IT folder?","/reference/explore/files/it/","Engineering journals"],
- "reference/explore/systems/NOVA-FW01/index.html":["eight interfaces","Stateful","Original engineering source"]
+ // Step 6: zone and rule pages became catalogue entries; the source links moved with them.
+ "network/index.html":["Original CLIENT record","CLIENT","/reference/explore/network/zones/CLIENT/"],
+ "network/rules/index.html":["Original saved rule record","Block","1795199640","/reference/explore/network/rules/1795199640/"],
+ // Step 7: department share pages became anchored catalogue rows; the source links moved with them.
+ "files/index.html":["id=\"share-it\"","Shared files and documents for the IT department.","/reference/explore/files/it/","/reference/explore/files/finance/","/reference/explore/files/SHARES/","Engineering journals"],
+ "files/permissions/technical/index.html":["/reference/explore/files/TECHNICAL_ACL_DETAILS/","id=\"ace-","Engineering journals"],
+ "recovery/index.html":["/reference/explore/virtualization/BACKUPS/","Engineering journals","id=\"independent-media\""],
+ "reference/explore/systems/NOVA-FW01/index.html":["eight interfaces","Stateful","Open original Markdown on GitHub"]
 };
 for(const [page,phrases] of Object.entries(expectedPages)){
  const file=join(dist,page);

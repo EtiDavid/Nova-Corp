@@ -1,29 +1,203 @@
 ---
+/**
+ * Canonical network overview and interface/VLAN catalogue (v2 §6.1, §6.5). Old /network/zones/<slug>/ pages
+ * redirect to the matching #<slug> entry; /learn/vlan/ and the VLAN service explainer land on #vlans.
+ * Actual settings live here and on NOVA-FW01; the glossary only defines the terms.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import VlanTags from "../../components/nova/xf/VlanTags.astro";
-import { zones, rules, aliases, networkEvidence } from "../../data/network";
-const base=import.meta.env.BASE_URL;
-const segments=zones.filter(z=>z.kind==="VLAN");
+import ProfileShell from "../../components/profile/ProfileShell.astro";
+import MachineMap from "../../components/machine/MachineMap.astro";
+import CheckTable from "../../components/machine/CheckTable.astro";
+import Evidence from "../../components/machine/Evidence.astro";
+import OpenHashTarget from "../../components/machine/OpenHashTarget.astro";
+import ObjectRows from "../../components/directory/ObjectRows.astro";
+import StoryPanels from "../../components/profile/StoryPanels.astro";
+import "../../styles/machine-profile.css";
+import "../../styles/object-profile.css";
+import { icon } from "../../lib/project-first.mjs";
+import { interfaces, networkServices, networkChecks, ruleById, ruleHref, aliasHref, ruleCoverage as c, catalogueAliases, coverageCaveat } from "../../data/network-catalogue";
+import type { MachineMap as Map } from "../../components/machine/types";
+import type { Story } from "../../components/directory/types";
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith("http") || h.startsWith("#") ? h : base + h);
+const facts = [
+  { label: "Networks", value: "Five VLANs, WAN, a legacy LAN and two WireGuard tunnels" },
+  { label: "Router and firewall", value: "NOVA-FW01 · pfSense", href: "systems/nova-fw01/" },
+  { label: "Gateways", value: ".1 on each internal network" },
+  { label: "Firewall rules", value: `${c.saved} saved · ${c.later} later recorded`, href: "network/rules/" },
+  { label: "Aliases", value: `${catalogueAliases.length} recorded`, href: "network/aliases/" },
+  { label: "Virtual switching", value: "Proxmox vmbr0 (outside) and vmbr1 (VLAN trunk)", href: "systems/nova-prox01/#bridges" },
+];
+const fullFacts = [
+  { label: "WAN", value: "vtnet0 · DHCP from the home router" },
+  { label: "Trunk", value: "vtnet1 on vmbr1 · VLANs 10, 20, 30, 40, 50" },
+  { label: "MGMT", value: "10.10.10.0/24 · VLAN 10" },
+  { label: "INFRA", value: "10.10.20.0/24 · VLAN 20" },
+  { label: "APP", value: "10.10.30.0/24 · VLAN 30 · no workload" },
+  { label: "CLIENT", value: "10.10.40.0/24 · VLAN 40" },
+  { label: "DMZ", value: "10.10.50.0/24 · VLAN 50 · no workload" },
+  { label: "Legacy LAN", value: "10.99.99.0/24 · untagged" },
+  { label: "Employee VPN", value: "10.10.60.0/24 · UDP 51820 · not a VLAN" },
+  { label: "Administrator VPN", value: "10.10.70.0/24 · UDP 51821 · not a VLAN" },
+  { label: "NAT", value: "Automatic outbound; no pfSense port forwards" },
+];
+const toc: [string, string][] = [["Where it fits", "where-it-fits"], ["Follow a connection", "how-it-works"], ["Networks and interfaces", "vlans"], ["Addressing and services", "services"], ["Security and failure boundaries", "boundaries"], ["Technical checks", "checks"], ["Related tests and incidents", "related"], ["Engineering journals", "journals"]];
+
+const map: Map = {
+  title: "The Nova Corp network",
+  outside: [
+    { zone: "outside", kicker: ["Internet", "Remote access"], nodes: ["staff", "admin", "ddns"], wide: true, note: "Employees and administrators use separate WireGuard tunnels. Dynamic DNS keeps the VPN name pointing at the home connection." },
+    { link: "Two forwarded UDP ports: 51820 for employees, 51821 for administrators" },
+    { node: "router" },
+    { link: "WAN · Proxmox bridge vmbr0" },
+  ],
+  host: {
+    label: 'Single physical Windows host · VMware Workstation · <a href="/systems/nova-prox01/">NOVA-PROX01</a>',
+    rows: [
+      { node: "fw" },
+      { link: "One VLAN-aware trunk (vmbr1) carries a tagged network per VLAN" },
+      { zone: "mgmt", kicker: ["VLAN 10", "MGMT"], nodes: ["prox"] },
+      { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["dc1", "dc2", "files"], wide: true },
+      { zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"] },
+      { text: "VLAN 30 (APP) and VLAN 50 (DMZ) are configured with no deployed workloads. The legacy LAN is untagged on the same trunk." },
+    ],
+  },
+  caption: "Traffic between networks is routed by pfSense, which allows or blocks each new connection. Traffic inside one VLAN, such as DC01 to FILES01, is switched on the Proxmox bridge and does not reach pfSense.",
+};
+
+const stories: Story[] = [
+  {
+    id: "employee-file", title: "An employee opens a shared folder",
+    steps: [["Leaves VLAN 40", "NOVA-CLIENT (10.10.40.100) sends SMB on TCP 445 to its gateway, 10.10.40.1."], ["CLIENT rules, top to bottom", "The two management blocks do not match a file server, so the third CLIENT rule allows it."], ["Routed to VLAN 20", "pfSense forwards the connection to NOVA-FILES01 (10.10.20.20). The reply returns through the same state."], ["The server decides the folder", "FILES01 then checks the share and folder permissions of the signed-in account."]],
+    takeaway: "The firewall decides whether a connection may cross networks; which folder a person may open is a separate check on the server.",
+    status: "Recorded test", proof: `After the management fix, NOVA-CLIENT still reached FILES01 on TCP 445. <a href="${base + ruleHref("1782219813")}">See the CLIENT allow rule</a>.`,
+    map: { title: "One allowed connection", host: { label: "Inside the lab", rows: [{ zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"] }, { link: "TCP 445 to its gateway" }, { node: "fw" }, { link: "Allowed by the third CLIENT rule" }, { zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["files"] }] }, caption: "pfSense is stateful: the reply is allowed back automatically." },
+    links: [["Moyo's folder results", "people/moyo/"], ["CLIENT interface", "#client"]],
+  },
+  {
+    id: "employee-management", title: "An employee tries to open Proxmox",
+    steps: [["Same PC, different destination", "NOVA-CLIENT asks for 10.10.10.2:8006, the Proxmox web UI on VLAN 10."], ["Stopped by the second CLIENT rule", "The block of the whole MGMT network is read before the general allow, so the request stops here."], ["Nothing reaches Proxmox", "The request never leaves the firewall. Proxmox also has its own host firewall as a second, separate gate."]],
+    takeaway: "Employee access is not administrator access. Management is reached only through the separate administrator VPN.",
+    status: "Recorded test", proof: `After the firewall recovery exercise, port 8006 from 10.10.40.100 failed while DNS and the IT share worked. <a href="${base + ruleHref("1795195682")}">See the CLIENT block rule</a>.`,
+    evidence: ["cr16:15-business-regression.png"], evidenceLabel: "See the workstation test",
+    map: { title: "One blocked connection", host: { label: "Inside the lab", rows: [{ zone: "client", kicker: ["VLAN 40", "CLIENT"], nodes: ["client"] }, { link: "TCP 8006 to its gateway" }, { node: "fw" }, { link: "Blocked by the second CLIENT rule" }, { zone: "mgmt", kicker: ["VLAN 10", "MGMT"], nodes: ["prox"] }] }, caption: "The line ends at the firewall: this connection is refused." },
+    links: [["Management exposure investigation", "incidents/firewall-management-exposure/"], ["Administrator path", "learn/wireguard/#admin-tunnel"]],
+  },
+  {
+    id: "same-vlan", title: "Two servers on the same VLAN",
+    steps: [["Same subnet", "NOVA-DC02 (10.10.20.11) talks to NOVA-DC01 (10.10.20.10). Both are on VLAN 20."], ["Switched, not routed", "The Proxmox bridge delivers the frames directly. pfSense never sees them and no firewall rule applies."], ["Host firewalls matter", "Inside one VLAN, only each server's own Windows Firewall can filter the traffic."]],
+    takeaway: "VLANs separate networks; they do not filter traffic inside themselves. Not every connection crosses pfSense.",
+    status: "Recorded configuration", proof: `This is why the three servers share one subnet and still talk directly. <a href="${base}incidents/fileserver-subnet/">See the subnet investigation</a>.`,
+    map: { title: "Traffic that stays on the bridge", host: { label: "Inside the lab", rows: [{ zone: "infra", kicker: ["VLAN 20", "INFRA"], nodes: ["dc2", "dc1", "files"], wide: true, note: "Switched on vmbr1; no pfSense rule is read." }] }, caption: "pfSense is not in this path." },
+    links: [["INFRA interface", "#infra"], ["Virtual bridge in the glossary", "glossary/#virtual-bridge"]],
+  },
+  {
+    id: "rule-alias-system", title: "From a rule to an alias to a server",
+    steps: [["Remote laptop signs in", "NOVA-LAP01 (10.10.60.11) asks for Kerberos and LDAP through the employee tunnel."], ["VPN_REMOTE rule 2", `The rule allows TCP to <a href="${base + aliasHref("NOVA_DOMAIN_CONTROLLERS")}">NOVA_DOMAIN_CONTROLLERS</a> on <a href="${base + aliasHref("NOVA_AD_TCP_PORTS")}">NOVA_AD_TCP_PORTS</a>.`], ["The aliases expand", "The host alias lists 10.10.20.10 and 10.10.20.11; the port alias lists 53, 88, 135, 389, 445, 464, 3268 and the dynamic RPC range."], ["The servers answer", "NOVA-DC01 and NOVA-DC02 then decide whether the account may sign in."]],
+    takeaway: "An alias is only a named list; the rule that uses it decides. The domain controllers still check the account.",
+    status: "Recorded test", proof: `From a phone hotspot, seven ports were reachable on both controllers, 14 of 14. <a href="${base + ruleHref("1785002175")}">See the rule</a>.`,
+    evidence: ["cra:hotspot-14-of-14-tcp"], evidenceLabel: "See the 14 port checks",
+    map: { title: "Rule, alias, server", outside: [{ zone: "outside", kicker: ["Internet", "Employee"], nodes: ["staff"] }, { link: "Employee WireGuard tunnel · UDP 51820" }, { node: "router" }], host: { label: "Inside the lab", rows: [{ node: "fw" }, { link: "VPN_REMOTE rule 2 · NOVA_AD_TCP_PORTS" }, { zone: "infra", kicker: ["VLAN 20", "NOVA_DOMAIN_CONTROLLERS"], nodes: ["dc1", "dc2"] }] }, caption: "The alias names the two domain controllers; FILES01 is not in it." },
+    links: [["VPN_REMOTE interface", "#vpn_remote"], ["All aliases", "network/aliases/"]],
+  },
+];
+const ruleLine = (id: string) => { const r = ruleById(id)!; return { r, h: base + ruleHref(id) }; };
+const related = [
+  { title: "An employee PC could reach firewall admin.", kind: "Unplanned", outcome: "Rule order corrected; management and business paths retested.", href: "incidents/firewall-management-exposure/" },
+  { title: "Every VLAN went silent: the frames were tagged twice.", kind: "Unplanned", outcome: "Adapter and pfSense both tagged the traffic; the extra tag was removed.", href: "incidents/vlan-double-tagging/" },
+  { title: "DC01 lost its route after moving to the infrastructure VLAN.", kind: "Unplanned", outcome: "The new INFRA interface had no allow rule yet.", href: "incidents/dc01-vlan-migration/" },
+  { title: "Three servers, one subnet.", kind: "Unplanned", outcome: "Server-to-server traffic stays on VLAN 20 and never reaches pfSense.", href: "incidents/fileserver-subnet/" },
+  { title: "The VPN packets arrived, but no handshake completed.", kind: "Unplanned", outcome: "The stored peer key did not match; new keys were registered.", href: "incidents/wireguard-handshake/" },
+  { title: "The VPN worked at home, but failed on the mobile hotspot.", kind: "Unplanned", outcome: "Endpoint changed to the router's public address; no rule changed.", href: "incidents/vpn-hotspot-endpoint/" },
+  { title: "How the lab recovered when the firewall went offline.", kind: "Planned test", outcome: "Recovered from the local console; the IT share worked and employee access to management stayed blocked.", href: "case-studies/console/" },
+];
 ---
-<BaseLayout title="Network" description="Follow Nova Corp's five VLANs, WireGuard tunnel, ordered firewall rules and protected company services." breadcrumbs={[{label:"Map",href:"map/"},{label:"Network"}]}>
-<section class="page-head"><div class="container">
- <div class="eyebrow">Network / Company traffic</div>
- <h1>Where can a company computer connect?</h1>
- <p class="lead" style="margin-top:18px">pfSense sits between Nova Corp's networks. The VLANs say where each system lives, and the firewall rules, read in order, decide which connections cross. Some rules are still broader than they should be, and this page says which.</p>
- <div class="button-row" style="margin-top:25px"><a class="btn" href={base+"network/zones/client/"}>Follow an employee request →</a><a class="btn ghost" href={base+"network/rules/"}>Read the firewall rules in order</a></div>
-</div></section>
-<section class="section compact"><div class="container">
-<VlanTags />
- <div class="stats-strip" style="margin:0 0 36px"><div class="stat"><b>{segments.length}</b><span>VLANs</span></div><div class="stat"><b>{rules.length}</b><span>Firewall rules</span></div><div class="stat"><b>{aliases.length}</b><span>Rule aliases</span></div></div>
- <div class="section-heading"><div><div class="eyebrow">Network areas</div><h2>How the lab is divided</h2></div><a class="text-link" href={base+"network/rules/"}>All rules →</a></div>
- <div class="area-grid">{zones.filter(z=>z.slug!=="vpn_remote").map(z=><a class="area-card" href={base+"network/zones/"+z.slug+"/"} style={"--accent:"+(z.slug==="vpn_remote"?"#0F766E":z.slug==="client"?"#7C3AED":"#2563EB")}>
-   <div class="number"><span>{z.kind}</span><span aria-hidden="true">→</span></div><h3>{z.name}</h3>
-   <p>{z.purpose}</p><span class="arrow-label">Open this network →</span>
- </a>)}</div>
- <div class="grid-main" style="margin-top:30px">
-  <div class="paper panel"><p class="kicker">A protection I tested</p><h3 style="margin:12px 0">An employee PC cannot open the firewall's admin page.</h3><p class="muted" style="margin-top:11px">On the CLIENT network, two block rules sit ahead of a broad allow. After I added them (CR-015), I tested that the admin pages were blocked and that DNS, sign-in, file shares and internet still worked.</p><a class="evidence-link" href={base+"network/zones/client/"}>Follow the CLIENT rules →</a></div>
-  <div class="paper panel"><p class="kicker">Not done yet</p><h3 style="margin:12px 0">Having VLANs is not the same as least privilege.</h3><p class="muted" style="margin-top:11px">The MGMT, INFRA, APP and DMZ networks still have broad pass rules. Isolating privileged administration is the next planned change, CR-016.</p><a class="evidence-link" href={base+"network/rules/"}>Explore the rule order →</a></div>
- </div>
- <div class="note" style="margin-top:28px">The lab has five VLANs: MGMT 10, INFRA 20, APP 30, CLIENT 40 and DMZ 50. <a href={base+"reference/explore/NETWORK/"}>Read the documented architecture ↗</a></div>
-</div></section>
+<BaseLayout title="Network" description="How Nova Corp's networks connect: five VLANs, the WAN, a legacy LAN and two WireGuard tunnels, with every interface, its systems and the firewall rules that control it." breadcrumbs={[{ label: "Map", href: "map/" }, { label: "Network" }]}>
+<ProfileShell title="How Nova Corp's network connects" role="Network and VLANs" logo={icon("network")} lead="Devices in different networks need controlled communication. pfSense on NOVA-FW01 routes between the lab's five VLANs and two VPN tunnels and decides, connection by connection, what may cross." facts={facts} fullFacts={fullFacts} fullFactsNote={coverageCaveat} toc={toc} profileTitle="Network profile" pageClass="machine-profile object-profile network-page">
+  <section class="dc-section" aria-labelledby="what">
+    <h2 id="what">Why the network is divided</h2>
+    <p>If every computer could reach every other one, an employee PC could open the firewall's settings or the hypervisor's console. Nova Corp splits the lab into networks by job: management (VLAN 10), servers (VLAN 20), employee PCs (VLAN 40), plus reserved networks for applications (VLAN 30) and public services (VLAN 50).</p>
+    <p>A <a href={base + "glossary/#vlan"}>VLAN</a> separates traffic; it does not decide what may cross. That decision is made by the <a href={base + "network/rules/"}>firewall rules</a> on NOVA-FW01, which is also each network's <a href={base + "glossary/#subnet"}>gateway</a>. The WAN, the legacy LAN and the two WireGuard tunnels are interfaces too, but they are not VLANs.</p>
+  </section>
+
+  <section class="dc-section" aria-labelledby="where-it-fits">
+    <h2 id="where-it-fits">Where it fits</h2>
+    <MachineMap map={map} />
+    <details class="mx-proof"><summary>See the engineering diagram</summary><Evidence ids={["cr16:diagram-01-network.png"]} /></details>
+  </section>
+
+  <section class="dc-section" aria-labelledby="how-it-works">
+    <h2 id="how-it-works">Follow a connection</h2>
+    <p>Four real paths: one allowed, one blocked, one that never reaches the firewall, and one that follows a rule to an alias and on to the servers.</p>
+    <StoryPanels stories={stories} />
+  </section>
+
+  <Fragment slot="after">
+    <section class="dc-section" aria-labelledby="vlans">
+      <h2 id="vlans">Networks and interfaces</h2>
+      <p>Every recorded network on NOVA-FW01, labelled by type. Open one to see its subnet, the systems on it, how traffic enters and leaves, and the rules read on it.</p>
+      <div class="mx-table net-list">
+        <div class="mx-head" aria-hidden="true"><span>Network</span><span>Subnet · gateway</span><span>State</span></div>
+        {interfaces.map((i) => <details class="mx-row" id={i.slug} data-net-row data-type={i.type}>
+          <summary><span class="mx-name">{i.name}<span class="mx-kind">{i.vlan ? "VLAN " + i.vlan : i.type}</span></span><span class="mx-purpose">{i.subnet} · {i.gateway}</span><span class="mx-outcome">{i.state}</span></summary>
+          <div class="mx-body">
+            <dl class="mx-kv">
+              <div><dt>What it is for</dt><dd>{i.purpose}</dd></div>
+              <div><dt>Type</dt><dd>{i.type}{i.vlan ? " · 802.1Q tag " + i.vlan : ""} · pfSense interface <code>{i.iface}</code> · <code>{i.device}</code></dd></div>
+              <div><dt>Addressing</dt><dd>{i.addressing}</dd></div>
+              <div><dt>Systems</dt><dd>{i.systems.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>
+              <div><dt>How traffic enters and leaves</dt><dd>{i.entry}</dd></div>
+              <div><dt>Allowed and blocked</dt><dd>{i.scope}</dd></div>
+              <div><dt>Rules read here</dt><dd><ul class="rc-tests">{i.rules.map((id) => { const { r, h } = ruleLine(id); return <li><span class={"mx-state act-" + r.action.toLowerCase()}>{r.action}</span> <a href={h}>{r.title}</a>{r.iface === "floating" ? " (floating)" : ""}</li>; })}</ul></dd></div>
+              {i.aliases.length > 0 && <div><dt>Aliases</dt><dd>{i.aliases.map((a, j) => <Fragment>{j > 0 && " · "}<a href={base + aliasHref(a)}>{a}</a></Fragment>)}</dd></div>}
+              {i.notes?.length ? <div><dt>Notes</dt><dd><ul>{i.notes.map((n) => <li>{n}</li>)}</ul></dd></div> : null}
+              {i.records.length > 0 && <div><dt>Related</dt><dd>{i.records.map(([l, h], j) => <Fragment>{j > 0 && " · "}<a href={href(h)}>{l}</a></Fragment>)}</dd></div>}
+              <div><dt>Source</dt><dd><a href={href(i.source[1])}>{i.source[0]}</a></dd></div>
+            </dl>
+            {i.evidence?.length ? <details class="mx-proof"><summary>See the recorded evidence</summary><Evidence ids={i.evidence} /></details> : null}
+          </div>
+        </details>)}
+      </div>
+    </section>
+
+    <section class="dc-section" aria-labelledby="services">
+      <h2 id="services">Addressing and network services</h2>
+      <p>The actual settings behind the terms. The glossary explains what each one means.</p>
+      <ObjectRows rows={networkServices} head={["Setting", "What it does"]} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="boundaries">
+      <h2 id="boundaries">Security and failure boundaries</h2>
+      <p>Four separate controls decide whether something works, and each is checked on its own: the <strong>VPN</strong> (does the device hold a registered key?), the <strong>pfSense rules</strong> (may this connection cross networks?), the <strong>host firewall</strong> on Proxmox or Windows (may it reach this service?), and the <strong>account</strong> (may this person sign in or open this folder?). A WireGuard handshake is not a sign-in, and a network permission is not an Active Directory permission.</p>
+      <p><strong>Management isolation, within the recorded scope.</strong> The Proxmox management service moved to VLAN 10 behind scoped host firewall rules, and only the administrator VPN may reach it. Employees were refused from the office network and through the employee VPN. Proxmox still keeps its legacy home-network address and default route. IPv6 exposure and every port combination were not audited.</p>
+      <p><strong>If the firewall stops.</strong> pfSense is a virtual machine on the Proxmox host it protects. In a controlled exercise it was stopped: remote management through the administrator VPN stopped too. It was recovered from the independent local VMware console, then management, DNS, the IT share and the employee management block were checked again. No recovery time was measured, there is no second firewall, and the whole lab still runs on one physical computer.</p>
+      <details class="mx-proof"><summary>See the outage and recovery screenshots</summary><Evidence ids={["cr16:12-firewall-stop.png", "cr16:13-management-outage.png", "cr16:14-management-recovery.png"]} /></details>
+      <p><strong>Still open.</strong> {coverageCaveat} The legacy LAN, INFRA, APP and DMZ keep broad allow rules. A planned exercise with a deliberately excessive rule was deferred and not run.</p>
+      <p class="mx-links"><a href={base + "case-studies/console/"}>Firewall recovery exercise</a> · <a href={base + "systems/nova-fw01/#console-recovery"}>NOVA-FW01 console recovery</a> · <a href={base + "case-studies/secure-remote-access/"}>Securing remote access</a></p>
+    </section>
+
+    <section class="dc-section" aria-labelledby="checks">
+      <h2 id="checks">Technical checks</h2>
+      <p>Read-only checks. The state shows whether a result was recorded in the lab or is a suggested check with its expected result.</p>
+      <CheckTable checks={networkChecks} />
+    </section>
+
+    <section class="dc-section" aria-labelledby="related">
+      <h2 id="related">Related tests and incidents</h2>
+      <ul class="mx-records">{related.map((r) => <li><a href={base + r.href}>{r.title}</a> <span class="mx-kind">{r.kind}</span><span class="mx-outcome">{r.outcome}</span></li>)}</ul>
+    </section>
+
+    <section class="dc-section" aria-labelledby="journals">
+      <h2 id="journals">Engineering journals</h2>
+      <ul class="dc-records">
+        <li><a href={base + "journals/change_request_cr002/"}>Network installation journal</a></li>
+        <li><a href={base + "journal-archive/cr-016/Journal-CR-016.html#chapter-2"}>Administrator VPN journal: network architecture</a></li>
+        <li><a href={base + "reference/explore/NETWORK/"}>Original network overview</a></li>
+        <li><a href={base + "reference/explore/network/DHCP/"}>Original DHCP record</a> · <a href={base + "reference/explore/network/NAT_AND_GATEWAYS/"}>NAT and gateways</a></li>
+      </ul>
+      <p class="mx-links">Terms on this page: <a href={base + "glossary/#vlan"}>VLAN</a> · <a href={base + "glossary/#subnet"}>Subnet and gateway</a> · <a href={base + "glossary/#nat"}>NAT</a> · <a href={base + "glossary/#dhcp"}>DHCP</a> · <a href={base + "glossary/#dns"}>DNS</a> · <a href={base + "glossary/#ddns"}>DDNS</a> · <a href={base + "glossary/#virtual-bridge"}>Virtual bridge</a></p>
+    </section>
+  </Fragment>
+</ProfileShell>
+<OpenHashTarget />
 </BaseLayout>
