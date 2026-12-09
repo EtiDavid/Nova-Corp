@@ -24,6 +24,8 @@ A **CR (Change Request)** is a controlled unit of work. Each journal preserves c
 | **014** | Incident exercises | [Summary](CR-014_Phase_2_Incident_Exercises.md) · [Full PDF](Nova_Corp_CR-014_Engineering_Journal_and_Evidence.pdf) |
 | **015** | Phase 2 validation and closure | [Summary](CR-015_Phase_2_Validation_and_Closure.md) |
 
+| **017 (active)** | Active Directory security hardening, Windows LAPS and auditing | [Checkpoint (sanitized)](CR-017_Active_Directory_Security_Hardening.md) |
+
 ## Start with an engineering question
 
 - **Can the directory survive a DC outage?** [AD resilience](CR-013_Secondary_Domain_Controller_and_AD_Resilience_Journal.md)
